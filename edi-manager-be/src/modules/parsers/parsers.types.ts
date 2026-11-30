@@ -1,12 +1,11 @@
-import { Line, LineConfig, LineIdentifier } from '../lines/lines.types.js';
+import { CompleteLineData, Line, LineConfig } from '../lines/lines.types.js';
 import { PartialMessage } from '../messages/messages.types.js';
+import { OrdersMessageData } from './factory/orders/orders.types.js';
 
 export interface TextMessage {
   lines: string[];
   fileId: string;
 }
-
-export interface OrdersMessageData {}
 
 // TODO: complete interfaces
 
@@ -40,5 +39,5 @@ export interface IParser<TLineData> {
     line: string,
     config: LineConfig<Extract<keyof TLineData, string>>,
   ): TLineData;
-  parseLines(lines: Line[]): { identifier: LineIdentifier; data: TLineData }[];
+  parseLines(lines: Line[]): CompleteLineData<TLineData>[];
 }

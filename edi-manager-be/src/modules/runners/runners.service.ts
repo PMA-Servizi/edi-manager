@@ -37,10 +37,12 @@ export class RunnersService {
   }
 
   async runDownloadFlow(flow: Flow, runId: string) {
-    console.log('Running flow: ', flow.id, ' - RUNNER');
+    console.log('Running flow: ', flow.id);
 
     // TODO: da capire come filtrare solo certi file. Per data? Eliminare quelli elaborati?
     const files = await this.fetchersService.getFetcher(flow).fetchFiles(flow);
+
+    // TODO: fai errori diversi per files, messages e flows. Migrare erorr_message da stringa a array di stringhe
 
     for (const file of files) {
       const fileId = await this.filesService.createFile({
@@ -59,7 +61,7 @@ export class RunnersService {
         textMessages.map(() => ({ fileId })),
       );
 
-      messages.forEach(async (message, index) => {
+      for (const [index, message] of messages.entries()) {
         await this.linesService.createLines({
           messageId: message.id,
           lines: textMessages[index].lines,
@@ -70,10 +72,10 @@ export class RunnersService {
           throw new FlowExecutionError(
             `Non trovato il messaggio con id ${message.id}`,
           );
-        const messageData = await parser.parseMessage(message);
+        const messageData = await parser.parseMessage(fullMessage);
         console.log(messageData);
         // TODO: carica dati parsati su DB
-      });
+      }
     }
   }
 

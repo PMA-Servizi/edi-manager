@@ -30,6 +30,8 @@ export class DbUniqueConflictError {
   constructor(readonly fields: string[]) {}
 }
 
-export class FlowExecutionError {
-  constructor(readonly message: string) {}
+export class FlowExecutionError extends Error {
+  constructor(readonly message: string) {
+    super(message);
+  }
 }

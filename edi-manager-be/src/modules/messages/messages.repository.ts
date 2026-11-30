@@ -16,7 +16,7 @@ export class MessagesRepository {
 
   async getMessage(messageId: string): Promise<Message | null> {
     return await db.orm.public.Messages.where({ id: messageId })
-      .include('lines')
+      .include('lines', (line) => line.orderBy((l) => l.position.asc()))
       .include('file')
       .first();
   }

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'bb45fe20c85bd09319d1188799639ea838cc5aebb72528f65b6422f53c349a69'>;
+  StorageHashBase<'721c82f2d11d9f0fef14e47a101df0e8910deed9288b65ad1374a58f41ad6e45'>;
 export type ExecutionHash =
   ExecutionHashBase<'4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205'>;
 export type ProfileHash =
@@ -508,6 +508,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['Lines']['createdAt'];
     id: FieldOutputTypes['public']['Lines']['id'];
     messageId: FieldOutputTypes['public']['Lines']['messageId'];
+    position: FieldOutputTypes['public']['Lines']['position'];
     message: public_Messages;
     readonly [RelationKeys]?: 'message';
   };
@@ -979,6 +980,12 @@ type ContractBase = Omit<
                 readonly message_id: {
                   readonly dataType: 'pg/varchar';
                   readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1566,6 +1573,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
               };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly message: {
@@ -1589,6 +1600,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
                 readonly messageId: { readonly column: 'message_id' };
+                readonly position: { readonly column: 'position' };
               };
             };
           };

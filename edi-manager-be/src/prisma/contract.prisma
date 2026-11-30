@@ -160,6 +160,7 @@ model Messages {
 model Lines {
   id        String(varchar) @id @onCreate(uuid(4))
   createdAt DateTime        @onCreate(now()) @map('created_at')
+  position  Int
   content   String(text)
 
   messageId String(varchar) @map('message_id')

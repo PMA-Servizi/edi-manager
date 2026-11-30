@@ -7,10 +7,11 @@ export class LinesService {
   constructor(private readonly linesRepository: LinesRepository) {}
 
   async createLines(body: CreateLinesBody): Promise<Line[]> {
-    const linesBody: CreateLineBody[] = body.lines.map((line) => {
+    const linesBody: CreateLineBody[] = body.lines.map((line, index) => {
       return {
         messageId: body.messageId,
         content: line,
+        position: index + 1,
       };
     });
     return await this.linesRepository.createLines(linesBody);

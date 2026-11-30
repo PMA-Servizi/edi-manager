@@ -7,6 +7,7 @@ import {
 import { FlowExecutionError } from '@/shared/errors.js';
 import {
   BaseLineData,
+  CompleteLineData,
   Line,
   LineConfig,
   LineFieldConfig,
@@ -72,8 +73,8 @@ export abstract class Parser<
     ) as TLineData;
   }
 
-  parseLines(lines: Line[]): { identifier: LineIdentifier; data: TLineData }[] {
-    const lineData: { identifier: LineIdentifier; data: TLineData }[] = [];
+  parseLines(lines: Line[]): CompleteLineData<TLineData>[] {
+    const lineData: CompleteLineData<TLineData>[] = [];
     for (const line of lines) {
       const identifier = line.content.slice(0, 3) as LineIdentifier;
       const config = this.recordConfig.find(
@@ -93,11 +94,15 @@ export abstract class Parser<
         );
 
       const lineSchema = generateLineSchema(config);
-      const lineParse = lineSchema.safeParse(line);
+      const lineParse = lineSchema.safeParse(line.content);
       if (!lineParse.success)
         throw new FlowExecutionError(lineParse.error.message);
 
-      lineData.push({ identifier, data: this.parseLine(line.content, config) });
+      lineData.push({
+        identifier,
+        data: this.parseLine(line.content, config),
+        position: line.position,
+      });
     }
     return lineData;
   }

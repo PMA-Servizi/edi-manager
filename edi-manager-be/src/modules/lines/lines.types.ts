@@ -7,6 +7,11 @@ export interface LineConfig<T extends string> {
 }
 
 export type BaseLineData = Record<string, string | number | null>;
+export interface CompleteLineData<TLineData> {
+  identifier: LineIdentifier;
+  data: TLineData;
+  position: number;
+}
 
 export type LineFieldType =
   | { slug: 'STRING'; in?: [string, ...string[]] }
@@ -23,6 +28,7 @@ export interface Line {
   id: string;
   createdAt: Date;
   content: string;
+  position: number;
 }
 
 export interface CreateLinesBody {
@@ -33,4 +39,5 @@ export interface CreateLinesBody {
 export interface CreateLineBody {
   messageId: string;
   content: string;
+  position: number;
 }
