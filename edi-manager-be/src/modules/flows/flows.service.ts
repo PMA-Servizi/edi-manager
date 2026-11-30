@@ -64,21 +64,30 @@ export class FlowsService {
     const runId = await this.runsService.createRun({
       flowId: flowJob.data.id,
     });
+
+    const flowErrors: FlowExecutionError[] = [];
     try {
       await this.runnersService.runFlow(flowJob.data, runId);
 
       await this.flowsRepository.setFlowLastRun(flowJob.data, runId);
-
-      await this.runsService.updateRun(runId, { status: 'success' });
     } catch (err) {
-      const errorMessage =
-        err instanceof FlowExecutionError
-          ? err.message
-          : `Errore durante l'esecuzione del flow ${flowJob.data.id}`;
-
-      await this.runsService.updateRun(runId, { status: 'fail', errorMessage });
-      await this.flowsRepository.setFlowLastRun(flowJob.data, runId);
+      if (err instanceof FlowExecutionError) {
+        flowErrors.push(err);
+      } else
+        flowErrors.push(
+          new FlowExecutionError(
+            `Errore durante l'esecuzione del flow ${flowJob.data.id}`,
+          ),
+        );
     }
+
+    if (flowErrors.length) {
+      await this.runsService.updateRun(runId, {
+        status: 'fail',
+        errorMessages: flowErrors.map((error) => error.message),
+      });
+      await this.flowsRepository.setFlowLastRun(flowJob.data, runId);
+    } else await this.runsService.updateRun(runId, { status: 'success' });
   }
 
   async getFlows(): Promise<Flow[]> {

@@ -3,6 +3,7 @@ import {
   CreateMessageBody,
   Message,
   PartialMessage,
+  UpdateMessageBody,
 } from './messages.types.js';
 import { MessagesRepository } from './messages.repository.js';
 
@@ -18,5 +19,12 @@ export class MessagesService {
 
   async getMessage(messageId: string): Promise<Message | null> {
     return await this.messagesRepository.getMessage(messageId);
+  }
+
+  async updateMessage(
+    messageId: string,
+    body: UpdateMessageBody,
+  ): Promise<PartialMessage | null> {
+    return await this.messagesRepository.updateMessage(messageId, body);
   }
 }

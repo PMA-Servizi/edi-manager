@@ -461,7 +461,10 @@
                   }
                 }
               },
-              "errorMessage": {
+              "errorMessages": {
+                "many": {
+                  "elementNullable": false
+                },
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -554,8 +557,8 @@
                 "createdAt": {
                   "column": "created_at"
                 },
-                "errorMessage": {
-                  "column": "error_message"
+                "errorMessages": {
+                  "column": "error_messages"
                 },
                 "filename": {
                   "column": "filename"
@@ -904,6 +907,16 @@
                   }
                 }
               },
+              "errorMessages": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "fileId": {
                 "nullable": false,
                 "type": {
@@ -970,6 +983,9 @@
                 "createdAt": {
                   "column": "created_at"
                 },
+                "errorMessages": {
+                  "column": "error_messages"
+                },
                 "fileId": {
                   "column": "file_id"
                 },
@@ -996,7 +1012,10 @@
                   }
                 }
               },
-              "errorMessage": {
+              "errorMessages": {
+                "many": {
+                  "elementNullable": false
+                },
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1064,8 +1083,8 @@
                 "createdAt": {
                   "column": "created_at"
                 },
-                "errorMessage": {
-                  "column": "error_message"
+                "errorMessages": {
+                  "column": "error_messages"
                 },
                 "flowId": {
                   "column": "flow_id"
@@ -1265,6 +1284,11 @@
             "Files": {
               "checks": [
                 {
+                  "expression": "array_position(\"error_messages\", NULL) IS NULL",
+                  "name": "Files_error_messages_elem_not_null_ce4fbd40",
+                  "prefix": "Files_error_messages_elem_not_null"
+                },
+                {
                   "expression": "\"source\" IN ('LOCAL')",
                   "name": "Files_source_check_e103fa6f",
                   "prefix": "Files_source_check"
@@ -1284,9 +1308,12 @@
                     "precision": 3
                   }
                 },
-                "error_message": {
+                "error_messages": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
                   "nullable": true
                 },
                 "filename": {
@@ -1676,6 +1703,11 @@
             "Messages": {
               "checks": [
                 {
+                  "expression": "array_position(\"error_messages\", NULL) IS NULL",
+                  "name": "Messages_error_messages_elem_not_null_ce4fbd40",
+                  "prefix": "Messages_error_messages_elem_not_null"
+                },
+                {
                   "expression": "\"status\" IN ('success', 'fail', 'skipped', 'processing')",
                   "name": "Messages_status_check_cdafa6fb",
                   "prefix": "Messages_status_check"
@@ -1689,6 +1721,14 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "error_messages": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": true
                 },
                 "file_id": {
                   "codecId": "sql/varchar@1",
@@ -1757,6 +1797,11 @@
             "Runs": {
               "checks": [
                 {
+                  "expression": "array_position(\"error_messages\", NULL) IS NULL",
+                  "name": "Runs_error_messages_elem_not_null_ce4fbd40",
+                  "prefix": "Runs_error_messages_elem_not_null"
+                },
+                {
                   "expression": "\"status\" IN ('success', 'fail', 'processing')",
                   "name": "Runs_status_check_a42ceca9",
                   "prefix": "Runs_status_check"
@@ -1771,9 +1816,12 @@
                     "precision": 3
                   }
                 },
-                "error_message": {
+                "error_messages": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
                   "nullable": true
                 },
                 "flow_id": {
@@ -1928,7 +1976,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "721c82f2d11d9f0fef14e47a101df0e8910deed9288b65ad1374a58f41ad6e45"
+    "storageHash": "61e53d4f78d91799bb3d5a6c48ab3061a30e785f015edd4ed356f76391eef9be"
   },
   "execution": {
     "executionHash": "4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205",

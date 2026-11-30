@@ -1,6 +1,3 @@
-import { Company } from '@/modules/companies/companies.types.js';
-import { Customer } from '@/modules/customers/customers.types.js';
-
 export interface OrdersMessageData {}
 
 export type OrdersBgmData = {

@@ -35,3 +35,27 @@ export class FlowExecutionError extends Error {
     super(message);
   }
 }
+
+export class FileParsingError extends Error {
+  constructor(
+    readonly message: string,
+    readonly errors?: MessageParsingError[],
+  ) {
+    super(message);
+  }
+}
+
+export class MessageParsingError extends Error {
+  constructor(
+    readonly message: string,
+    readonly errors?: LineParsingError[],
+  ) {
+    super(message);
+  }
+}
+
+export class LineParsingError extends Error {
+  constructor(readonly message: string) {
+    super(message);
+  }
+}

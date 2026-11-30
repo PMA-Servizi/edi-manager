@@ -6,6 +6,7 @@ export interface Message {
   id: string;
   createdAt: Date;
   status: MessageStatus;
+  errorMessages: string[] | null;
   lines: Line[];
 }
 
@@ -17,4 +18,9 @@ export interface PartialMessage {
 
 export interface CreateMessageBody {
   fileId: string;
+}
+
+export interface UpdateMessageBody {
+  status: MessageStatus;
+  errorMessages?: string[];
 }

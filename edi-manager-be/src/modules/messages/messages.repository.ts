@@ -3,6 +3,7 @@ import {
   CreateMessageBody,
   Message,
   PartialMessage,
+  UpdateMessageBody,
 } from './messages.types.js';
 import { db } from '@/prisma/db.js';
 
@@ -19,5 +20,12 @@ export class MessagesRepository {
       .include('lines', (line) => line.orderBy((l) => l.position.asc()))
       .include('file')
       .first();
+  }
+
+  async updateMessage(
+    id: string,
+    body: UpdateMessageBody,
+  ): Promise<PartialMessage | null> {
+    return await db.orm.public.Messages.where({ id }).update(body);
   }
 }

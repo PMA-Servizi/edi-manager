@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'721c82f2d11d9f0fef14e47a101df0e8910deed9288b65ad1374a58f41ad6e45'>;
+  StorageHashBase<'61e53d4f78d91799bb3d5a6c48ab3061a30e785f015edd4ed356f76391eef9be'>;
 export type ExecutionHash =
   ExecutionHashBase<'4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205'>;
 export type ProfileHash =
@@ -472,7 +472,7 @@ export namespace Models {
   };
   export type public_Files = {
     createdAt: FieldOutputTypes['public']['Files']['createdAt'];
-    errorMessage: FieldOutputTypes['public']['Files']['errorMessage'];
+    errorMessages: FieldOutputTypes['public']['Files']['errorMessages'];
     filename: FieldOutputTypes['public']['Files']['filename'];
     id: FieldOutputTypes['public']['Files']['id'];
     runId: FieldOutputTypes['public']['Files']['runId'];
@@ -514,6 +514,7 @@ export namespace Models {
   };
   export type public_Messages = {
     createdAt: FieldOutputTypes['public']['Messages']['createdAt'];
+    errorMessages: FieldOutputTypes['public']['Messages']['errorMessages'];
     fileId: FieldOutputTypes['public']['Messages']['fileId'];
     id: FieldOutputTypes['public']['Messages']['id'];
     status: FieldOutputTypes['public']['Messages']['status'];
@@ -523,7 +524,7 @@ export namespace Models {
   };
   export type public_Runs = {
     createdAt: FieldOutputTypes['public']['Runs']['createdAt'];
-    errorMessage: FieldOutputTypes['public']['Runs']['errorMessage'];
+    errorMessages: FieldOutputTypes['public']['Runs']['errorMessages'];
     flowId: FieldOutputTypes['public']['Runs']['flowId'];
     id: FieldOutputTypes['public']['Runs']['id'];
     status: FieldOutputTypes['public']['Runs']['status'];
@@ -725,11 +726,11 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly error_message: {
+                readonly error_messages: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
-                  readonly many: false;
+                  readonly many: { readonly elementNullable: false };
                 };
                 readonly filename: {
                   readonly dataType: 'pg/text';
@@ -1024,6 +1025,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly error_messages: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: { readonly elementNullable: false };
+                };
                 readonly file_id: {
                   readonly dataType: 'pg/varchar';
                   readonly codecId: 'sql/varchar@1';
@@ -1081,11 +1088,11 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly error_message: {
+                readonly error_messages: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
-                  readonly many: false;
+                  readonly many: { readonly elementNullable: false };
                 };
                 readonly flow_id: {
                   readonly dataType: 'pg/varchar';
@@ -1353,9 +1360,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly errorMessage: {
+              readonly errorMessages: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
               };
               readonly filename: {
                 readonly nullable: false;
@@ -1405,7 +1413,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
-                readonly errorMessage: { readonly column: 'error_message' };
+                readonly errorMessages: { readonly column: 'error_messages' };
                 readonly filename: { readonly column: 'filename' };
                 readonly id: { readonly column: 'id' };
                 readonly runId: { readonly column: 'run_id' };
@@ -1614,6 +1622,11 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly errorMessages: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
               readonly fileId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
@@ -1657,6 +1670,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly errorMessages: { readonly column: 'error_messages' };
                 readonly fileId: { readonly column: 'file_id' };
                 readonly id: { readonly column: 'id' };
                 readonly status: { readonly column: 'status' };
@@ -1673,9 +1687,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly errorMessage: {
+              readonly errorMessages: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
               };
               readonly flowId: {
                 readonly nullable: false;
@@ -1717,7 +1732,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
-                readonly errorMessage: { readonly column: 'error_message' };
+                readonly errorMessages: { readonly column: 'error_messages' };
                 readonly flowId: { readonly column: 'flow_id' };
                 readonly id: { readonly column: 'id' };
                 readonly status: { readonly column: 'status' };

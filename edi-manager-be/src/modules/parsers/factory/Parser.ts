@@ -4,7 +4,7 @@ import {
   END_OF_LINE_CHARACTER,
   LINES_IDENTIFIERS,
 } from '@/modules/lines/lines.constants.js';
-import { FlowExecutionError } from '@/shared/errors.js';
+import { LineParsingError, MessageParsingError } from '@/shared/errors.js';
 import {
   BaseLineData,
   CompleteLineData,
@@ -64,7 +64,7 @@ export abstract class Parser<
         if (data && fieldConfig.type.slug === 'NUMBER') {
           data = Number.parseInt(data) / fieldConfig.type.decimals;
           if (Number.isNaN(data))
-            throw new FlowExecutionError(
+            throw new LineParsingError(
               `Impossibile convertire in valore numerico il dato ${data}`,
             );
         }
@@ -75,35 +75,46 @@ export abstract class Parser<
 
   parseLines(lines: Line[]): CompleteLineData<TLineData>[] {
     const lineData: CompleteLineData<TLineData>[] = [];
+    const errors: LineParsingError[] = [];
     for (const line of lines) {
-      const identifier = line.content.slice(0, 3) as LineIdentifier;
-      const config = this.recordConfig.find(
-        (conf) => conf.identifier === identifier,
-      );
-      if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
-        throw new FlowExecutionError(
-          `Identificatore di linea ${identifier} non riconosciuto`,
+      try {
+        const identifier = line.content.slice(0, 3) as LineIdentifier;
+        const config = this.recordConfig.find(
+          (conf) => conf.identifier === identifier,
         );
-      if (!this.possibleLines.includes(identifier))
-        throw new FlowExecutionError(
-          `Identificatore di linea ${identifier} non valido per un record ORDERS`,
-        );
-      if (!config)
-        throw new FlowExecutionError(
-          `Identificatore di linea ${identifier} non implementato per il record ORDERS`,
-        );
+        if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
+          throw new LineParsingError(
+            `Identificatore di linea ${identifier} non riconosciuto`,
+          );
+        if (!this.possibleLines.includes(identifier))
+          throw new LineParsingError(
+            `Identificatore di linea ${identifier} non valido per un record ORDERS`,
+          );
+        if (!config)
+          throw new LineParsingError(
+            `Identificatore di linea ${identifier} non implementato per il record ORDERS`,
+          );
 
-      const lineSchema = generateLineSchema(config);
-      const lineParse = lineSchema.safeParse(line.content);
-      if (!lineParse.success)
-        throw new FlowExecutionError(lineParse.error.message);
+        const lineSchema = generateLineSchema(config);
+        const lineParse = lineSchema.safeParse(line.content);
+        if (!lineParse.success)
+          throw new LineParsingError(lineParse.error.message);
 
-      lineData.push({
-        identifier,
-        data: this.parseLine(line.content, config),
-        position: line.position,
-      });
+        lineData.push({
+          identifier,
+          data: this.parseLine(line.content, config),
+          position: line.position,
+        });
+      } catch (err) {
+        if (err instanceof LineParsingError) errors.push(err);
+        else throw err;
+      }
     }
+    if (errors.length)
+      throw new MessageParsingError(
+        `Impossibile parsare il messaggio: \n${errors.map((error) => error.message).join('\n')}`,
+        errors,
+      );
     return lineData;
   }
 

@@ -8,7 +8,7 @@ export interface Run {
   updatedAt: Date;
   status: RunStatus;
   flow: Flow;
-  errorMessage: string | null;
+  errorMessages: string[] | null;
 }
 
 export type RunDto = Omit<Run, 'createdAt' | 'updatedAt'> & {
@@ -20,7 +20,7 @@ export type PartialRun = Omit<Run, 'flow'>;
 
 export interface CreateRunBody {
   status?: RunStatus;
-  errorMessage?: string;
+  errorMessages?: string[];
   flowId: string;
 }
 export type UpdateRunBody = Partial<CreateRunBody>;

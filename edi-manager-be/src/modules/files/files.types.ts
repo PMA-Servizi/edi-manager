@@ -9,7 +9,7 @@ export interface File {
   filename: string;
   status: FileStatus;
   source: FetchSource;
-  errorMessage: string | null;
+  errorMessages: string[] | null;
   messages: Message[];
   runId: string;
 }
@@ -18,6 +18,11 @@ export interface CreateFileBody {
   filename: string;
   status?: FileStatus;
   source: FetchSource;
-  errorMessage?: string;
+  errorMessages?: string[];
   runId: string;
+}
+
+export interface UpdateFileBody {
+  status: FileStatus;
+  errorMessages?: string[];
 }
