@@ -16,7 +16,7 @@ export class RunsRepository {
             'createdAt',
             'updatedAt',
             'status',
-            'errorMessage',
+            'errorMessages',
           ),
         ),
     )

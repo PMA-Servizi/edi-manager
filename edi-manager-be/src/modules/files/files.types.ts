@@ -9,7 +9,7 @@ export interface File {
   filename: string;
   status: FileStatus;
   source: FetchSource;
-  errorMessages: string[] | null;
+  errorMessages: readonly string[] | null;
   messages: Message[];
   runId: string;
 }

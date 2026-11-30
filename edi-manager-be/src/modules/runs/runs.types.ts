@@ -8,7 +8,7 @@ export interface Run {
   updatedAt: Date;
   status: RunStatus;
   flow: Flow;
-  errorMessages: string[] | null;
+  errorMessages: readonly string[] | null;
 }
 
 export type RunDto = Omit<Run, 'createdAt' | 'updatedAt'> & {

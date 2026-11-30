@@ -19,7 +19,7 @@ export class FlowsRepository {
           'createdAt',
           'updatedAt',
           'status',
-          'errorMessage',
+          'errorMessages',
         ),
       )
       .all();
@@ -95,7 +95,7 @@ export class FlowsRepository {
           'createdAt',
           'updatedAt',
           'status',
-          'errorMessage',
+          'errorMessages',
         ),
       )
       .update({

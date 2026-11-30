@@ -6,7 +6,7 @@ export interface Message {
   id: string;
   createdAt: Date;
   status: MessageStatus;
-  errorMessages: string[] | null;
+  errorMessages: readonly string[] | null;
   lines: Line[];
 }
 

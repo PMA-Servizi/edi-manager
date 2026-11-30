@@ -1,0 +1,423 @@
+[
+  {
+    "id": "dropColumn.Files.error_message",
+    "label": "Drop column \"error_message\" from \"Files\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "error_message",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"error_message\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "error_message"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"error_message\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"error_message\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" DROP COLUMN \"error_message\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"error_message\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "error_message"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"error_message\" on \"Files\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Runs.error_message",
+    "label": "Drop column \"error_message\" from \"Runs\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "error_message",
+        "table": "Runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"error_message\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Runs",
+          "error_message"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"error_message\" on \"Runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"error_message\"",
+        "sql": "ALTER TABLE \"public\".\"Runs\" DROP COLUMN \"error_message\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"error_message\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Runs",
+          "error_message"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"error_message\" on \"Runs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Files.error_messages",
+    "label": "Add column \"error_messages\" to \"Files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "error_messages",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"error_messages\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"error_messages\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"error_messages\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" ADD COLUMN \"error_messages\" text[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"error_messages\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"error_messages\" on \"Files\""
+        }
+      },
+      {
+        "description": "verify column \"error_messages\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "error_messages",
+          "text[]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Messages.error_messages",
+    "label": "Add column \"error_messages\" to \"Messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "error_messages",
+        "table": "Messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"error_messages\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"error_messages\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"error_messages\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" ADD COLUMN \"error_messages\" text[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"error_messages\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"error_messages\" on \"Messages\""
+        }
+      },
+      {
+        "description": "verify column \"error_messages\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "error_messages",
+          "text[]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Runs.error_messages",
+    "label": "Add column \"error_messages\" to \"Runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "error_messages",
+        "table": "Runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"error_messages\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Runs",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"error_messages\" on \"Runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"error_messages\"",
+        "sql": "ALTER TABLE \"public\".\"Runs\" ADD COLUMN \"error_messages\" text[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"error_messages\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Runs",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"error_messages\" on \"Runs\""
+        }
+      },
+      {
+        "description": "verify column \"error_messages\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Runs",
+          "error_messages",
+          "text[]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Files.Files_error_messages_elem_not_null_ce4fbd40",
+    "label": "Add check constraint \"Files_error_messages_elem_not_null_ce4fbd40\" on \"Files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Files_error_messages_elem_not_null_ce4fbd40",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Files_error_messages_elem_not_null_ce4fbd40\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Files_error_messages_elem_not_null_ce4fbd40\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Files_error_messages_elem_not_null_ce4fbd40\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" ADD CONSTRAINT \"Files_error_messages_elem_not_null_ce4fbd40\" CHECK (array_position(\"error_messages\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Files_error_messages_elem_not_null_ce4fbd40\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Files_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Files\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Messages.Messages_error_messages_elem_not_null_ce4fbd40",
+    "label": "Add check constraint \"Messages_error_messages_elem_not_null_ce4fbd40\" on \"Messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Messages_error_messages_elem_not_null_ce4fbd40",
+        "table": "Messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Messages_error_messages_elem_not_null_ce4fbd40\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Messages_error_messages_elem_not_null_ce4fbd40\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Messages_error_messages_elem_not_null_ce4fbd40\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" ADD CONSTRAINT \"Messages_error_messages_elem_not_null_ce4fbd40\" CHECK (array_position(\"error_messages\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Messages_error_messages_elem_not_null_ce4fbd40\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Messages_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Messages\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Runs.Runs_error_messages_elem_not_null_ce4fbd40",
+    "label": "Add check constraint \"Runs_error_messages_elem_not_null_ce4fbd40\" on \"Runs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Runs_error_messages_elem_not_null_ce4fbd40",
+        "table": "Runs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Runs_error_messages_elem_not_null_ce4fbd40\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Runs_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Runs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Runs_error_messages_elem_not_null_ce4fbd40\" on \"Runs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Runs_error_messages_elem_not_null_ce4fbd40\"",
+        "sql": "ALTER TABLE \"public\".\"Runs\" ADD CONSTRAINT \"Runs_error_messages_elem_not_null_ce4fbd40\" CHECK (array_position(\"error_messages\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Runs_error_messages_elem_not_null_ce4fbd40\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Runs_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Runs\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]
