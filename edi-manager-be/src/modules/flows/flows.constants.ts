@@ -1,0 +1,17 @@
+export const EDI_RECORD_TYPES = [
+  'ANPROD',
+  'DESADV',
+  'ORDERS',
+  'ORDRSP',
+  'PACLIS',
+  'SELLIN',
+  'INVSUP',
+  'ORDLIS',
+  'REMADV',
+  'INVRPT',
+  'SLSRPT',
+  'PRICAT',
+  'NOTACC',
+  'NOTADD',
+  'ORDPRP',
+] as const;

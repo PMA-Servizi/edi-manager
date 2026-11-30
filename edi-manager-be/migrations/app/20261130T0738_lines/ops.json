@@ -1,0 +1,185 @@
+[
+  {
+    "id": "dropCheckConstraint.Lines.Lines_status_check_b21afeff",
+    "label": "Drop check constraint \"Lines_status_check_b21afeff\" on \"Lines\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Lines_status_check_b21afeff",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Lines_status_check_b21afeff\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_status_check_b21afeff",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Lines_status_check_b21afeff\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Lines_status_check_b21afeff\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" DROP CONSTRAINT \"Lines_status_check_b21afeff\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Lines_status_check_b21afeff\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_status_check_b21afeff",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Lines_status_check_b21afeff\" on \"Lines\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Lines.status",
+    "label": "Drop column \"status\" from \"Lines\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "status",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "status"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"status\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"status\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" DROP COLUMN \"status\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"status\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "status"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"status\" on \"Lines\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.Lines.content",
+    "label": "Add column content to Lines",
+    "summary": "Adds column content to table Lines",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Lines"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"content\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "content"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"content\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"content\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD COLUMN \"content\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"content\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ALTER COLUMN \"content\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"content\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "content"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"content\" on \"Lines\""
+        }
+      },
+      {
+        "description": "verify column \"content\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "content",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"content\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "content"
+        ]
+      },
+      {
+        "description": "verify column \"content\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "content",
+          "text"
+        ]
+      }
+    ]
+  }
+]

@@ -18,7 +18,7 @@ export class FlowsRepository {
           'id',
           'createdAt',
           'updatedAt',
-          'outcome',
+          'status',
           'errorMessage',
         ),
       )
@@ -94,7 +94,7 @@ export class FlowsRepository {
           'id',
           'createdAt',
           'updatedAt',
-          'outcome',
+          'status',
           'errorMessage',
         ),
       )

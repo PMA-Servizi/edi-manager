@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c2382e47fa8d7fcec1cdfc1a5caf08ece3c9fdd000523eef718aa2405abda56e'>;
+  StorageHashBase<'bb45fe20c85bd09319d1188799639ea838cc5aebb72528f65b6422f53c349a69'>;
 export type ExecutionHash =
   ExecutionHashBase<'4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205'>;
 export type ProfileHash =
@@ -329,12 +329,6 @@ type FieldTypeOverrides = {
         };
         readonly union: { readonly output: 'metel' | 'ediel'; readonly input: 'metel' | 'ediel' };
       };
-      readonly Lines: {
-        readonly status: {
-          readonly output: 'success' | 'fail' | 'skipped';
-          readonly input: 'success' | 'fail' | 'skipped';
-        };
-      };
       readonly Messages: {
         readonly status: {
           readonly output: 'success' | 'fail' | 'skipped' | 'processing';
@@ -418,12 +412,6 @@ type ColumnTypeOverrides = {
         readonly input: 'download' | 'upload';
       };
       readonly union: { readonly output: 'metel' | 'ediel'; readonly input: 'metel' | 'ediel' };
-    };
-    readonly Lines: {
-      readonly status: {
-        readonly output: 'success' | 'fail' | 'skipped';
-        readonly input: 'success' | 'fail' | 'skipped';
-      };
     };
     readonly Messages: {
       readonly status: {
@@ -516,10 +504,10 @@ export namespace Models {
     readonly [RelationKeys]?: 'company' | 'customers' | 'lastRun';
   };
   export type public_Lines = {
+    content: FieldOutputTypes['public']['Lines']['content'];
     createdAt: FieldOutputTypes['public']['Lines']['createdAt'];
     id: FieldOutputTypes['public']['Lines']['id'];
     messageId: FieldOutputTypes['public']['Lines']['messageId'];
-    status: FieldOutputTypes['public']['Lines']['status'];
     message: public_Messages;
     readonly [RelationKeys]?: 'message';
   };
@@ -969,6 +957,12 @@ type ContractBase = Omit<
             };
             readonly Lines: {
               columns: {
+                readonly content: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -985,12 +979,6 @@ type ContractBase = Omit<
                 readonly message_id: {
                   readonly dataType: 'pg/varchar';
                   readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly status: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1181,10 +1169,6 @@ type ContractBase = Omit<
             readonly FileStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['success', 'fail', 'processing'];
-            };
-            readonly LineStatus: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['success', 'fail', 'skipped'];
             };
             readonly MessageStatus: {
               readonly kind: 'valueSet';
@@ -1562,6 +1546,10 @@ type ContractBase = Omit<
           };
           readonly Lines: {
             readonly fields: {
+              readonly content: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1577,10 +1565,6 @@ type ContractBase = Omit<
               readonly messageId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
-              };
-              readonly status: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -1601,10 +1585,10 @@ type ContractBase = Omit<
               readonly table: 'Lines';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly content: { readonly column: 'content' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
                 readonly messageId: { readonly column: 'message_id' };
-                readonly status: { readonly column: 'status' };
               };
             };
           };
@@ -1777,14 +1761,6 @@ type ContractBase = Omit<
               { readonly name: 'PROCESSING'; readonly value: 'processing' },
             ];
           };
-          readonly LineStatus: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'SUCCCESS'; readonly value: 'success' },
-              { readonly name: 'FAIL'; readonly value: 'fail' },
-              { readonly name: 'SKIPPED'; readonly value: 'skipped' },
-            ];
-          };
           readonly MessageStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1841,11 +1817,6 @@ type ContractBase = Omit<
             { readonly name: 'SUCCCESS'; readonly value: 'success' },
             { readonly name: 'FAIL'; readonly value: 'fail' },
             { readonly name: 'PROCESSING'; readonly value: 'processing' },
-          ];
-          readonly LineStatus: readonly [
-            { readonly name: 'SUCCCESS'; readonly value: 'success' },
-            { readonly name: 'FAIL'; readonly value: 'fail' },
-            { readonly name: 'SKIPPED'; readonly value: 'skipped' },
           ];
           readonly MessageStatus: readonly [
             { readonly name: 'SUCCCESS'; readonly value: 'success' },

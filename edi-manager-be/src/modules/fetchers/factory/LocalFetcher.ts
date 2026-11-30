@@ -32,18 +32,15 @@ export class LocalFetcher
         `Errore nella lettura della directory ${directoryPath}`,
       );
     }
-    console.log('Found filenames: ', filenames.join(', '));
 
     for (const filename of filenames) {
       try {
-        console.log('Reading ', filename);
         const data = await readFile(`${directoryPath}/${filename}`, 'utf8');
         const newFile: TextFile = {
           filename,
           content: data,
           source: 'LOCAL',
         };
-        console.log('File content: ', data);
         files.push(newFile);
       } catch {
         throw new FlowExecutionError(

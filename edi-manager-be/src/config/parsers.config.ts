@@ -1,28 +1,30 @@
-import { OrderParser } from '@/modules/parsers/factory/OrderParser.js';
+import { BaseLineData, LineConfig } from '@/modules/lines/lines.types.js';
+import { OrdersParser } from '@/modules/parsers/factory/orders/OrdersParser.js';
 import { Parser } from '@/modules/parsers/factory/Parser.js';
 import { EdiRecordType } from '@/modules/parsers/parsers.types.js';
+import {
+  ORDERS_CONFIGS,
+  ORDERS_POSSIBLE_LINES,
+} from './records/orders/orders.configs.js';
 
 // TODO: complete parsers
 
-export const PARSERS_CONFIG: Record<
-  EdiRecordType,
-  {
-    parserClass: new () => Parser;
-  }
+export const PARSERS_CONFIG: Partial<
+  Record<
+    EdiRecordType,
+    {
+      parserClass: new (
+        recordConfig: LineConfig<Extract<keyof BaseLineData, string>>[],
+        possibleLines: string[],
+      ) => Parser<BaseLineData>;
+      recordConfig: LineConfig<Extract<keyof BaseLineData, string>>[];
+      possibleLines: string[];
+    }
+  >
 > = {
-  ANPROD: { parserClass: OrderParser },
-  DESADV: { parserClass: OrderParser },
-  ORDERS: { parserClass: OrderParser },
-  ORDRSP: { parserClass: OrderParser },
-  PACLIS: { parserClass: OrderParser },
-  SELLIN: { parserClass: OrderParser },
-  INVSUP: { parserClass: OrderParser },
-  ORDLIS: { parserClass: OrderParser },
-  REMADV: { parserClass: OrderParser },
-  INVRPT: { parserClass: OrderParser },
-  SLSRPT: { parserClass: OrderParser },
-  PRICAT: { parserClass: OrderParser },
-  NOTACC: { parserClass: OrderParser },
-  NOTADD: { parserClass: OrderParser },
-  ORDPRP: { parserClass: OrderParser },
+  ORDERS: {
+    parserClass: OrdersParser,
+    recordConfig: ORDERS_CONFIGS,
+    possibleLines: ORDERS_POSSIBLE_LINES,
+  },
 };

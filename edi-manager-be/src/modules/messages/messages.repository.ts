@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { CreateMessageBody, PartialMessage } from './messages.types.js';
+import {
+  CreateMessageBody,
+  Message,
+  PartialMessage,
+} from './messages.types.js';
 import { db } from '@/prisma/db.js';
 
 @Injectable()
@@ -8,5 +12,12 @@ export class MessagesRepository {
     messages: CreateMessageBody[],
   ): Promise<PartialMessage[]> {
     return await db.orm.public.Messages.createAll(messages);
+  }
+
+  async getMessage(messageId: string): Promise<Message | null> {
+    return await db.orm.public.Messages.where({ id: messageId })
+      .include('lines')
+      .include('file')
+      .first();
   }
 }

@@ -158,23 +158,6 @@
               }
             ]
           },
-          "LineStatus": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "SUCCCESS",
-                "value": "success"
-              },
-              {
-                "name": "FAIL",
-                "value": "fail"
-              },
-              {
-                "name": "SKIPPED",
-                "value": "skipped"
-              }
-            ]
-          },
           "MessageStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -830,6 +813,13 @@
           },
           "Lines": {
             "fields": {
+              "content": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -853,19 +843,6 @@
                   "codecId": "sql/varchar@1",
                   "kind": "scalar"
                 }
-              },
-              "status": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "LineStatus",
-                  "namespaceId": "public",
-                  "plane": "domain"
-                }
               }
             },
             "relations": {
@@ -888,6 +865,9 @@
             },
             "storage": {
               "fields": {
+                "content": {
+                  "column": "content"
+                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -896,9 +876,6 @@
                 },
                 "messageId": {
                   "column": "message_id"
-                },
-                "status": {
-                  "column": "status"
                 }
               },
               "namespaceId": "public",
@@ -1618,14 +1595,12 @@
               ]
             },
             "Lines": {
-              "checks": [
-                {
-                  "expression": "\"status\" IN ('success', 'fail', 'skipped')",
-                  "name": "Lines_status_check_b21afeff",
-                  "prefix": "Lines_status_check"
-                }
-              ],
               "columns": {
+                "content": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "created_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -1643,17 +1618,6 @@
                   "codecId": "sql/varchar@1",
                   "dataType": "pg/varchar",
                   "nullable": false
-                },
-                "status": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "LineStatus",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
                 }
               },
               "foreignKeys": [
@@ -1919,14 +1883,6 @@
                 "processing"
               ]
             },
-            "LineStatus": {
-              "kind": "valueSet",
-              "values": [
-                "success",
-                "fail",
-                "skipped"
-              ]
-            },
             "MessageStatus": {
               "kind": "valueSet",
               "values": [
@@ -1957,7 +1913,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c2382e47fa8d7fcec1cdfc1a5caf08ece3c9fdd000523eef718aa2405abda56e"
+    "storageHash": "bb45fe20c85bd09319d1188799639ea838cc5aebb72528f65b6422f53c349a69"
   },
   "execution": {
     "executionHash": "4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205",

@@ -1,17 +1,35 @@
-import { MessageData, TextMessage } from '../parsers.types.js';
+import { PartialMessage } from '@/modules/messages/messages.types.js';
+import { IParser, MessageData, TextMessage } from '../parsers.types.js';
 import {
   END_OF_LINE_CHARACTER,
   LINES_IDENTIFIERS,
 } from '@/modules/lines/lines.constants.js';
+import { FlowExecutionError } from '@/shared/errors.js';
+import {
+  BaseLineData,
+  Line,
+  LineConfig,
+  LineFieldConfig,
+  LineIdentifier,
+} from '@/modules/lines/lines.types.js';
+import { generateLineSchema } from '../parsers.utils.js';
 
-export abstract class Parser {
+export abstract class Parser<
+  TLineData extends BaseLineData,
+> implements IParser<TLineData> {
+  constructor(
+    readonly recordConfig: LineConfig<Extract<keyof TLineData, string>>[],
+    readonly possibleLines: string[],
+  ) {}
+
   getMessages(fileId: string, content: string): TextMessage[] {
-    const lines = content.split(END_OF_LINE_CHARACTER);
-    console.log(lines);
+    const lines = content
+      .split(END_OF_LINE_CHARACTER)
+      .filter((line) => !!line.trim());
     const messages: TextMessage[] = [];
     let messageLines = [];
     for (const line of lines) {
-      if (line.startsWith(LINES_IDENTIFIERS.BGM)) {
+      if (line.startsWith(LINES_IDENTIFIERS.BEGIN_MESSAGE)) {
         if (messageLines.length) {
           messages.push({
             lines: messageLines,
@@ -21,11 +39,68 @@ export abstract class Parser {
         }
         messageLines.push(line);
       } else if (messageLines.length) messageLines.push(line);
-      // TODO: errore se inizia con qualcosa di diverso?
     }
 
+    messages.push({
+      lines: messageLines,
+      fileId: fileId,
+    });
     return messages;
   }
 
-  abstract parseMessage(message: TextMessage): Promise<MessageData>;
+  parseLine(
+    line: string,
+    config: LineConfig<Extract<keyof TLineData, string>>,
+  ): TLineData {
+    const configEntries = Object.entries<LineFieldConfig>(config.fields);
+    return Object.fromEntries<number | string | null>(
+      configEntries.map((entry) => {
+        const [fieldName, fieldConfig] = entry;
+        let data: number | string | null = line
+          .slice(fieldConfig.start, fieldConfig.start + fieldConfig.length)
+          .trim();
+        if (!data.length) data = null;
+        if (data && fieldConfig.type.slug === 'NUMBER') {
+          data = Number.parseInt(data) / fieldConfig.type.decimals;
+          if (Number.isNaN(data))
+            throw new FlowExecutionError(
+              `Impossibile convertire in valore numerico il dato ${data}`,
+            );
+        }
+        return [fieldName, data];
+      }),
+    ) as TLineData;
+  }
+
+  parseLines(lines: Line[]): { identifier: LineIdentifier; data: TLineData }[] {
+    const lineData: { identifier: LineIdentifier; data: TLineData }[] = [];
+    for (const line of lines) {
+      const identifier = line.content.slice(0, 3) as LineIdentifier;
+      const config = this.recordConfig.find(
+        (conf) => conf.identifier === identifier,
+      );
+      if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
+        throw new FlowExecutionError(
+          `Identificatore di linea ${identifier} non riconosciuto`,
+        );
+      if (!this.possibleLines.includes(identifier))
+        throw new FlowExecutionError(
+          `Identificatore di linea ${identifier} non valido per un record ORDERS`,
+        );
+      if (!config)
+        throw new FlowExecutionError(
+          `Identificatore di linea ${identifier} non implementato per il record ORDERS`,
+        );
+
+      const lineSchema = generateLineSchema(config);
+      const lineParse = lineSchema.safeParse(line);
+      if (!lineParse.success)
+        throw new FlowExecutionError(lineParse.error.message);
+
+      lineData.push({ identifier, data: this.parseLine(line.content, config) });
+    }
+    return lineData;
+  }
+
+  abstract parseMessage(message: PartialMessage): Promise<MessageData>;
 }

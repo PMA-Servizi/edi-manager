@@ -1,4 +1,5 @@
 import type { FlowForm } from '@/types/flows.types'
+import type { EdiRecordType } from '@backend/modules/parsers/parsers.types'
 
 export const DefaultFlowForm: FlowForm = {
   interval: 3600,
@@ -20,7 +21,7 @@ export const FlowOperations: { value: string; label: string }[] = [
   },
 ]
 
-export const EdiRecordTypes: { value: string; label: string }[] = [
+export const EdiRecordTypes: { value: EdiRecordType; label: string }[] = [
   { value: 'ANPROD', label: 'ANPROD - Anagrafico prodotti' },
   { value: 'DESADV', label: 'DESADV - Bolla di consegna' },
   { value: 'ORDERS', label: 'ORDERS - Ordine' },

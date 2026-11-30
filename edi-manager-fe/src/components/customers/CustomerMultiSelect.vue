@@ -37,7 +37,6 @@ const customerOptions = computed<{ label: string; value: string }[]>(() => {
 })
 
 const setCustomers = (ids: string[]) => {
-  console.log(ids)
   selectedCustomers.value = customers.value.filter((customer) => ids.includes(customer.id))
 }
 

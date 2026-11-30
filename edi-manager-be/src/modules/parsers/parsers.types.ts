@@ -1,3 +1,6 @@
+import { Line, LineConfig, LineIdentifier } from '../lines/lines.types.js';
+import { PartialMessage } from '../messages/messages.types.js';
+
 export interface TextMessage {
   lines: string[];
   fileId: string;
@@ -28,7 +31,14 @@ export interface MessageDataMap {
 export type EdiRecordType = keyof MessageDataMap;
 export type MessageData = MessageDataMap[EdiRecordType];
 
-export interface IParser {
+export interface IParser<TLineData> {
+  recordConfig: LineConfig<Extract<keyof TLineData, string>>[];
+  possibleLines: string[];
   getMessages(fileId: string, content: string): TextMessage[];
-  parseMessage(message: TextMessage): Promise<MessageData>;
+  parseMessage(message: PartialMessage): Promise<MessageData>;
+  parseLine(
+    line: string,
+    config: LineConfig<Extract<keyof TLineData, string>>,
+  ): TLineData;
+  parseLines(lines: Line[]): { identifier: LineIdentifier; data: TLineData }[];
 }

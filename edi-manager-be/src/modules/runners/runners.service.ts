@@ -4,6 +4,8 @@ import { FetchersService } from '../fetchers/fetchers.service.js';
 import { FilesService } from '../files/files.service.js';
 import { ParsersService } from '../parsers/parsers.service.js';
 import { MessagesService } from '../messages/messages.service.js';
+import { LinesService } from '../lines/lines.service.js';
+import { FlowExecutionError } from '@/shared/errors.js';
 
 // TODO: capire clean up jobs per pulizia entità dopo un tot
 
@@ -14,11 +16,13 @@ export class RunnersService {
     private readonly parsersService: ParsersService,
     private readonly filesService: FilesService,
     private readonly messagesService: MessagesService,
+    private readonly linesService: LinesService,
   ) {}
 
   async checkFlowImplementation(flow: Flow) {
     if (flow.operation === 'download') {
       if (!this.fetchersService.getFetcher(flow)) return false;
+      if (!this.parsersService.getParser(flow)) return false;
       // TODO: complete check with other factories
     } else {
       // TODO: complete check with other factories
@@ -34,26 +38,42 @@ export class RunnersService {
 
   async runDownloadFlow(flow: Flow, runId: string) {
     console.log('Running flow: ', flow.id, ' - RUNNER');
+
     // TODO: da capire come filtrare solo certi file. Per data? Eliminare quelli elaborati?
     const files = await this.fetchersService.getFetcher(flow).fetchFiles(flow);
-    console.log('Files data: ', files);
+
     for (const file of files) {
       const fileId = await this.filesService.createFile({
         filename: file.filename,
         source: file.source,
         runId,
       });
+
       const parser = this.parsersService.getParser(flow);
-      const messages = parser.getMessages(fileId, file.content);
-      await this.messagesService.createMessages(
-        messages.map((message) => ({ fileId: message.fileId })),
+      if (!parser)
+        throw new FlowExecutionError(
+          `Parser non implementato per record ${flow.ediRecordType}`,
+        );
+      const textMessages = parser.getMessages(fileId, file.content);
+      const messages = await this.messagesService.createMessages(
+        textMessages.map(() => ({ fileId })),
       );
-      for (const message of messages) {
-        console.log(message);
+
+      messages.forEach(async (message, index) => {
+        await this.linesService.createLines({
+          messageId: message.id,
+          lines: textMessages[index].lines,
+        });
+
+        const fullMessage = await this.messagesService.getMessage(message.id);
+        if (!fullMessage)
+          throw new FlowExecutionError(
+            `Non trovato il messaggio con id ${message.id}`,
+          );
         const messageData = await parser.parseMessage(message);
         console.log(messageData);
         // TODO: carica dati parsati su DB
-      }
+      });
     }
   }
 

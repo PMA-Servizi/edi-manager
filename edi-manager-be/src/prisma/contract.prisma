@@ -157,17 +157,10 @@ model Messages {
   file      Files           @relation(fields: [fileId], references: [id])
 }
 
-enum LineStatus {
-  @@type("pg/text@1")
-  SUCCCESS = 'success'
-  FAIL = 'fail'
-  SKIPPED = 'skipped'
-}
-
 model Lines {
   id        String(varchar) @id @onCreate(uuid(4))
   createdAt DateTime        @onCreate(now()) @map('created_at')
-  status    LineStatus
+  content   String(text)
 
   messageId String(varchar) @map('message_id')
   message   Messages        @relation(fields: [messageId], references: [id])

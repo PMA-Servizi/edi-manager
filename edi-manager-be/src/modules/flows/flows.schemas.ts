@@ -1,4 +1,5 @@
 import z from 'zod';
+import { EDI_RECORD_TYPES } from './flows.constants.js';
 
 export const union = z
   .enum(['metel', 'ediel'], {
@@ -13,26 +14,7 @@ export const flowInterval = z
   .max(10_000_000, "L'intervallo deve essere meno di 10 milioni");
 
 export const flowEdiType = z
-  .enum(
-    [
-      'ANPROD',
-      'DESADV',
-      'ORDERS',
-      'ORDRSP',
-      'PACLIS',
-      'SELLIN',
-      'INVSUP',
-      'ORDLIS',
-      'REMADV',
-      'INVRPT',
-      'SLSRPT',
-      'PRICAT',
-      'NOTACC',
-      'NOTADD',
-      'ORDPRP',
-    ],
-    { message: 'Valore non consentito' },
-  )
+  .enum(EDI_RECORD_TYPES, { message: 'Valore non consentito' })
   .nullable()
   .refine((val) => !!val, 'Il tipo di record è obbligatorio');
 

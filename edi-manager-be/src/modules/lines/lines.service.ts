@@ -1,0 +1,18 @@
+import { Injectable } from '@nestjs/common';
+import { LinesRepository } from './lines.repository.js';
+import { CreateLineBody, CreateLinesBody, Line } from './lines.types.js';
+
+@Injectable()
+export class LinesService {
+  constructor(private readonly linesRepository: LinesRepository) {}
+
+  async createLines(body: CreateLinesBody): Promise<Line[]> {
+    const linesBody: CreateLineBody[] = body.lines.map((line) => {
+      return {
+        messageId: body.messageId,
+        content: line,
+      };
+    });
+    return await this.linesRepository.createLines(linesBody);
+  }
+}
