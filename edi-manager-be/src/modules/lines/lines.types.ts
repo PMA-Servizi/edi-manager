@@ -1,4 +1,28 @@
-export type LineIdentifier = 'BGM' | 'RFF';
+export type LineIdentifier =
+  | 'BGM'
+  | 'RFF'
+  | 'RFC'
+  | 'NAS'
+  | 'CTA'
+  | 'NAB'
+  | 'NAD'
+  | 'NAI'
+  | 'NAC'
+  | 'NAM'
+  | 'DTM'
+  | 'FTX'
+  | 'PAT'
+  | 'TOD'
+  | 'LIN'
+  | 'MEA'
+  | 'PAC'
+  | 'DTR'
+  | 'ALD'
+  | 'FTL'
+  | 'LOC'
+  | 'DTL'
+  | 'MOA'
+  | 'CNT';
 
 export interface LineConfig<T extends string> {
   length: number;
@@ -7,11 +31,14 @@ export interface LineConfig<T extends string> {
 }
 
 export type BaseLineData = Record<string, string | number | null>;
-export interface CompleteLineData<TLineData> {
-  identifier: LineIdentifier;
-  data: TLineData;
-  position: number;
-}
+export type LineDataMap = Partial<Record<LineIdentifier, BaseLineData>>;
+export type CompleteLineData<TMap extends LineDataMap> = {
+  [K in keyof TMap & LineIdentifier]: {
+    identifier: K;
+    data: TMap[K];
+    position: number;
+  };
+}[keyof TMap & LineIdentifier];
 
 export type LineFieldType =
   | { slug: 'STRING'; in?: [string, ...string[]] }

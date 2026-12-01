@@ -1,0 +1,64 @@
+import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
+import { LineConfig } from '@/modules/lines/lines.types.js';
+import { OrdersMeaFields } from '@/modules/parsers/factory/orders/orders.types.js';
+
+export const ORDERS_MEA_CONFIG: LineConfig<OrdersMeaFields> = {
+  length: 69,
+  identifier: LINES_IDENTIFIERS.MEASURE_INFORMATION,
+  fields: {
+    lineIdentifier: {
+      start: 0,
+      length: 3,
+      type: { slug: 'STRING', in: ['MEA'] },
+      required: true,
+    },
+    measureQualifier: {
+      start: 3,
+      length: 3,
+      type: { slug: 'STRING', in: ['PD'] },
+      required: true,
+    },
+    dimensionType: {
+      start: 6,
+      length: 3,
+      type: {
+        slug: 'STRING',
+        in: ['DI', 'DP', 'HT', 'LN', 'TH', 'AAB', 'AAA', 'WD', 'LAY', 'ULY'],
+      },
+      required: true,
+    },
+    measureMeaning: {
+      start: 9,
+      length: 3,
+      type: { slug: 'STRING', in: ['3', '4'] },
+      required: false,
+    },
+    measureUnit: {
+      start: 12,
+      length: 3,
+      type: {
+        slug: 'STRING',
+        in: ['PCE', 'MMT', 'CMT', 'MTR', 'MTK', 'MTQ', 'GRM', 'KGM', 'LTR'],
+      },
+      required: true,
+    },
+    measureValue: {
+      start: 15,
+      length: 18,
+      type: { slug: 'NUMBER', decimals: 3 },
+      required: true,
+    },
+    minLimit: {
+      start: 33,
+      length: 18,
+      type: { slug: 'NUMBER', decimals: 3 },
+      required: false,
+    },
+    maxLimit: {
+      start: 51,
+      length: 18,
+      type: { slug: 'NUMBER', decimals: 3 },
+      required: false,
+    },
+  },
+};

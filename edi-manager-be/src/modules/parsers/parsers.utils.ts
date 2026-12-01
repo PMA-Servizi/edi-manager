@@ -1,5 +1,11 @@
-import z, { ZodSchema } from 'zod';
-import { LineConfig, LineFieldConfig } from '../lines/lines.types.js';
+import z, { ErrorMapCtx, ZodSchema } from 'zod';
+import {
+  CompleteLineData,
+  LineConfig,
+  LineDataMap,
+  LineFieldConfig,
+  LineIdentifier,
+} from '../lines/lines.types.js';
 
 export const generateLineFieldSchema = (
   name: string,
@@ -27,8 +33,8 @@ export const generateLineFieldSchema = (
 export const generateLineSchema = (config: LineConfig<any>): ZodSchema => {
   return z
     .string({ message: 'La riga deve essere una stringa' })
-    .length(
+    .max(
       config.length,
-      `La riga non ha la lunghezza corretta. Dovrebbe avere ${config.length} caratteri.`,
+      `La riga non ha la lunghezza corretta. Dovrebbe avere massimo ${config.length} caratteri.`,
     );
 };

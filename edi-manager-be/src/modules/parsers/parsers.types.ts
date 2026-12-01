@@ -1,4 +1,10 @@
-import { CompleteLineData, Line, LineConfig } from '../lines/lines.types.js';
+import {
+  CompleteLineData,
+  Line,
+  LineConfig,
+  LineDataMap,
+  LineIdentifier,
+} from '../lines/lines.types.js';
 import { PartialMessage } from '../messages/messages.types.js';
 import { OrdersMessageData } from './factory/orders/orders.types.js';
 
@@ -30,14 +36,18 @@ export interface MessageDataMap {
 export type EdiRecordType = keyof MessageDataMap;
 export type MessageData = MessageDataMap[EdiRecordType];
 
-export interface IParser<TLineData> {
-  recordConfig: LineConfig<Extract<keyof TLineData, string>>[];
+export interface IParser<TMap extends LineDataMap> {
+  recordConfig: {
+    [K in keyof TMap & LineIdentifier]: LineConfig<
+      Extract<keyof TMap[K], string>
+    >;
+  }[keyof TMap & LineIdentifier][];
   possibleLines: string[];
   getMessages(fileId: string, content: string): TextMessage[];
   parseMessage(message: PartialMessage): Promise<MessageData>;
-  parseLine(
+  parseLine<K extends keyof TMap & LineIdentifier>(
     line: string,
-    config: LineConfig<Extract<keyof TLineData, string>>,
-  ): TLineData;
-  parseLines(lines: Line[]): CompleteLineData<TLineData>[];
+    config: LineConfig<Extract<keyof TMap[K], string>>,
+  ): TMap[K];
+  parseLines(lines: Line[]): CompleteLineData<TMap>[];
 }

@@ -10,16 +10,21 @@ import {
   CompleteLineData,
   Line,
   LineConfig,
+  LineDataMap,
   LineFieldConfig,
   LineIdentifier,
 } from '@/modules/lines/lines.types.js';
 import { generateLineSchema } from '../parsers.utils.js';
 
 export abstract class Parser<
-  TLineData extends BaseLineData,
-> implements IParser<TLineData> {
+  TMap extends LineDataMap,
+> implements IParser<TMap> {
   constructor(
-    readonly recordConfig: LineConfig<Extract<keyof TLineData, string>>[],
+    readonly recordConfig: {
+      [K in keyof TMap & LineIdentifier]: LineConfig<
+        Extract<keyof TMap[K], string>
+      >;
+    }[keyof TMap & LineIdentifier][],
     readonly possibleLines: string[],
   ) {}
 
@@ -49,10 +54,10 @@ export abstract class Parser<
     return messages;
   }
 
-  parseLine(
+  parseLine<K extends keyof TMap & LineIdentifier>(
     line: string,
-    config: LineConfig<Extract<keyof TLineData, string>>,
-  ): TLineData {
+    config: LineConfig<Extract<keyof TMap[K], string>>,
+  ): TMap[K] {
     const configEntries = Object.entries<LineFieldConfig>(config.fields);
     return Object.fromEntries<number | string | null>(
       configEntries.map((entry) => {
@@ -62,7 +67,7 @@ export abstract class Parser<
           .trim();
         if (!data.length) data = null;
         if (data && fieldConfig.type.slug === 'NUMBER') {
-          data = Number.parseInt(data) / fieldConfig.type.decimals;
+          data = Number.parseInt(data) / 10 ** fieldConfig.type.decimals;
           if (Number.isNaN(data))
             throw new LineParsingError(
               `Impossibile convertire in valore numerico il dato ${data}`,
@@ -70,11 +75,11 @@ export abstract class Parser<
         }
         return [fieldName, data];
       }),
-    ) as TLineData;
+    );
   }
 
-  parseLines(lines: Line[]): CompleteLineData<TLineData>[] {
-    const lineData: CompleteLineData<TLineData>[] = [];
+  parseLines(lines: Line[]): CompleteLineData<TMap>[] {
+    const lineData: CompleteLineData<TMap>[] = [];
     const errors: LineParsingError[] = [];
     for (const line of lines) {
       try {
@@ -104,7 +109,7 @@ export abstract class Parser<
           identifier,
           data: this.parseLine(line.content, config),
           position: line.position,
-        });
+        } as CompleteLineData<TMap>);
       } catch (err) {
         if (err instanceof LineParsingError) errors.push(err);
         else throw err;

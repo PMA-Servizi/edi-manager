@@ -12,37 +12,37 @@ export const ORDERS_BGM_CONFIG: LineConfig<OrdersBgmFields> = {
       type: { slug: 'STRING', in: ['BGM'] },
       required: true,
     },
-    senderEdiId: {
+    senderEdiCode: {
       start: 3,
       length: 35,
       type: { slug: 'STRING' },
       required: true,
     },
-    senderEdiIdType: {
+    senderEdiCodeType: {
       start: 38,
       length: 4,
       type: { slug: 'STRING' },
       required: true,
     },
-    senderReverseRoutingEdiId: {
+    senderReverseRoutingEdiCode: {
       start: 42,
       length: 14,
       type: { slug: 'STRING' },
       required: false,
     },
-    receiverEdiId: {
+    receiverEdiCode: {
       start: 56,
       length: 35,
       type: { slug: 'STRING' },
       required: true,
     },
-    receiverEdiIdType: {
+    receiverEdiCodeType: {
       start: 91,
       length: 4,
       type: { slug: 'STRING' },
       required: true,
     },
-    receiverReverseRoutingEdiId: {
+    receiverReverseRoutingEdiCode: {
       start: 95,
       length: 14,
       type: { slug: 'STRING' },
