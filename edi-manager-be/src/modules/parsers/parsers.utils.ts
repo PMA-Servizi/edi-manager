@@ -1,11 +1,5 @@
-import z, { ErrorMapCtx, ZodSchema } from 'zod';
-import {
-  CompleteLineData,
-  LineConfig,
-  LineDataMap,
-  LineFieldConfig,
-  LineIdentifier,
-} from '../lines/lines.types.js';
+import z, { ZodSchema } from 'zod';
+import { LineConfig, LineFieldConfig } from '../lines/lines.types.js';
 
 export const generateLineFieldSchema = (
   name: string,

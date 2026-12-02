@@ -6,7 +6,6 @@ import {
 } from '@/modules/lines/lines.constants.js';
 import { LineParsingError, MessageParsingError } from '@/shared/errors.js';
 import {
-  BaseLineData,
   CompleteLineData,
   Line,
   LineConfig,

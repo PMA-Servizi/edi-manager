@@ -4,7 +4,6 @@ import { OrdersLineDataMap, OrdersMessageData } from './orders.types.js';
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
 import { MessageParsingError } from '@/shared/errors.js';
 import { LineReader } from '@/helpers/LineReader.js';
-import { ORDERS_POSSIBLE_LINES } from '@/config/records/orders/orders.configs.js';
 
 export class OrdersParser extends Parser<OrdersLineDataMap> {
   async parseMessage(message: Message): Promise<OrdersMessageData> {
@@ -84,8 +83,54 @@ export class OrdersParser extends Parser<OrdersLineDataMap> {
       identifier: LINES_IDENTIFIERS.DELIVERY_CONDITIONS,
     });
 
-    // TODO: add lines
-    const messageLines = {};
+    const messageLines = lineReader.getLinesDataGroupArray({
+      identifier: LINES_IDENTIFIERS.LINE_INFORMATION,
+      errorOnEmpty: new MessageParsingError(
+        `Messaggio ${message.id} invalido: LIN mancanti`,
+      ),
+      children: {
+        measures: {
+          multiple: true,
+          identifier: LINES_IDENTIFIERS.MEASURE_INFORMATION,
+          stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],
+        },
+        packagings: {
+          multiple: true,
+          identifier: LINES_IDENTIFIERS.PACKAGING_INFORMATION,
+          stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],
+        },
+        deliveryDates: {
+          multiple: true,
+          identifier: LINES_IDENTIFIERS.LINE_DELIVERY_DATE_INFORMATION,
+          stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],
+        },
+        dicounts: {
+          multiple: true,
+          identifier: LINES_IDENTIFIERS.DISCOUNT_INFORMATION,
+          stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],
+        },
+        notes: {
+          multiple: false,
+          identifier: LINES_IDENTIFIERS.LINE_NOTES,
+          stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],
+        },
+        deliveryPoints: {
+          multiple: true,
+          identifier: LINES_IDENTIFIERS.FINAL_DELIVERY_POINT_INFORMATION,
+          stopOn: [
+            LINES_IDENTIFIERS.LINE_INFORMATION,
+            LINES_IDENTIFIERS.AMOUNT_INFORMATION,
+          ],
+          children: {
+            deliveryDates: {
+              multiple: true,
+              identifier:
+                LINES_IDENTIFIERS.LINE_DELIVERY_POINT_DATE_INFORMATION,
+            },
+          },
+        },
+      },
+    });
 
     const amount = lineReader.getLinesDataItem({
       identifier: LINES_IDENTIFIERS.AMOUNT_INFORMATION,
