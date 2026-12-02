@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { RunDto } from '@backend/modules/runs/runs.types'
 import { useThemeVars } from 'naive-ui'
 import RunStatusTag from './RunStatusTag.vue'
 import LabeledData from '../shared/LabeledData.vue'
 import { getOperationLabel, getUnionLabel } from '@/utils/flows.utils.ts'
 import { formateDateTime } from '@/utils/dates.utils.ts'
+import type { RunDtoSerialized } from '@/types/runs.types.ts'
 
-const props = defineProps<{ run: RunDto }>()
+const props = defineProps<{ run: RunDtoSerialized }>()
 
 const themeVars = useThemeVars()
 </script>

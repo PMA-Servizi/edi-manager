@@ -4,6 +4,7 @@ import FlowModal from '@/components/flows/FlowModal.vue'
 import DetailsLayout from '@/components/shared/DetailsLayout.vue'
 import LoadableList from '@/components/shared/LoadableList.vue'
 import { flowsRepository } from '@/repositories/flows.repository'
+import type { FlowSerialized } from '@/types/flows.types'
 import type { Flow } from '@backend/modules/flows/flows.types'
 import { Icon } from '@iconify/vue'
 import { NButton, useMessage } from 'naive-ui'
@@ -12,8 +13,8 @@ import { onMounted, ref } from 'vue'
 const showFlowModal = ref<boolean>(false)
 const loading = ref<boolean>(false)
 const message = useMessage()
-const flows = ref<Flow[]>([])
-const flowToEdit = ref<Flow>()
+const flows = ref<FlowSerialized[]>([])
+const flowToEdit = ref<FlowSerialized>()
 
 const loadFlows = async () => {
   try {
@@ -26,12 +27,12 @@ const loadFlows = async () => {
   }
 }
 
-const editFlow = (flow: Flow) => {
+const editFlow = (flow: FlowSerialized) => {
   flowToEdit.value = flow
   showFlowModal.value = true
 }
 
-const toggleFlow = async (flow: Flow) => {
+const toggleFlow = async (flow: FlowSerialized) => {
   const targetFlow = flows.value.find((f) => f.id === flow.id)
   if (!targetFlow) await loadFlows()
   else {

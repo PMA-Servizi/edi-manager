@@ -1,9 +1,9 @@
 import { api } from '@/services/api.service'
-import type { RunDto } from '@backend/modules/runs/runs.types'
+import type { RunDtoSerialized } from '@/types/runs.types'
 
 class RunsRepository {
-  async getAll(): Promise<RunDto[]> {
-    const response = await api.get<RunDto[]>('/runs')
+  async getAll(): Promise<RunDtoSerialized[]> {
+    const response = await api.get<RunDtoSerialized[]>('/runs')
     return response.data
   }
 }

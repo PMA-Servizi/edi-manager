@@ -7,8 +7,7 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { validateOnInputIfErrored } from '@/utils/validation.utils.ts'
 import { ref } from 'vue'
-import type { Flow } from '@backend/modules/flows/flows.types.ts'
-import type { FlowForm, FlowFormData } from '@/types/flows.types.ts'
+import type { FlowForm, FlowFormData, FlowSerialized } from '@/types/flows.types.ts'
 import {
   DefaultFlowForm,
   EdiRecordTypes,
@@ -22,7 +21,7 @@ import { handleCustomError, isCustomError } from '@/utils/errors.utils.ts'
 import CustomerMultiSelect from '../customers/CustomerMultiSelect.vue'
 
 interface FlowModalProps {
-  flow?: Flow
+  flow?: FlowSerialized
 }
 const props = defineProps<FlowModalProps>()
 const open = defineModel<boolean>('open')
@@ -54,13 +53,13 @@ const submit = handleSubmit(async (values) => {
   try {
     loading.value = true
     if (props.flow) {
-      const newFlowId = await flowsRepository.update(props.flow.id, values)
+      const newFlow = await flowsRepository.update(props.flow.id, values)
       message.success(`Flusso aggiornato`)
-      emit('success', newFlowId)
+      emit('success', newFlow.id)
     } else {
-      const newFlowId = await flowsRepository.create(values)
+      const newFlow = await flowsRepository.create(values)
       message.success(`Flusso creato`)
-      emit('success', newFlowId)
+      emit('success', newFlow.id)
     }
     open.value = false
   } catch (err) {

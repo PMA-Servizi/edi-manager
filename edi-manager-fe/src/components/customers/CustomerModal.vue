@@ -45,13 +45,13 @@ const submit = handleSubmit(async (values) => {
   try {
     loading.value = true
     if (props.customer) {
-      const newCustomerId = await customersRepository.update(props.customer.id, values)
+      const newCustomer = await customersRepository.update(props.customer.id, values)
       message.success(`Cliente aggiornato`)
-      emit('success', newCustomerId)
+      emit('success', newCustomer.id)
     } else {
-      const newCustomerId = await customersRepository.create(values)
+      const newCustomer = await customersRepository.create(values)
       message.success(`${values.name} creato`)
-      emit('success', newCustomerId)
+      emit('success', newCustomer.id)
     }
     open.value = false
   } catch (err) {

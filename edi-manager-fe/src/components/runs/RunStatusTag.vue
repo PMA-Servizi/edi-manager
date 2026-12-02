@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { RunDto, RunStatus } from '@backend/modules/runs/runs.types'
+import type { RunDtoSerialized } from '@/types/runs.types'
+import type { RunStatus } from '@backend/modules/runs/runs.types'
 import { Icon } from '@iconify/vue'
 import { NTag } from 'naive-ui'
 import { ref } from 'vue'
 
-const props = defineProps<{ run: RunDto }>()
+const props = defineProps<{ run: RunDtoSerialized }>()
 
 const runStatusLabelMap = ref<Record<RunStatus, string>>({
   success: 'Completata',

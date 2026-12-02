@@ -83,13 +83,13 @@ const submit = handleSubmit(async (values) => {
   try {
     loading.value = true
     if (props.company) {
-      const newCompanyId = await companiesRepository.update(props.company.id, values)
+      const newCompany = await companiesRepository.update(props.company.id, values)
       message.success(`Cliente aggiornato`)
-      emit('success', newCompanyId)
+      emit('success', newCompany.id)
     } else {
-      const newCompanyId = await companiesRepository.create(values)
+      const newCompany = await companiesRepository.create(values)
       message.success(`${values.name} creato`)
-      emit('success', newCompanyId)
+      emit('success', newCompany.id)
     }
     open.value = false
   } catch (err) {

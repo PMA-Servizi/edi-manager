@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { EdiRecordTypes } from '@/constants/flows.constants'
-import type { Flow } from '@backend/modules/flows/flows.types'
 import { useThemeVars, NButton, NDivider, useMessage } from 'naive-ui'
 import { ref, computed } from 'vue'
 import { Icon } from '@iconify/vue'
@@ -9,11 +8,12 @@ import OperationTag from './OperationTag.vue'
 import { flowsRepository } from '@/repositories/flows.repository.ts'
 import UnionTag from '../shared/UnionTag.vue'
 import CustomersTag from '../customers/CustomersTag.vue'
+import type { FlowSerialized } from '@/types/flows.types.ts'
 
-const props = defineProps<{ flow: Flow }>()
+const props = defineProps<{ flow: FlowSerialized }>()
 const emit = defineEmits<{
-  (event: 'edit', flow: Flow): void
-  (event: 'toggled', flow: Flow): void
+  (event: 'edit', flow: FlowSerialized): void
+  (event: 'toggled', flow: FlowSerialized): void
 }>()
 
 const hovered = ref<boolean>(false)

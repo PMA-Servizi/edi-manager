@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { FlowOperations } from '@/constants/flows.constants'
-import type { Flow } from '@backend/modules/flows/flows.types'
+import type { FlowSerialized } from '@/types/flows.types'
 import { Icon } from '@iconify/vue'
 import { NTag } from 'naive-ui'
 import { computed } from 'vue'
 
-const props = defineProps<{ flow: Flow }>()
+const props = defineProps<{ flow: FlowSerialized }>()
 
 const operationLabel = computed<string>(() => {
   return (
