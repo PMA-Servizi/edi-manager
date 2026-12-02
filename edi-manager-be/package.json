@@ -21,7 +21,8 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "contract:emit": "prisma contract emit",
-    "contract:format": "prisma contract format"
+    "contract:format": "prisma contract format",
+    "delete:runs": "node dist/scripts/deleteAllRuns.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

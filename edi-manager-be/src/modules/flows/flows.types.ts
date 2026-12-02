@@ -19,6 +19,18 @@ export interface Flow {
   union: Union;
   lastRun: PartialRun | null;
 }
+
+export interface PartialFlow {
+  id: string;
+  enabled: boolean;
+  company: Company;
+  customers: Customer[];
+  operation: EdiOperation;
+  interval: number;
+  ediRecordType: EdiRecordType;
+  union: Union;
+}
+
 export type CreateFlowDto = z.output<typeof CreateFlowSchema>;
 export type UpdateFlowDto = z.output<typeof UpdateFlowSchema>;
 

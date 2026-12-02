@@ -43,11 +43,13 @@ export interface IParser<TMap extends LineDataMap> {
     >;
   }[keyof TMap & LineIdentifier][];
   possibleLines: string[];
+  ediRecordType: EdiRecordType;
   getMessages(fileId: string, content: string): TextMessage[];
   parseMessage(message: PartialMessage): Promise<MessageData>;
   parseLine<K extends keyof TMap & LineIdentifier>(
     line: string,
     config: LineConfig<Extract<keyof TMap[K], string>>,
+    identifier: LineIdentifier,
   ): TMap[K];
   parseLines(lines: Line[]): CompleteLineData<TMap>[];
 }

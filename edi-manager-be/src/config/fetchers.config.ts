@@ -15,12 +15,14 @@ export const METEL_CONFIG: LocalFetcherConfig = {
   basePath: '/files/metel',
 };
 
-export const FETCHERS_CONFIG: Record<
-  Union,
-  {
-    fetcherClass: new (config: FetcherConfig) => Fetcher;
-    config: FetcherConfig;
-  }
+export const FETCHERS_CONFIG: Partial<
+  Record<
+    Union,
+    {
+      fetcherClass: new (config: FetcherConfig) => Fetcher;
+      config: FetcherConfig;
+    }
+  >
 > = {
   ediel: { fetcherClass: LocalFetcher, config: EDIEL_CONFIG },
   metel: { fetcherClass: LocalFetcher, config: METEL_CONFIG },

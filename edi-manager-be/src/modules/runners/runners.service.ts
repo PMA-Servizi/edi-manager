@@ -4,7 +4,6 @@ import { FetchersService } from '../fetchers/fetchers.service.js';
 import { FilesService } from '../files/files.service.js';
 import { ParsersService } from '../parsers/parsers.service.js';
 import { MessagesService } from '../messages/messages.service.js';
-import { LinesService } from '../lines/lines.service.js';
 import {
   FileParsingError,
   FlowExecutionError,
@@ -20,7 +19,6 @@ export class RunnersService {
     private readonly parsersService: ParsersService,
     private readonly filesService: FilesService,
     private readonly messagesService: MessagesService,
-    private readonly linesService: LinesService,
   ) {}
 
   async checkFlowImplementation(flow: Flow) {
@@ -59,60 +57,78 @@ export class RunnersService {
 
     // 3. Valuta ogni file
     for (const file of files) {
-      const fileErrors: FileParsingError[] = [];
-      const fileId = await this.filesService.createFile({
+      const newFile = await this.filesService.createFile({
         filename: file.filename,
         source: file.source,
         runId,
       });
+      const fileErrors: FileParsingError[] = [];
 
-      // 4. Ricava i messaggi del file
-      const textMessages = parser.getMessages(fileId, file.content);
-      const messages = await this.messagesService.createMessages(
-        textMessages.map(() => ({ fileId })),
-      );
+      try {
+        // 4. Ricava i messaggi del file
+        const textMessages = parser.getMessages(newFile.id, file.content);
 
-      // 5. Valuta ogni messaggio
-      for (const [index, message] of messages.entries()) {
-        await this.linesService.createLines({
-          messageId: message.id,
-          lines: textMessages[index].lines,
-        });
+        for (const textMessage of textMessages) {
+          // 5. Valuta ogni messaggio
+          const message = await this.messagesService.createMessage({
+            fileId: newFile.id,
+            lines: textMessage.lines,
+          });
+          const messageErrors: MessageParsingError[] = [];
 
-        const fullMessage = await this.messagesService.getMessage(message.id);
-        if (!fullMessage)
-          throw new FlowExecutionError(
-            `Non trovato il messaggio con id ${message.id}`,
-          );
+          try {
+            // 6. Ricava i dati dal messaggio
+            const messageData = await parser.parseMessage(message);
+            console.dir(messageData, { depth: null });
 
-        // 6. Ricava i dati dal messaggio
-        try {
-          const messageData = await parser.parseMessage(fullMessage);
-          console.log(messageData);
-        } catch (err) {
-          if (err instanceof MessageParsingError) {
+            // TODO: carica dati parsati su DB
+          } catch (err) {
+            if (err instanceof MessageParsingError) {
+              if (err.errors?.length) {
+                err.errors.forEach((error) =>
+                  messageErrors.push(new MessageParsingError(error.message)),
+                );
+              } else {
+                messageErrors.push(err);
+              }
+            } else throw err;
+          }
+
+          if (messageErrors.length) {
             await this.messagesService.updateMessage(message.id, {
-              errorMessages: err.errors?.map((err) => err.message),
+              errorMessages: messageErrors.map((err) => err.message),
               status: 'fail',
             });
             fileErrors.push(
               new FileParsingError(
                 `Errore nel parsing del messaggio con id ${message.id}`,
-                err.errors,
               ),
             );
-          } else throw err;
+          } else {
+            await this.messagesService.updateMessage(message.id, {
+              status: 'success',
+            });
+          }
         }
-        // TODO: carica dati parsati su DB
+      } catch (err) {
+        if (err instanceof FileParsingError) {
+          if (err.errors?.length) {
+            err.errors.forEach((error) =>
+              fileErrors.push(new FileParsingError(error.message)),
+            );
+          } else {
+            fileErrors.push(err);
+          }
+        } else throw err;
       }
 
       if (fileErrors.length) {
-        await this.filesService.updateFile(fileId, {
+        await this.filesService.updateFile(newFile.id, {
           errorMessages: fileErrors.map((error) => error.message),
           status: 'fail',
         });
         throw new FlowExecutionError(
-          `Errore nel parsing del file con id ${fileId}`,
+          `Errore nel parsing del file con id ${newFile.id}`,
         );
       }
     }

@@ -24,7 +24,7 @@ export class CustomersController {
   @Post()
   async createCustomer(
     @Body({ schema: CreateCustomerSchema }) body: CreateCustomerDto,
-  ): Promise<string> {
+  ): Promise<Customer> {
     try {
       return await this.customersService.createCustomer(body);
     } catch (err) {
@@ -38,7 +38,7 @@ export class CustomersController {
   async updateCustomer(
     @Param('id') id: string,
     @Body({ schema: UpdateCustomerSchema }) body: UpdateCustomerDto,
-  ): Promise<string> {
+  ): Promise<Customer> {
     try {
       return await this.customersService.updateCustomer(id, body);
     } catch (err) {

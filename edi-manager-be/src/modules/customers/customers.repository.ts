@@ -18,10 +18,9 @@ export class CustomersRepository {
     return await db.orm.public.Customers.all();
   }
 
-  async createCustomer(body: CreateCustomerDto): Promise<string> {
+  async createCustomer(body: CreateCustomerDto): Promise<Customer> {
     try {
-      const newCustomer = await db.orm.public.Customers.create(body);
-      return newCustomer.id;
+      return await db.orm.public.Customers.create(body);
     } catch (err) {
       if (isPostgresDbError(err) && isDuplicatedDbError(err)) {
         throw new DbUniqueConflictError(
@@ -35,12 +34,11 @@ export class CustomersRepository {
   async updateCustomer(
     id: string,
     body: UpdateCustomerDto,
-  ): Promise<string | null> {
+  ): Promise<Customer | null> {
     try {
-      const updatedCustomer = await db.orm.public.Customers.where({
+      return await db.orm.public.Customers.where({
         id,
       }).update(body);
-      return updatedCustomer?.id ?? null;
     } catch (err) {
       if (isPostgresDbError(err) && isDuplicatedDbError(err)) {
         throw new DbUniqueConflictError(

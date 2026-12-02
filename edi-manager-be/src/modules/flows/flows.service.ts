@@ -61,15 +61,15 @@ export class FlowsService {
   }
 
   async runFlowJob(flowJob: Job<Flow>) {
-    const runId = await this.runsService.createRun({
+    const run = await this.runsService.createRun({
       flowId: flowJob.data.id,
     });
 
     const flowErrors: FlowExecutionError[] = [];
     try {
-      await this.runnersService.runFlow(flowJob.data, runId);
+      await this.runnersService.runFlow(flowJob.data, run.id);
 
-      await this.flowsRepository.setFlowLastRun(flowJob.data, runId);
+      await this.flowsRepository.setFlowLastRun(flowJob.data, run.id);
     } catch (err) {
       if (err instanceof FlowExecutionError) {
         flowErrors.push(err);
@@ -82,19 +82,19 @@ export class FlowsService {
     }
 
     if (flowErrors.length) {
-      await this.runsService.updateRun(runId, {
+      await this.runsService.updateRun(run.id, {
         status: 'fail',
         errorMessages: flowErrors.map((error) => error.message),
       });
-      await this.flowsRepository.setFlowLastRun(flowJob.data, runId);
-    } else await this.runsService.updateRun(runId, { status: 'success' });
+      await this.flowsRepository.setFlowLastRun(flowJob.data, run.id);
+    } else await this.runsService.updateRun(run.id, { status: 'success' });
   }
 
   async getFlows(): Promise<Flow[]> {
     return await this.flowsRepository.getFlows();
   }
 
-  async createFlow(body: CreateFlowDto): Promise<string> {
+  async createFlow(body: CreateFlowDto): Promise<Flow> {
     try {
       return await this.flowsRepository.createFlow(body);
     } catch (err) {
@@ -109,16 +109,16 @@ export class FlowsService {
     }
   }
 
-  async updateFlow(id: string, body: UpdateFlowDto): Promise<string> {
+  async updateFlow(id: string, body: UpdateFlowDto): Promise<Flow> {
     try {
-      const flowId = await this.flowsRepository.updateFlow(id, body);
-      if (!flowId)
+      const updatedFlow = await this.flowsRepository.updateFlow(id, body);
+      if (!updatedFlow)
         throw new EntityNotFoundError({
           resource: 'FLOWS',
           message: `Flusso non trovato con id ${id}`,
         });
 
-      return flowId;
+      return updatedFlow;
     } catch (err) {
       if (err instanceof DbUniqueConflictError) {
         throw new DuplicatedEntityError({

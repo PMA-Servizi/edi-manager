@@ -18,10 +18,9 @@ export class CompaniesRepository {
     return await db.orm.public.Companies.all();
   }
 
-  async createCompany(body: CreateCompanyDto): Promise<string> {
+  async createCompany(body: CreateCompanyDto): Promise<Company> {
     try {
-      const newCompany = await db.orm.public.Companies.create(body);
-      return newCompany.id;
+      return await db.orm.public.Companies.create(body);
     } catch (err) {
       if (isPostgresDbError(err) && isDuplicatedDbError(err)) {
         throw new DbUniqueConflictError(
@@ -35,12 +34,9 @@ export class CompaniesRepository {
   async updateCompany(
     id: string,
     body: UpdateCompanyDto,
-  ): Promise<string | null> {
+  ): Promise<Company | null> {
     try {
-      const updatedCompany = await db.orm.public.Companies.where({ id }).update(
-        body,
-      );
-      return updatedCompany?.id ?? null;
+      return await db.orm.public.Companies.where({ id }).update(body);
     } catch (err) {
       if (isPostgresDbError(err) && isDuplicatedDbError(err)) {
         throw new DbUniqueConflictError(

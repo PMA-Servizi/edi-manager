@@ -24,7 +24,7 @@ export class CompaniesController {
   @Post()
   async createCompany(
     @Body({ schema: CreateCompanySchema }) body: CreateCompanyDto,
-  ): Promise<string> {
+  ): Promise<Company> {
     try {
       return await this.companiesService.createCompany(body);
     } catch (err) {
@@ -38,7 +38,7 @@ export class CompaniesController {
   async updateCompany(
     @Param('id') id: string,
     @Body({ schema: UpdateCompanySchema }) body: UpdateCompanyDto,
-  ): Promise<string> {
+  ): Promise<Company> {
     try {
       return await this.companiesService.updateCompany(id, body);
     } catch (err) {

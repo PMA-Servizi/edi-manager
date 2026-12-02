@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   CreateMessageBody,
+  CreatePartialMessageBody,
   Message,
   PartialMessage,
   UpdateMessageBody,
@@ -12,9 +13,13 @@ export class MessagesService {
   constructor(private readonly messagesRepository: MessagesRepository) {}
 
   async createMessages(
-    messages: CreateMessageBody[],
+    messages: CreatePartialMessageBody[],
   ): Promise<PartialMessage[]> {
     return await this.messagesRepository.createMessages(messages);
+  }
+
+  async createMessage(message: CreateMessageBody): Promise<Message> {
+    return await this.messagesRepository.createMessage(message);
   }
 
   async getMessage(messageId: string): Promise<Message | null> {
@@ -24,7 +29,7 @@ export class MessagesService {
   async updateMessage(
     messageId: string,
     body: UpdateMessageBody,
-  ): Promise<PartialMessage | null> {
+  ): Promise<Message | null> {
     return await this.messagesRepository.updateMessage(messageId, body);
   }
 }

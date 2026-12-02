@@ -1,4 +1,4 @@
-import type { Flow } from '../flows/flows.types.js';
+import type { Flow, PartialFlow } from '../flows/flows.types.js';
 
 export type RunStatus = 'success' | 'fail' | 'processing';
 
@@ -11,12 +11,18 @@ export interface Run {
   errorMessages: readonly string[] | null;
 }
 
+export interface PartialRun {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+  status: RunStatus;
+  errorMessages: readonly string[] | null;
+}
+
 export type RunDto = Omit<Run, 'createdAt' | 'updatedAt'> & {
   createdAt: string;
   updatedAt: string;
 };
-
-export type PartialRun = Omit<Run, 'flow'>;
 
 export interface CreateRunBody {
   status?: RunStatus;

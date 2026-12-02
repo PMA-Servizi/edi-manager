@@ -33,15 +33,16 @@ export class FlowsRepository {
     });
   }
 
-  async createFlow(body: CreateFlowDto): Promise<string> {
+  async createFlow(body: CreateFlowDto): Promise<Flow> {
     try {
-      const { customerIds, ...flow } = body;
-      const newFlow = await db.orm.public.Flows.create({
-        ...flow,
-        customers: (customer) =>
-          customer.connect(customerIds.map((id) => ({ id }))),
-      });
-      return newFlow.id;
+      return await db.orm.public.Flows.include('company')
+        .include('lastRun')
+        .include('customers')
+        .create({
+          ...body,
+          customers: (customer) =>
+            customer.connect(body.customerIds.map((id) => ({ id }))),
+        });
     } catch (err) {
       if (isPostgresDbError(err) && isDuplicatedDbError(err)) {
         throw new DbUniqueConflictError(
@@ -52,22 +53,29 @@ export class FlowsRepository {
     }
   }
 
-  async updateFlow(id: string, body: UpdateFlowDto): Promise<string | null> {
+  async updateFlow(id: string, body: UpdateFlowDto): Promise<Flow | null> {
     try {
       const { customerIds, ...flow } = body;
-      const updatedFlow = await db.transaction(async (tx) => {
+      return await db.transaction(async (tx) => {
         if (customerIds) {
           await tx.orm.public.FlowCustomers.where({ flowId: id }).deleteAll();
-          return await tx.orm.public.Flows.where({ id }).update({
-            ...flow,
-            customers: (customer) =>
-              customer.connect(customerIds.map((id) => ({ id }))),
-          });
+          return await tx.orm.public.Flows.include('company')
+            .include('customers')
+            .include('lastRun')
+            .where({ id })
+            .update({
+              ...flow,
+              customers: (customer) =>
+                customer.connect(customerIds.map((id) => ({ id }))),
+            });
         } else {
-          return await tx.orm.public.Flows.where({ id }).update(flow);
+          return await tx.orm.public.Flows.include('company')
+            .include('customers')
+            .include('lastRun')
+            .where({ id })
+            .update(flow);
         }
       });
-      return updatedFlow?.id ?? null;
     } catch (err) {
       if (isPostgresDbError(err) && isDuplicatedDbError(err)) {
         throw new DbUniqueConflictError(
@@ -78,41 +86,14 @@ export class FlowsRepository {
     }
   }
 
-  async toggleFlow(id: string): Promise<Flow> {
+  async toggleFlow(id: string): Promise<Flow | null> {
     const targetFlow = await db.orm.public.Flows.where({ id }).first();
-    if (!targetFlow)
-      throw new EntityNotFoundError({
-        resource: 'FLOWS',
-        message: `Flow non trovato con id ${id}`,
-      });
-    const newEnabled = !targetFlow.enabled;
-    const updatedFlow = await db.orm.public.Flows.where({ id })
+    if (!targetFlow) return null;
+    return await db.orm.public.Flows.where({ id })
       .include('company')
       .include('customers')
-      .include('lastRun', (lastRun) =>
-        lastRun.select(
-          'id',
-          'createdAt',
-          'updatedAt',
-          'status',
-          'errorMessages',
-        ),
-      )
-      .update({
-        enabled: newEnabled,
-      });
-    if (!updatedFlow)
-      throw new EntityNotFoundError({
-        resource: 'RUNS',
-        message: `Flow non trovato con id ${id}`,
-      });
-    const lastRun = updatedFlow.lastRun;
-    if (updatedFlow.lastRunId && !lastRun)
-      throw new EntityNotFoundError({
-        resource: 'FLOWS',
-        message: `Ultima esecuzione con id ${updatedFlow.lastRunId} non trovata per il flow con id ${id}`,
-      });
-    return { ...updatedFlow, lastRun };
+      .include('lastRun')
+      .update({ enabled: !targetFlow.enabled });
   }
 
   async setFlowLastRun(flow: Flow, runId: string) {

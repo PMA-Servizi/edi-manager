@@ -13,7 +13,7 @@ type SingleSearchResult<
   C extends SingleSearchOptions<TMap>,
 > = C extends { errorOnNotFound: Error }
   ? TMap[C['identifier']]
-  : TMap[C['identifier']] | undefined;
+  : TMap[C['identifier']] | null;
 
 type ArraySearchOptions<TMap extends LineDataMap> = {
   identifier: keyof TMap & LineIdentifier;
@@ -24,7 +24,7 @@ type ArraySearchResult<
   C extends ArraySearchOptions<TMap>,
 > = C extends { errorOnEmpty: Error }
   ? TMap[C['identifier']][]
-  : TMap[C['identifier']][] | undefined;
+  : TMap[C['identifier']][] | null;
 
 type LinesDataGroupChildConfiguration<TMap extends LineDataMap> = {
   identifier: keyof TMap & LineIdentifier;
@@ -47,8 +47,8 @@ type ChildResult<
   TMap extends LineDataMap,
   C extends LinesDataGroupChildConfiguration<TMap>,
 > = C['multiple'] extends true
-  ? ChildGroupResult<TMap, C>[] | undefined
-  : ChildGroupResult<TMap, C> | undefined;
+  ? ChildGroupResult<TMap, C>[] | null
+  : ChildGroupResult<TMap, C> | null;
 
 type SingleGroupSearchOptions<TMap extends LineDataMap> = {
   identifier: keyof TMap & LineIdentifier;
@@ -65,7 +65,7 @@ type SingleGroupSearchResult<
   : | (TMap[C['identifier']] & {
         [K in keyof C['children']]: ChildResult<TMap, C['children'][K]>;
       })
-    | undefined;
+    | null;
 
 type ArrayGroupSearchOptions<TMap extends LineDataMap> = {
   identifier: keyof TMap & LineIdentifier;
@@ -82,7 +82,7 @@ type ArrayGroupSearchResult<
   : | (TMap[C['identifier']] & {
         [K in keyof C['children']]: ChildResult<TMap, C['children'][K]>;
       })[]
-    | undefined;
+    | null;
 
 export class LineReader<TMap extends LineDataMap> {
   constructor(readonly linesData: CompleteLineData<TMap>[]) {}
@@ -91,9 +91,9 @@ export class LineReader<TMap extends LineDataMap> {
     identifier,
     errorOnNotFound,
   }: C): SingleSearchResult<TMap, C> {
-    const item = this.linesData.find(
-      (line) => line.identifier === identifier,
-    )?.data;
+    const item =
+      this.linesData.find((line) => line.identifier === identifier)?.data ??
+      null;
     if (errorOnNotFound && !item) throw errorOnNotFound;
     return item as SingleSearchResult<TMap, C>;
   }
@@ -107,7 +107,7 @@ export class LineReader<TMap extends LineDataMap> {
       .map((item) => item.data);
     if (items.length === 0 && errorOnEmpty) throw errorOnEmpty;
 
-    return (items.length ? items : undefined) as ArraySearchResult<TMap, C>;
+    return (items.length ? items : null) as ArraySearchResult<TMap, C>;
   }
 
   private buildLinesDataGroup(
@@ -149,7 +149,7 @@ export class LineReader<TMap extends LineDataMap> {
       }
 
       if (childConfig.multiple)
-        childrenData[propertyName] = subset.length ? subset : undefined;
+        childrenData[propertyName] = subset.length ? subset : null;
     }
     return childrenData;
   }
@@ -165,7 +165,7 @@ export class LineReader<TMap extends LineDataMap> {
     if (errorOnNotFound && itemIndex === -1) throw errorOnNotFound;
     const result =
       itemIndex === -1
-        ? undefined
+        ? null
         : {
             ...this.linesData[itemIndex].data,
             ...this.buildLinesDataGroup(itemIndex, children),
@@ -193,9 +193,6 @@ export class LineReader<TMap extends LineDataMap> {
 
     if (!result.length && errorOnEmpty) throw errorOnEmpty;
 
-    return (result.length ? result : undefined) as ArrayGroupSearchResult<
-      TMap,
-      C
-    >;
+    return (result.length ? result : null) as ArrayGroupSearchResult<TMap, C>;
   }
 }

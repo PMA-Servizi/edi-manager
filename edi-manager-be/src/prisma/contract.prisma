@@ -74,7 +74,7 @@ model Runs {
   errorMessages String(text)[]? @map('error_messages')
 
   flowId        String(varchar) @map('flow_id')
-  flow          Flows           @relation(fields: [flowId], references: [id])
+  flow          Flows           @relation(fields: [flowId], references: [id], onDelete: NoAction)
 }
 
 enum Union {
@@ -92,10 +92,10 @@ model Flows {
   union         Union
 
   companyId     String(varchar)  @map('company_id')
-  company       Companies        @relation(fields: [companyId], references: [id])
+  company       Companies        @relation(fields: [companyId], references: [id], onDelete: NoAction)
 
   lastRunId     String(varchar)? @map('last_run_id')
-  lastRun       Runs?            @relation(fields: [lastRunId], references: [id])
+  lastRun       Runs?            @relation(fields: [lastRunId], references: [id], onDelete: SetNull)
 
   customers     Customers[]
 
@@ -104,10 +104,10 @@ model Flows {
 
 model FlowCustomers {
   flowId     String(varchar)
-  flow       Flows           @relation(fields: [flowId], references: [id])
+  flow       Flows           @relation(fields: [flowId], references: [id], onDelete: Cascade)
 
   customerId String(varchar) @map('customer_id')
-  customer   Customers       @relation(fields: [customerId], references: [id])
+  customer   Customers       @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@id([flowId, customerId])
 }
@@ -135,7 +135,7 @@ model Files {
   messages      Messages[]
 
   runId         String(varchar) @map('run_id')
-  run           Runs            @relation(fields: [runId], references: [id])
+  run           Runs            @relation(fields: [runId], references: [id], onDelete: Cascade)
 }
 
 enum MessageStatus {
@@ -155,7 +155,7 @@ model Messages {
   lines         Lines[]
 
   fileId        String(varchar) @map('file_id')
-  file          Files           @relation(fields: [fileId], references: [id])
+  file          Files           @relation(fields: [fileId], references: [id], onDelete: Cascade)
 }
 
 model Lines {
@@ -165,5 +165,5 @@ model Lines {
   content   String(text)
 
   messageId String(varchar) @map('message_id')
-  message   Messages        @relation(fields: [messageId], references: [id])
+  message   Messages        @relation(fields: [messageId], references: [id], onDelete: Cascade)
 }

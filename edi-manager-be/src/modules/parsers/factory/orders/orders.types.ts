@@ -1,27 +1,28 @@
 export interface OrdersMessageData {
   beginMessage: OrdersBgmData;
-  record?: OrdersRffData;
-  contractReferences?: OrdersRfcData[];
-  provider: OrdersNasData & { contacts?: OrdersCtaData[] };
-  buyer: OrdersNabData & { contacts?: OrdersCtaData[] };
-  receiver: OrdersNadData & { contacts?: OrdersCtaData[] };
-  holder?: OrdersNaiData;
-  intermediateCollectionPoint?: OrdersNacData;
-  deliveryWarehouse?: OrdersNamData;
+  record?: OrdersRffData | null;
+  contractReferences: OrdersRfcData[] | null;
+  provider: OrdersNasData & { contacts: OrdersCtaData[] | null };
+  buyer: OrdersNabData & { contacts: OrdersCtaData[] | null };
+  receiver: OrdersNadData & { contacts: OrdersCtaData[] | null };
+  holder: OrdersNaiData | null;
+  intermediateCollectionPoint: OrdersNacData | null;
+  deliveryWarehouse: OrdersNamData | null;
   deliveryDate: OrdersDtmData;
-  headerNotes?: OrdersFtxData[];
-  payments?: OrdersPatData[];
-  deliveryConditions?: OrdersTodData[];
+  headerNotes: OrdersFtxData[] | null;
+  payments: OrdersPatData[] | null;
+  deliveryConditions: OrdersTodData[] | null;
   messageLines: (OrdersLinData & {
-    measures?: OrdersMeaData[];
-    packagings?: OrdersPacData[];
-    deliveryDates?: OrdersDtrData[];
-    dicounts?: OrdersAldData[];
-    notes?: OrdersFtlData;
-    deliveryPoints?: (OrdersLocData & { deliveryDates?: OrdersDtlData[] })[];
+    measures: OrdersMeaData[] | null;
+    packagings: OrdersPacData[] | null;
+    deliveryDates: OrdersDtrData[] | null;
+    dicounts: OrdersAldData[] | null;
+    notes: OrdersFtlData | null;
+    deliveryPoints:
+      (OrdersLocData & { deliveryDates: OrdersDtlData[] | null })[] | null;
   })[];
-  amount?: OrdersMoaData;
-  summary?: OrdersCntData;
+  amount: OrdersMoaData | null;
+  summary: OrdersCntData | null;
 }
 
 export type OrdersBgmData = {

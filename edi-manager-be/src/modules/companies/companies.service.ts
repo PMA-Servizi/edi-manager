@@ -19,7 +19,7 @@ export class CompaniesService {
     return await this.companiesRepository.getCompanies();
   }
 
-  async createCompany(body: CreateCompanyDto): Promise<string> {
+  async createCompany(body: CreateCompanyDto): Promise<Company> {
     try {
       return await this.companiesRepository.createCompany(body);
     } catch (err) {
@@ -34,18 +34,18 @@ export class CompaniesService {
     }
   }
 
-  async updateCompany(id: string, body: UpdateCompanyDto): Promise<string> {
+  async updateCompany(id: string, body: UpdateCompanyDto): Promise<Company> {
     try {
-      const updatedCompanyId = await this.companiesRepository.updateCompany(
+      const updatedCompany = await this.companiesRepository.updateCompany(
         id,
         body,
       );
-      if (!updatedCompanyId)
+      if (!updatedCompany)
         throw new EntityNotFoundError({
           resource: 'COMPANIES',
           message: `Azienda non trovata con id ${id}`,
         });
-      return updatedCompanyId;
+      return updatedCompany;
     } catch (err) {
       if (err instanceof DbUniqueConflictError) {
         throw new DuplicatedEntityError({

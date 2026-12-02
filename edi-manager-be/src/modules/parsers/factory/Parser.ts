@@ -1,5 +1,10 @@
 import { PartialMessage } from '@/modules/messages/messages.types.js';
-import { IParser, MessageData, TextMessage } from '../parsers.types.js';
+import {
+  EdiRecordType,
+  IParser,
+  MessageData,
+  TextMessage,
+} from '../parsers.types.js';
 import {
   END_OF_LINE_CHARACTER,
   LINES_IDENTIFIERS,
@@ -13,7 +18,10 @@ import {
   LineFieldConfig,
   LineIdentifier,
 } from '@/modules/lines/lines.types.js';
-import { generateLineSchema } from '../parsers.utils.js';
+import {
+  generateLineFieldSchema,
+  generateLineSchema,
+} from '../parsers.utils.js';
 
 export abstract class Parser<
   TMap extends LineDataMap,
@@ -25,6 +33,7 @@ export abstract class Parser<
       >;
     }[keyof TMap & LineIdentifier][],
     readonly possibleLines: string[],
+    readonly ediRecordType: EdiRecordType,
   ) {}
 
   getMessages(fileId: string, content: string): TextMessage[] {
@@ -56,6 +65,7 @@ export abstract class Parser<
   parseLine<K extends keyof TMap & LineIdentifier>(
     line: string,
     config: LineConfig<Extract<keyof TMap[K], string>>,
+    identifier: LineIdentifier,
   ): TMap[K] {
     const configEntries = Object.entries<LineFieldConfig>(config.fields);
     return Object.fromEntries<number | string | null>(
@@ -71,6 +81,17 @@ export abstract class Parser<
             throw new LineParsingError(
               `Impossibile convertire in valore numerico il dato ${data}`,
             );
+        }
+
+        const dataSchema = generateLineFieldSchema(
+          fieldName,
+          fieldConfig,
+          data,
+          identifier,
+        );
+        const dataParse = dataSchema.safeParse(data);
+        if (!dataParse.success) {
+          throw new LineParsingError(dataParse.error.issues[0].message);
         }
         return [fieldName, data];
       }),
@@ -92,21 +113,21 @@ export abstract class Parser<
           );
         if (!this.possibleLines.includes(identifier))
           throw new LineParsingError(
-            `Identificatore di linea ${identifier} non valido per un record ORDERS`,
+            `Identificatore di linea ${identifier} non valido per un record ${this.ediRecordType}`,
           );
         if (!config)
           throw new LineParsingError(
-            `Identificatore di linea ${identifier} non implementato per il record ORDERS`,
+            `Identificatore di linea ${identifier} non implementato per il record ${this.ediRecordType}`,
           );
 
-        const lineSchema = generateLineSchema(config);
+        const lineSchema = generateLineSchema(config, line.content);
         const lineParse = lineSchema.safeParse(line.content);
         if (!lineParse.success)
-          throw new LineParsingError(lineParse.error.message);
+          throw new LineParsingError(lineParse.error.issues[0].message);
 
         lineData.push({
           identifier,
-          data: this.parseLine(line.content, config),
+          data: this.parseLine(line.content, config, identifier),
           position: line.position,
         } as CompleteLineData<TMap>);
       } catch (err) {

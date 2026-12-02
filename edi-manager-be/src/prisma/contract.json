@@ -1363,6 +1363,7 @@
                   "index": {
                     "name": "Files_run_id_idx_61d39f90"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "run_id"
@@ -1414,6 +1415,7 @@
                   "index": {
                     "name": "FlowCustomers_flowId_idx_ff668f3c"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "flowId"
@@ -1433,6 +1435,7 @@
                   "index": {
                     "name": "FlowCustomers_customer_id_idx_e16dfa6b"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "customer_id"
@@ -1581,6 +1584,7 @@
                   "index": {
                     "name": "Flows_last_run_id_idx_c969e924"
                   },
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "last_run_id"
@@ -1667,6 +1671,7 @@
                   "index": {
                     "name": "Lines_message_id_idx_8a7ff1ba"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "message_id"
@@ -1761,6 +1766,7 @@
                   "index": {
                     "name": "Messages_file_id_idx_4f0f24cb"
                   },
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "file_id"
@@ -1976,7 +1982,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "61e53d4f78d91799bb3d5a6c48ab3061a30e785f015edd4ed356f76391eef9be"
+    "storageHash": "4fa3f65929c0be90c6a761574d49633aa55b5019f8b95d75bf3703e3246c2821"
   },
   "execution": {
     "executionHash": "4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205",

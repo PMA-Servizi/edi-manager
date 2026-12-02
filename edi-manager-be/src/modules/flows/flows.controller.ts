@@ -27,7 +27,7 @@ export class FlowsController {
   @Post()
   async createFlow(
     @Body({ schema: CreateFlowSchema }) body: CreateFlowDto,
-  ): Promise<string> {
+  ): Promise<Flow> {
     try {
       return await this.flowsService.createFlow(body);
     } catch (err) {
@@ -41,7 +41,7 @@ export class FlowsController {
   async updateFlow(
     @Param('id') id: string,
     @Body({ schema: UpdateFlowSchema }) body: UpdateFlowDto,
-  ): Promise<string> {
+  ): Promise<Flow> {
     try {
       return await this.flowsService.updateFlow(id, body);
     } catch (err) {

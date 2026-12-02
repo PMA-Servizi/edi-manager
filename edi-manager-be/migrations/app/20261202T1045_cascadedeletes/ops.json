@@ -1,0 +1,512 @@
+[
+  {
+    "id": "dropConstraint.Files.Files_run_id_fkey",
+    "label": "Drop constraint \"Files_run_id_fkey\" on \"Files\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Files_run_id_fkey",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Files_run_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_run_id_fkey",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Files_run_id_fkey\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Files_run_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" DROP CONSTRAINT \"Files_run_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Files_run_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_run_id_fkey",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Files_run_id_fkey\" on \"Files\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.FlowCustomers.FlowCustomers_customer_id_fkey",
+    "label": "Drop constraint \"FlowCustomers_customer_id_fkey\" on \"FlowCustomers\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FlowCustomers_customer_id_fkey",
+        "table": "FlowCustomers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FlowCustomers_customer_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FlowCustomers_customer_id_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"FlowCustomers_customer_id_fkey\" on \"FlowCustomers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"FlowCustomers_customer_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FlowCustomers\" DROP CONSTRAINT \"FlowCustomers_customer_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"FlowCustomers_customer_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FlowCustomers_customer_id_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FlowCustomers_customer_id_fkey\" on \"FlowCustomers\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.FlowCustomers.FlowCustomers_flowId_fkey",
+    "label": "Drop constraint \"FlowCustomers_flowId_fkey\" on \"FlowCustomers\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FlowCustomers_flowId_fkey",
+        "table": "FlowCustomers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FlowCustomers_flowId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FlowCustomers_flowId_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"FlowCustomers_flowId_fkey\" on \"FlowCustomers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"FlowCustomers_flowId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FlowCustomers\" DROP CONSTRAINT \"FlowCustomers_flowId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"FlowCustomers_flowId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FlowCustomers_flowId_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FlowCustomers_flowId_fkey\" on \"FlowCustomers\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Lines.Lines_message_id_fkey",
+    "label": "Drop constraint \"Lines_message_id_fkey\" on \"Lines\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Lines_message_id_fkey",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Lines_message_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_message_id_fkey",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Lines_message_id_fkey\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Lines_message_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" DROP CONSTRAINT \"Lines_message_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Lines_message_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_message_id_fkey",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Lines_message_id_fkey\" on \"Lines\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.Messages.Messages_file_id_fkey",
+    "label": "Drop constraint \"Messages_file_id_fkey\" on \"Messages\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Messages_file_id_fkey",
+        "table": "Messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Messages_file_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_file_id_fkey",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Messages_file_id_fkey\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Messages_file_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" DROP CONSTRAINT \"Messages_file_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Messages_file_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_file_id_fkey",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Messages_file_id_fkey\" on \"Messages\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Files.Files_run_id_fkey",
+    "label": "Add foreign key \"Files_run_id_fkey\" on \"Files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Files_run_id_fkey",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Files_run_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_run_id_fkey",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Files_run_id_fkey\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Files_run_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Files\"\nADD CONSTRAINT \"Files_run_id_fkey\"\nFOREIGN KEY (\"run_id\")\nREFERENCES \"public\".\"Runs\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Files_run_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Files_run_id_fkey",
+          "public",
+          "\"public\".\"Files\"",
+          "f",
+          "[\"run_id\"]",
+          "\"public\".\"Runs\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FlowCustomers.FlowCustomers_customer_id_fkey",
+    "label": "Add foreign key \"FlowCustomers_customer_id_fkey\" on \"FlowCustomers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FlowCustomers_customer_id_fkey",
+        "table": "FlowCustomers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FlowCustomers_customer_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FlowCustomers_customer_id_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FlowCustomers_customer_id_fkey\" on \"FlowCustomers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FlowCustomers_customer_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FlowCustomers\"\nADD CONSTRAINT \"FlowCustomers_customer_id_fkey\"\nFOREIGN KEY (\"customer_id\")\nREFERENCES \"public\".\"Customers\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FlowCustomers_customer_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FlowCustomers_customer_id_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\"",
+          "f",
+          "[\"customer_id\"]",
+          "\"public\".\"Customers\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FlowCustomers.FlowCustomers_flowId_fkey",
+    "label": "Add foreign key \"FlowCustomers_flowId_fkey\" on \"FlowCustomers\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "FlowCustomers_flowId_fkey",
+        "table": "FlowCustomers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FlowCustomers_flowId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FlowCustomers_flowId_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FlowCustomers_flowId_fkey\" on \"FlowCustomers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FlowCustomers_flowId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"FlowCustomers\"\nADD CONSTRAINT \"FlowCustomers_flowId_fkey\"\nFOREIGN KEY (\"flowId\")\nREFERENCES \"public\".\"Flows\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FlowCustomers_flowId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FlowCustomers_flowId_fkey",
+          "public",
+          "\"public\".\"FlowCustomers\"",
+          "f",
+          "[\"flowId\"]",
+          "\"public\".\"Flows\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Lines.Lines_message_id_fkey",
+    "label": "Add foreign key \"Lines_message_id_fkey\" on \"Lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Lines_message_id_fkey",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Lines_message_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_message_id_fkey",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Lines_message_id_fkey\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Lines_message_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\"\nADD CONSTRAINT \"Lines_message_id_fkey\"\nFOREIGN KEY (\"message_id\")\nREFERENCES \"public\".\"Messages\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Lines_message_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Lines_message_id_fkey",
+          "public",
+          "\"public\".\"Lines\"",
+          "f",
+          "[\"message_id\"]",
+          "\"public\".\"Messages\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Messages.Messages_file_id_fkey",
+    "label": "Add foreign key \"Messages_file_id_fkey\" on \"Messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Messages_file_id_fkey",
+        "table": "Messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Messages_file_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_file_id_fkey",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Messages_file_id_fkey\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Messages_file_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\"\nADD CONSTRAINT \"Messages_file_id_fkey\"\nFOREIGN KEY (\"file_id\")\nREFERENCES \"public\".\"Files\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Messages_file_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Messages_file_id_fkey",
+          "public",
+          "\"public\".\"Messages\"",
+          "f",
+          "[\"file_id\"]",
+          "\"public\".\"Files\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

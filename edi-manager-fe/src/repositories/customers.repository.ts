@@ -11,13 +11,13 @@ class CustomersRepository {
     return response.data
   }
 
-  async create(body: CreateCustomerDto): Promise<string> {
-    const respose = await api.post<string>('/customers', body)
+  async create(body: CreateCustomerDto): Promise<Customer> {
+    const respose = await api.post<Customer>('/customers', body)
     return respose.data
   }
 
-  async update(id: string, body: UpdateCustomerDto): Promise<string> {
-    const respose = await api.patch<string>(`/customers/${id}`, body)
+  async update(id: string, body: UpdateCustomerDto): Promise<Customer> {
+    const respose = await api.patch<Customer>(`/customers/${id}`, body)
     return respose.data
   }
 }

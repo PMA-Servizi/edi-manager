@@ -19,7 +19,7 @@ export class CustomersService {
     return await this.customersRepository.getCustomers();
   }
 
-  async createCustomer(body: CreateCustomerDto): Promise<string> {
+  async createCustomer(body: CreateCustomerDto): Promise<Customer> {
     try {
       return await this.customersRepository.createCustomer(body);
     } catch (err) {
@@ -34,18 +34,18 @@ export class CustomersService {
     }
   }
 
-  async updateCustomer(id: string, body: UpdateCustomerDto): Promise<string> {
+  async updateCustomer(id: string, body: UpdateCustomerDto): Promise<Customer> {
     try {
-      const updatedCustomerId = await this.customersRepository.updateCustomer(
+      const updatedCustomer = await this.customersRepository.updateCustomer(
         id,
         body,
       );
-      if (!updatedCustomerId)
+      if (!updatedCustomer)
         throw new EntityNotFoundError({
           resource: 'CUSTOMERS',
           message: `Cliente non trovato con id ${id}`,
         });
-      return updatedCustomerId;
+      return updatedCustomer;
     } catch (err) {
       if (err instanceof DbUniqueConflictError) {
         throw new DuplicatedEntityError({

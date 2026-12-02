@@ -12,13 +12,13 @@ class FlowsRepository {
     return response.data
   }
 
-  async create(body: CreateFlowDto): Promise<string> {
-    const response = await api.post<string>('/flows', body)
+  async create(body: CreateFlowDto): Promise<Flow> {
+    const response = await api.post<Flow>('/flows', body)
     return response.data
   }
 
-  async update(id: string, body: UpdateFlowDto): Promise<string> {
-    const response = await api.patch<string>(`/flows/${id}`, body)
+  async update(id: string, body: UpdateFlowDto): Promise<Flow> {
+    const response = await api.patch<Flow>(`/flows/${id}`, body)
     return response.data
   }
 

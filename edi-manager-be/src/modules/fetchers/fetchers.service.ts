@@ -7,8 +7,9 @@ import type { Fetcher } from './factory/Fetcher.js';
 
 @Injectable()
 export class FetchersService {
-  getFetcher(flow: Flow): Fetcher {
-    const { fetcherClass, config } = FETCHERS_CONFIG[flow.union];
-    return new fetcherClass(config);
+  getFetcher(flow: Flow): Fetcher | null {
+    const fetcher = FETCHERS_CONFIG[flow.union];
+    if (!fetcher) return null;
+    return new fetcher.fetcherClass(fetcher.config);
   }
 }

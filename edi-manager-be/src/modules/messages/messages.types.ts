@@ -16,8 +16,13 @@ export interface PartialMessage {
   status: MessageStatus;
 }
 
+export interface CreatePartialMessageBody {
+  fileId: string;
+}
+
 export interface CreateMessageBody {
   fileId: string;
+  lines: string[];
 }
 
 export interface UpdateMessageBody {
