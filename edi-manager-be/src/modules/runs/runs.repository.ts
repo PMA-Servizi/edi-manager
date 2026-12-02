@@ -11,23 +11,27 @@ import { EntityNotFoundError } from '@/shared/errors.js';
 @Injectable()
 export class RunsRepository {
   async getRuns(): Promise<Run[]> {
-    const runs = await db.orm.public.Runs.include('flow', (flow) =>
-      flow
-        .include('customers')
-        .include('company')
-        .include('lastRun', (lastRun) =>
-          lastRun.select(
-            'id',
-            'createdAt',
-            'updatedAt',
-            'status',
-            'errorMessages',
-          ),
-        ),
+    const runs = await db.orm.public.Runs.include('files', (files) =>
+      files.count(),
     )
+      .include('flow', (flow) =>
+        flow
+          .include('customers')
+          .include('company')
+
+          .include('lastRun', (lastRun) =>
+            lastRun.select(
+              'id',
+              'createdAt',
+              'updatedAt',
+              'status',
+              'errorMessages',
+            ),
+          ),
+      )
       .orderBy((run) => run.createdAt.desc())
       .all();
-    return runs.map(({ flow, ...run }) => {
+    return runs.map(({ flow, files, ...run }) => {
       if (!flow)
         throw new EntityNotFoundError({
           resource: 'RUNS',
@@ -39,7 +43,7 @@ export class RunsRepository {
           resource: 'RUNS',
           message: `Could not find the run's original flow for run ${run.id}`,
         });
-      return { ...run, flow: { ...flow, lastRun } };
+      return { ...run, filesCount: files, flow: { ...flow, lastRun } };
     });
   }
 

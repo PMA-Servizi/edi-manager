@@ -10,7 +10,8 @@ export class RunsMapper {
       updatedAt: run.updatedAt,
       status: run.status,
       flow: run.flow,
-      erroredFileCount: run.errorMessages?.length ?? 0,
+      filesCount: run.filesCount,
+      erroredFilesCount: run.errorMessages?.length ?? 0,
     };
   }
 }

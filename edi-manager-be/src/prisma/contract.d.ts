@@ -529,8 +529,9 @@ export namespace Models {
     id: FieldOutputTypes['public']['Runs']['id'];
     status: FieldOutputTypes['public']['Runs']['status'];
     updatedAt: FieldOutputTypes['public']['Runs']['updatedAt'];
+    files: public_Files[];
     flow: public_Flows;
-    readonly [RelationKeys]?: 'flow';
+    readonly [RelationKeys]?: 'files' | 'flow';
   };
 }
 
@@ -1714,6 +1715,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly files: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Files';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['runId'];
+                };
+              };
               readonly flow: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;

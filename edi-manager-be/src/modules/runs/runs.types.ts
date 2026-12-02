@@ -9,6 +9,7 @@ export interface Run {
   status: RunStatus;
   flow: Flow;
   errorMessages: readonly string[] | null;
+  filesCount: number;
 }
 
 export interface PartialRun {
@@ -32,5 +33,6 @@ export interface RunDto {
   updatedAt: Date;
   status: RunStatus;
   flow: Flow;
-  erroredFileCount: number;
+  erroredFilesCount: number;
+  filesCount: number;
 }

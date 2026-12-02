@@ -73,6 +73,8 @@ model Runs {
   status        RunStatus       @default(PROCESSING)
   errorMessages String(text)[]? @map('error_messages')
 
+  files         Files[]
+
   flowId        String(varchar) @map('flow_id')
   flow          Flows           @relation(fields: [flowId], references: [id], onDelete: NoAction)
 }

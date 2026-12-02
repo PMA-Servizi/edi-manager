@@ -1061,6 +1061,21 @@
               }
             },
             "relations": {
+              "files": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "runId"
+                  ]
+                },
+                "to": {
+                  "model": "Files",
+                  "namespace": "public"
+                }
+              },
               "flow": {
                 "cardinality": "N:1",
                 "nullable": false,

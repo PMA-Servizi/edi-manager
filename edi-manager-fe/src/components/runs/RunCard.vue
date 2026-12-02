@@ -32,6 +32,12 @@ const themeVars = useThemeVars()
     <span class="mt-3 font-semibold" :style="{ color: themeVars.textColor3 }">{{
       formateDateTime(props.run.createdAt)
     }}</span>
+    <span :style="{ color: themeVars.errorColor }" v-if="props.run.erroredFilesCount > 0">
+      {{ `${props.run.erroredFilesCount}/${props.run.filesCount} file in errore` }}
+    </span>
+    <span v-else>
+      {{ `${props.run.filesCount} file elaborati` }}
+    </span>
   </div>
 </template>
 
