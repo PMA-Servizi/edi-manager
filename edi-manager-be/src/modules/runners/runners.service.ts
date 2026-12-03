@@ -70,6 +70,10 @@ export class RunnersService {
 
         for (const textMessage of textMessages) {
           // 5. Valuta ogni messaggio
+          // TODO: capire dove salvare skippedMessages
+          // TODO: aggiungere EDI tags alla config dei campi?
+          // TODO: completare update in success dei file
+          // TODO: aggiungere EDI tags e position negli errori dei messaggi
           const message = await this.messagesService.createMessage({
             fileId: newFile.id,
             lines: textMessage.lines,

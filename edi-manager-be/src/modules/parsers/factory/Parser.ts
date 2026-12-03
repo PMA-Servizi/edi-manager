@@ -23,7 +23,7 @@ import {
   generateLineFieldSchema,
   generateLineSchema,
 } from '../parsers.utils.js';
-import { convertToDate, convertToTime } from '@/utils/dates.utils.js';
+import { convertToDate, convertToMinutes } from '@/utils/dates.utils.js';
 
 export abstract class Parser<
   TMap extends LineDataMap,
@@ -103,7 +103,7 @@ export abstract class Parser<
               break;
             case 'TIME':
               try {
-                data = convertToTime(segment);
+                data = convertToMinutes(segment);
               } catch {
                 throw new LineParsingError(
                   `Impossibile convertire in orario il dato ${segment}`,

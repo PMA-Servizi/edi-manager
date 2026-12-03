@@ -6,7 +6,7 @@ export const convertToDate = (formattedDate: string): Date => {
   );
 };
 
-export const convertToTime = (formattedTime: string): number => {
+export const convertToMinutes = (formattedTime: string): number => {
   const hours = Number(formattedTime.slice(0, 2));
   const minutes = Number(formattedTime.slice(2, 4));
   if (

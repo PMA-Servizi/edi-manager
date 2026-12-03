@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import RunFileSection from '@/components/runs/RunFileSection.vue'
 import DetailsLayout from '@/components/shared/DetailsLayout.vue'
+import LoadableItem from '@/components/shared/LoadableItem.vue'
 import { RoutesConfig } from '@/config/routes.config'
 import { runsRepository } from '@/repositories/runs.repository'
 import type { RunDto } from '@/types/runs.types'
-import { useMessage } from 'naive-ui'
-import { onMounted, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
+import { NButton, useMessage, useThemeVars } from 'naive-ui'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const message = useMessage()
@@ -12,6 +15,7 @@ const loading = ref<boolean>(false)
 const route = useRoute()
 const router = useRouter()
 const run = ref<RunDto>()
+const themeVars = useThemeVars()
 
 const loadRun = async () => {
   try {
@@ -28,11 +32,46 @@ const loadRun = async () => {
   }
 }
 
+const backToRuns = () => {
+  router.push({ name: RoutesConfig.RUNS.name })
+}
+
+const subtitle = computed<string | undefined>(() => {
+  if (!run.value) return undefined
+  if (!run.value.files.length) return 'Nessun file trovato'
+  if (run.value.files.length === 1) return '1 file trovato'
+  return `${run.value.files.length} file trovati`
+})
+
 watch(() => route.params.id, loadRun)
 onMounted(loadRun)
 </script>
 <template>
-  <DetailsLayout title="Dettaglio esecuzione">
-    <pre>{{ run }}</pre>
+  <DetailsLayout title="Dettaglio esecuzione" :subtitle="subtitle">
+    <LoadableItem :loading="loading" emptyLabel="Esecuzione non trovata" :item="run">
+      <template #empty>
+        <NButton type="primary" @click="backToRuns">
+          <template #icon> <Icon icon="lucide:arrow-left" /> </template>Torna alle
+          esecuzioni</NButton
+        >
+      </template>
+      <template v-slot="{ item }">
+        <div class="max-w-300 flex flex-col w-full p-6 gap-3 self-start">
+          <div
+            v-if="!item.files.length"
+            :style="{ color: themeVars.textColor3 }"
+            class="font-semibold flex flex-col items-center text-center gap-3"
+          >
+            Nessun file trovato per questa esecuzione
+          </div>
+          <RunFileSection
+            v-for="(file, index) in item.files"
+            :file="file"
+            :key="file.id"
+            :isLast="index + 1 === item.files.length"
+          />
+        </div>
+      </template>
+    </LoadableItem>
   </DetailsLayout>
 </template>
