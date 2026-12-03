@@ -155,6 +155,10 @@
               {
                 "name": "PROCESSING",
                 "value": "processing"
+              },
+              {
+                "name": "EDITED",
+                "value": "edited"
               }
             ]
           },
@@ -176,6 +180,10 @@
               {
                 "name": "PROCESSING",
                 "value": "processing"
+              },
+              {
+                "name": "EDITED",
+                "value": "edited"
               }
             ]
           },
@@ -1309,8 +1317,8 @@
                   "prefix": "Files_source_check"
                 },
                 {
-                  "expression": "\"status\" IN ('success', 'fail', 'processing')",
-                  "name": "Files_status_check_a42ceca9",
+                  "expression": "\"status\" IN ('success', 'fail', 'processing', 'edited')",
+                  "name": "Files_status_check_79d9d87b",
                   "prefix": "Files_status_check"
                 }
               ],
@@ -1728,8 +1736,8 @@
                   "prefix": "Messages_error_messages_elem_not_null"
                 },
                 {
-                  "expression": "\"status\" IN ('success', 'fail', 'skipped', 'processing')",
-                  "name": "Messages_status_check_cdafa6fb",
+                  "expression": "\"status\" IN ('success', 'fail', 'skipped', 'processing', 'edited')",
+                  "name": "Messages_status_check_58b43c85",
                   "prefix": "Messages_status_check"
                 }
               ],
@@ -1964,7 +1972,8 @@
               "values": [
                 "success",
                 "fail",
-                "processing"
+                "processing",
+                "edited"
               ]
             },
             "MessageStatus": {
@@ -1973,7 +1982,8 @@
                 "success",
                 "fail",
                 "skipped",
-                "processing"
+                "processing",
+                "edited"
               ]
             },
             "RunStatus": {
@@ -1997,7 +2007,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4fa3f65929c0be90c6a761574d49633aa55b5019f8b95d75bf3703e3246c2821"
+    "storageHash": "3b3faced984e285dee55b66273c01c9871d54ba2b50b9c40c764a7293ad2aead"
   },
   "execution": {
     "executionHash": "4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205",

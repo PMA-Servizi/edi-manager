@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4fa3f65929c0be90c6a761574d49633aa55b5019f8b95d75bf3703e3246c2821'>;
+  StorageHashBase<'3b3faced984e285dee55b66273c01c9871d54ba2b50b9c40c764a7293ad2aead'>;
 export type ExecutionHash =
   ExecutionHashBase<'4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205'>;
 export type ProfileHash =
@@ -284,8 +284,8 @@ type FieldTypeOverrides = {
       readonly Files: {
         readonly source: { readonly output: 'LOCAL'; readonly input: 'LOCAL' };
         readonly status: {
-          readonly output: 'success' | 'fail' | 'processing';
-          readonly input: 'success' | 'fail' | 'processing';
+          readonly output: 'success' | 'fail' | 'processing' | 'edited';
+          readonly input: 'success' | 'fail' | 'processing' | 'edited';
         };
       };
       readonly Flows: {
@@ -331,8 +331,8 @@ type FieldTypeOverrides = {
       };
       readonly Messages: {
         readonly status: {
-          readonly output: 'success' | 'fail' | 'skipped' | 'processing';
-          readonly input: 'success' | 'fail' | 'skipped' | 'processing';
+          readonly output: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+          readonly input: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
         };
       };
       readonly Runs: {
@@ -368,8 +368,8 @@ type ColumnTypeOverrides = {
     readonly Files: {
       readonly source: { readonly output: 'LOCAL'; readonly input: 'LOCAL' };
       readonly status: {
-        readonly output: 'success' | 'fail' | 'processing';
-        readonly input: 'success' | 'fail' | 'processing';
+        readonly output: 'success' | 'fail' | 'processing' | 'edited';
+        readonly input: 'success' | 'fail' | 'processing' | 'edited';
       };
     };
     readonly Flows: {
@@ -415,8 +415,8 @@ type ColumnTypeOverrides = {
     };
     readonly Messages: {
       readonly status: {
-        readonly output: 'success' | 'fail' | 'skipped' | 'processing';
-        readonly input: 'success' | 'fail' | 'skipped' | 'processing';
+        readonly output: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+        readonly input: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
       };
     };
     readonly Runs: {
@@ -1183,11 +1183,11 @@ type ContractBase = Omit<
             readonly FileSource: { readonly kind: 'valueSet'; readonly values: readonly ['LOCAL'] };
             readonly FileStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['success', 'fail', 'processing'];
+              readonly values: readonly ['success', 'fail', 'processing', 'edited'];
             };
             readonly MessageStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['success', 'fail', 'skipped', 'processing'];
+              readonly values: readonly ['success', 'fail', 'skipped', 'processing', 'edited'];
             };
             readonly RunStatus: {
               readonly kind: 'valueSet';
@@ -1798,6 +1798,7 @@ type ContractBase = Omit<
               { readonly name: 'SUCCCESS'; readonly value: 'success' },
               { readonly name: 'FAIL'; readonly value: 'fail' },
               { readonly name: 'PROCESSING'; readonly value: 'processing' },
+              { readonly name: 'EDITED'; readonly value: 'edited' },
             ];
           };
           readonly MessageStatus: {
@@ -1807,6 +1808,7 @@ type ContractBase = Omit<
               { readonly name: 'FAIL'; readonly value: 'fail' },
               { readonly name: 'SKIPPED'; readonly value: 'skipped' },
               { readonly name: 'PROCESSING'; readonly value: 'processing' },
+              { readonly name: 'EDITED'; readonly value: 'edited' },
             ];
           };
           readonly RunStatus: {
@@ -1856,12 +1858,14 @@ type ContractBase = Omit<
             { readonly name: 'SUCCCESS'; readonly value: 'success' },
             { readonly name: 'FAIL'; readonly value: 'fail' },
             { readonly name: 'PROCESSING'; readonly value: 'processing' },
+            { readonly name: 'EDITED'; readonly value: 'edited' },
           ];
           readonly MessageStatus: readonly [
             { readonly name: 'SUCCCESS'; readonly value: 'success' },
             { readonly name: 'FAIL'; readonly value: 'fail' },
             { readonly name: 'SKIPPED'; readonly value: 'skipped' },
             { readonly name: 'PROCESSING'; readonly value: 'processing' },
+            { readonly name: 'EDITED'; readonly value: 'edited' },
           ];
           readonly RunStatus: readonly [
             { readonly name: 'SUCCCESS'; readonly value: 'success' },

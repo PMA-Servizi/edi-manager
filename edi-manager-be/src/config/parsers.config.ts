@@ -11,8 +11,6 @@ import {
   ORDERS_POSSIBLE_LINES,
 } from './records/orders/orders.configs.js';
 
-// TODO: complete parsers
-
 export const PARSERS_CONFIG: Partial<
   Record<
     EdiRecordType,

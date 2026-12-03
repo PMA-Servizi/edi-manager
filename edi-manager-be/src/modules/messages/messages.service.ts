@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  CompleteMessage,
   CreateMessageBody,
   CreatePartialMessageBody,
   Message,
@@ -29,6 +30,10 @@ export class MessagesService {
 
   async getMessage(messageId: string): Promise<Message | null> {
     return await this.messagesRepository.getMessage(messageId);
+  }
+
+  async getCompleteMessage(messageId: string): Promise<CompleteMessage | null> {
+    return await this.messagesRepository.getCompleteMessage(messageId);
   }
 
   async updateMessage(

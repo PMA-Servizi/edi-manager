@@ -34,7 +34,10 @@ watch(
 )
 </script>
 <template>
-  <div class="rounded-tr-xl rounded-br-xl w-80" :style="{ backgroundColor: themeVars.cardColor }">
+  <div
+    class="rounded-tr-xl rounded-br-xl min-w-80"
+    :style="{ backgroundColor: themeVars.cardColor }"
+  >
     <div class="flex flex-col">
       <div class="pl-8 h-16 flex items-center gap-2">
         <Logo :width="24" :height="24" />

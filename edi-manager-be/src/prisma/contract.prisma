@@ -119,6 +119,7 @@ enum FileStatus {
   SUCCCESS = 'success'
   FAIL = 'fail'
   PROCESSING = 'processing'
+  EDITED = 'edited'
 }
 
 enum FileSource {
@@ -146,6 +147,7 @@ enum MessageStatus {
   FAIL = 'fail'
   SKIPPED = 'skipped'
   PROCESSING = 'processing'
+  EDITED = 'edited'
 }
 
 model Messages {

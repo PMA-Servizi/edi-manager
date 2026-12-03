@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  CompleteMessage,
   CreateMessageBody,
   CreatePartialMessageBody,
   Message,
@@ -47,6 +48,45 @@ export class MessagesRepository {
       .include('lines', (line) => line.orderBy((l) => l.position.asc()))
       .include('file')
       .first();
+  }
+
+  async getCompleteMessage(messageId: string): Promise<CompleteMessage | null> {
+    const message = await db.orm.public.Messages.where({ id: messageId })
+      .select('id', 'createdAt', 'errorMessages', 'status')
+      .include('lines')
+      .include('file', (file) =>
+        file
+          .select('id', 'createdAt', 'filename', 'source', 'status')
+          .include('run', (run) =>
+            run
+              .select('id', 'createdAt', 'updatedAt', 'status')
+              .include('flow', (flow) => flow.include('company')),
+          ),
+      )
+      .first();
+
+    if (
+      !message ||
+      !message.file ||
+      !message.file.run ||
+      !message.file.run.flow
+    )
+      return null;
+
+    const {
+      file: {
+        run: { flow, ...restRun },
+        ...restFile
+      },
+      ...rest
+    } = message;
+
+    return {
+      ...rest,
+      run: restRun,
+      file: restFile,
+      flow,
+    };
   }
 
   async updateMessage(

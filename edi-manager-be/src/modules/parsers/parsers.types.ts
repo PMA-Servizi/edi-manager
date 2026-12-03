@@ -13,24 +13,22 @@ export interface TextMessage {
   fileId: string;
 }
 
-// TODO: complete interfaces
-
 export interface MessageDataMap {
-  ANPROD: OrdersMessageData;
-  DESADV: OrdersMessageData;
+  ANPROD: null;
+  DESADV: null;
   ORDERS: OrdersMessageData;
-  ORDRSP: OrdersMessageData;
-  PACLIS: OrdersMessageData;
-  SELLIN: OrdersMessageData;
-  INVSUP: OrdersMessageData;
-  ORDLIS: OrdersMessageData;
-  REMADV: OrdersMessageData;
-  INVRPT: OrdersMessageData;
-  SLSRPT: OrdersMessageData;
-  PRICAT: OrdersMessageData;
-  NOTACC: OrdersMessageData;
-  NOTADD: OrdersMessageData;
-  ORDPRP: OrdersMessageData;
+  ORDRSP: null;
+  PACLIS: null;
+  SELLIN: null;
+  INVSUP: null;
+  ORDLIS: null;
+  REMADV: null;
+  INVRPT: null;
+  SLSRPT: null;
+  PRICAT: null;
+  NOTACC: null;
+  NOTADD: null;
+  ORDPRP: null;
 }
 
 export type EdiRecordType = keyof MessageDataMap;

@@ -3,6 +3,7 @@ import CompaniesView from '@/views/CompaniesView.vue'
 import CustomersView from '@/views/CustomersView.vue'
 import FlowsView from '@/views/FlowsView.vue'
 import HomeView from '@/views/HomeView.vue'
+import MessageDetailsView from '@/views/MessageDetailsView.vue'
 import RunDetailsView from '@/views/RunDetailsView.vue'
 import RunsView from '@/views/RunsView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
@@ -27,6 +28,11 @@ const router = createRouter({
       path: RoutesConfig.RUN_DETAILS.path,
       name: RoutesConfig.RUN_DETAILS.name,
       component: RunDetailsView,
+    },
+    {
+      path: RoutesConfig.MESSAGE_DETAILS.path,
+      name: RoutesConfig.MESSAGE_DETAILS.name,
+      component: MessageDetailsView,
     },
   ],
 })

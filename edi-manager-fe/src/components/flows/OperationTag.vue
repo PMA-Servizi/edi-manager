@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { FlowOperations } from '@/constants/flows.constants'
-import type { FlowDto } from '@/types/flows.types'
+import type { PartialFlowDto } from '@/types/flows.types'
 import { Icon } from '@iconify/vue'
 import { NTag } from 'naive-ui'
 import { computed } from 'vue'
 
-const props = defineProps<{ flow: FlowDto }>()
+const props = defineProps<{ flow: PartialFlowDto }>()
 
 const operationLabel = computed<string>(() => {
   return (

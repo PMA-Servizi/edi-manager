@@ -4,12 +4,15 @@ import { useThemeVars } from 'naive-ui'
 import { computed } from 'vue'
 import LabeledData from '../shared/LabeledData.vue'
 import MessageStatusTag from './MessageStatusTag.vue'
+import { useRouter } from 'vue-router'
+import { RoutesConfig } from '@/config/routes.config.ts'
 
 const props = defineProps<{
   message: MessageDto
 }>()
 
 const themeVars = useThemeVars()
+const router = useRouter()
 
 const lineCount = computed<string>(() => {
   if (props.message.lines.length === 1) return '1 riga nel messaggio'
@@ -20,6 +23,10 @@ const errorCount = computed<string>(() => {
   if (props.message.errorMessages.length === 1) return '1 riga in errore'
   return `${props.message.errorMessages.length} righe in errore`
 })
+
+const goToMessage = () => {
+  router.push({ name: RoutesConfig.MESSAGE_DETAILS.name, params: { id: props.message.id } })
+}
 </script>
 <template>
   <div
@@ -27,6 +34,7 @@ const errorCount = computed<string>(() => {
       borderRadius: themeVars.borderRadius,
     }"
     class="flex flex-col justify-between gap-3 px-3 py-1.5 cursor-pointer message-card"
+    @click="goToMessage"
   >
     <div class="flex justify-between">
       <LabeledData label="Id del messaggio" :value="props.message.id" />

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { EdiRecordTypes } from '@/constants/flows.constants'
 import { useThemeVars, NButton, NDivider, useMessage } from 'naive-ui'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import CompanyTag from '../companies/CompanyTag.vue'
 import OperationTag from './OperationTag.vue'
@@ -9,6 +8,7 @@ import { flowsRepository } from '@/repositories/flows.repository.ts'
 import UnionTag from '../shared/UnionTag.vue'
 import CustomersTag from '../customers/CustomersTag.vue'
 import type { FlowDto } from '@/types/flows.types.ts'
+import { getRecordTypeLabel } from '@/utils/flows.utils.ts'
 
 const props = defineProps<{ flow: FlowDto }>()
 const emit = defineEmits<{
@@ -21,13 +21,6 @@ const loading = ref<boolean>(false)
 
 const themeVars = useThemeVars()
 const message = useMessage()
-
-const recordTypeLabel = computed<string>(() => {
-  return (
-    EdiRecordTypes.find((type) => type.value === props.flow.ediRecordType)?.label ??
-    props.flow.ediRecordType
-  )
-})
 
 const toggleFlow = async () => {
   try {
@@ -59,7 +52,7 @@ const toggleFlow = async () => {
   >
     <div class="flex gap-3 items-center">
       <div class="flex flex-col gap-0.5">
-        <span class="text-lg font-semibold truncate">{{ recordTypeLabel }}</span>
+        <span class="text-lg font-semibold truncate">{{ getRecordTypeLabel(props.flow) }}</span>
         <div class="flex gap-3 items-center">
           <CompanyTag :company="props.flow.company" />
           <CustomersTag :customers="props.flow.customers" />

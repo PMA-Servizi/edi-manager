@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check": "cd edi-manager-be && npm run check && cd ../edi-manager-fe && npm run check"
   },
   "repository": {
     "type": "git",

@@ -14,12 +14,14 @@ const messageStatusLabelMap = ref<Record<MessageStatus, string>>({
   fail: 'Errore',
   processing: 'In elaborazione',
   skipped: 'Ignorato',
+  edited: 'Modificato',
 })
 const messageStatusIconMap = ref<Record<MessageStatus, string>>({
   success: 'lucide:check',
   fail: 'lucide:x',
   processing: 'lucide:hourglass',
   skipped: 'lucide:hourglass',
+  edited: 'lucide:file-exclamation-point',
 })
 const messageStatusTypeMap = ref<
   Record<
@@ -31,6 +33,7 @@ const messageStatusTypeMap = ref<
   fail: 'error',
   processing: 'info',
   skipped: 'default',
+  edited: 'warning',
 })
 </script>
 <template>

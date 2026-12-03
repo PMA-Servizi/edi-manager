@@ -6,7 +6,7 @@ import { RoutesConfig } from '@/config/routes.config'
 import { runsRepository } from '@/repositories/runs.repository'
 import type { RunDto } from '@/types/runs.types'
 import { Icon } from '@iconify/vue'
-import { NButton, useMessage, useThemeVars } from 'naive-ui'
+import { NButton, NTooltip, useMessage, useThemeVars } from 'naive-ui'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -26,15 +26,23 @@ const loadRun = async () => {
       run.value = await runsRepository.get(route.params.id)
     }
   } catch {
-    message.error('Errore nel caricamento dei clienti')
+    message.error("Errore nel caricamento dell'esecuzione")
   } finally {
     loading.value = false
   }
 }
 
+const retryRun = async () => {
+  // TODO
+}
+
 const backToRuns = () => {
   router.push({ name: RoutesConfig.RUNS.name })
 }
+
+const canRetry = computed<boolean>(() => {
+  return !!run.value && run.value.files.some((file) => file.status === 'fail')
+})
 
 const subtitle = computed<string | undefined>(() => {
   if (!run.value) return undefined
@@ -47,7 +55,20 @@ watch(() => route.params.id, loadRun)
 onMounted(loadRun)
 </script>
 <template>
-  <DetailsLayout title="Dettaglio esecuzione" :subtitle="subtitle">
+  <DetailsLayout title="Dettaglio esecuzione" :subtitle="subtitle" canGoBack>
+    <template #header>
+      <NTooltip v-if="canRetry">
+        <template #trigger>
+          <NButton type="primary">
+            <template #icon>
+              <Icon icon="lucide:rotate-cw" @click="retryRun" />
+            </template>
+            Riprova esecuzione
+          </NButton>
+        </template>
+        <span> Ripeti l'elaborazione di tutti i messaggi in errore o modificati </span>
+      </NTooltip>
+    </template>
     <LoadableItem :loading="loading" emptyLabel="Esecuzione non trovata" :item="run">
       <template #empty>
         <NButton type="primary" @click="backToRuns">
