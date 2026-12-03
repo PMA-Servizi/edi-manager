@@ -9,11 +9,12 @@
     "preview": "vite preview",
     "test:unit": "vitest",
     "build-only": "vite build",
-    "type-check": "vue-tsc --build .",
+    "typecheck": "vue-tsc --build .",
     "lint": "run-s \"lint:*\"",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "check": "npm run lint && npm run typecheck"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

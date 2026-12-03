@@ -1,25 +1,25 @@
 import { api } from '@/services/api.service'
-import type { FlowSerialized } from '@/types/flows.types'
+import type { FlowDto, PartialFlowDto } from '@/types/flows.types'
 import type { CreateFlowDto, FlowJob, UpdateFlowDto } from '@backend/modules/flows/flows.types'
 
 class FlowsRepository {
-  async getAll(): Promise<FlowSerialized[]> {
-    const response = await api.get<FlowSerialized[]>('/flows')
+  async getAll(): Promise<FlowDto[]> {
+    const response = await api.get<FlowDto[]>('/flows')
     return response.data
   }
 
-  async create(body: CreateFlowDto): Promise<FlowSerialized> {
-    const response = await api.post<FlowSerialized>('/flows', body)
+  async create(body: CreateFlowDto): Promise<PartialFlowDto> {
+    const response = await api.post<PartialFlowDto>('/flows', body)
     return response.data
   }
 
-  async update(id: string, body: UpdateFlowDto): Promise<FlowSerialized> {
-    const response = await api.patch<FlowSerialized>(`/flows/${id}`, body)
+  async update(id: string, body: UpdateFlowDto): Promise<PartialFlowDto> {
+    const response = await api.patch<PartialFlowDto>(`/flows/${id}`, body)
     return response.data
   }
 
-  async toggle(id: string): Promise<boolean> {
-    const response = await api.post<boolean>(`/flows/${id}/toggle`)
+  async toggle(id: string): Promise<FlowDto> {
+    const response = await api.post<FlowDto>(`/flows/${id}/toggle`)
     return response.data
   }
 

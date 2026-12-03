@@ -2,37 +2,42 @@ import { Injectable } from '@nestjs/common';
 import { RunsRepository } from './runs.repository.js';
 import type {
   CreateRunBody,
+  MiniRun,
   PartialRun,
   Run,
-  RunDto,
   UpdateRunBody,
 } from './runs.types.js';
-import { FlowExecutionError } from '@/shared/errors.js';
-import { RunsMapper } from './runs.mapper.js';
+import { EntityNotFoundError } from '@/shared/errors.js';
 
 @Injectable()
 export class RunsService {
-  constructor(
-    private readonly runsRepository: RunsRepository,
-    private readonly runsMapper: RunsMapper,
-  ) {}
+  constructor(private readonly runsRepository: RunsRepository) {}
 
-  async getRuns(): Promise<RunDto[]> {
-    return (await this.runsRepository.getRuns()).map((run) =>
-      this.runsMapper.toDto(run),
-    );
+  async getRuns(): Promise<PartialRun[]> {
+    return await this.runsRepository.getRuns();
   }
 
-  async createRun(body: CreateRunBody): Promise<PartialRun> {
+  async getRun(id: string): Promise<Run> {
+    const run = await this.runsRepository.getRun(id);
+    if (!run)
+      throw new EntityNotFoundError({
+        resource: 'RUNS',
+        message: `Esecuzione non trovata con id ${id}`,
+      });
+    return run;
+  }
+
+  async createRun(body: CreateRunBody): Promise<MiniRun> {
     return await this.runsRepository.createRun(body);
   }
 
-  async updateRun(id: string, body: UpdateRunBody): Promise<PartialRun | null> {
+  async updateRun(id: string, body: UpdateRunBody): Promise<MiniRun> {
     const updatedRun = await this.runsRepository.updateRun(id, body);
     if (!updatedRun)
-      throw new FlowExecutionError(
-        `Errore nell'aggiornamento dell'esecuzione con id ${id}`,
-      );
+      throw new EntityNotFoundError({
+        resource: 'RUNS',
+        message: `Errore nell'aggiornamento dell'esecuzione con id ${id}`,
+      });
     return updatedRun;
   }
 

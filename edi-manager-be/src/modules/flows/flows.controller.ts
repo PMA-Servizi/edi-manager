@@ -4,6 +4,7 @@ import type {
   CreateFlowDto,
   Flow,
   FlowJob,
+  PartialFlow,
   UpdateFlowDto,
 } from './flows.types.js';
 import { CreateFlowSchema, UpdateFlowSchema } from './flows.schemas.js';
@@ -27,7 +28,7 @@ export class FlowsController {
   @Post()
   async createFlow(
     @Body({ schema: CreateFlowSchema }) body: CreateFlowDto,
-  ): Promise<Flow> {
+  ): Promise<PartialFlow> {
     try {
       return await this.flowsService.createFlow(body);
     } catch (err) {
@@ -41,7 +42,7 @@ export class FlowsController {
   async updateFlow(
     @Param('id') id: string,
     @Body({ schema: UpdateFlowSchema }) body: UpdateFlowDto,
-  ): Promise<Flow> {
+  ): Promise<PartialFlow> {
     try {
       return await this.flowsService.updateFlow(id, body);
     } catch (err) {
@@ -54,7 +55,7 @@ export class FlowsController {
   }
 
   @Post('/:id/toggle')
-  async toggleFlow(@Param('id') id: string): Promise<boolean> {
+  async toggleFlow(@Param('id') id: string): Promise<Flow> {
     try {
       return await this.flowsService.toggleFlow(id);
     } catch (err) {

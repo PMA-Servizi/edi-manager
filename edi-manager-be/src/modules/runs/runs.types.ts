@@ -1,4 +1,5 @@
-import type { Flow, PartialFlow } from '../flows/flows.types.js';
+import { PartialFile } from '../files/files.types.js';
+import type { PartialFlow } from '../flows/flows.types.js';
 
 export type RunStatus = 'success' | 'fail' | 'processing';
 
@@ -7,9 +8,9 @@ export interface Run {
   createdAt: Date;
   updatedAt: Date;
   status: RunStatus;
-  flow: Flow;
+  flow: PartialFlow;
   errorMessages: readonly string[] | null;
-  filesCount: number;
+  files: PartialFile[];
 }
 
 export interface PartialRun {
@@ -17,7 +18,16 @@ export interface PartialRun {
   createdAt: Date;
   updatedAt: Date;
   status: RunStatus;
-  errorMessages: readonly string[] | null;
+  flow: PartialFlow;
+  erroredFilesCount: number;
+  filesCount: number;
+}
+
+export interface MiniRun {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+  status: RunStatus;
 }
 
 export interface CreateRunBody {
@@ -26,13 +36,3 @@ export interface CreateRunBody {
   flowId: string;
 }
 export type UpdateRunBody = Partial<CreateRunBody>;
-
-export interface RunDto {
-  id: string;
-  createdAt: Date;
-  updatedAt: Date;
-  status: RunStatus;
-  flow: Flow;
-  erroredFilesCount: number;
-  filesCount: number;
-}

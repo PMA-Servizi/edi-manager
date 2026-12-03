@@ -8,12 +8,12 @@ import OperationTag from './OperationTag.vue'
 import { flowsRepository } from '@/repositories/flows.repository.ts'
 import UnionTag from '../shared/UnionTag.vue'
 import CustomersTag from '../customers/CustomersTag.vue'
-import type { FlowSerialized } from '@/types/flows.types.ts'
+import type { FlowDto } from '@/types/flows.types.ts'
 
-const props = defineProps<{ flow: FlowSerialized }>()
+const props = defineProps<{ flow: FlowDto }>()
 const emit = defineEmits<{
-  (event: 'edit', flow: FlowSerialized): void
-  (event: 'toggled', flow: FlowSerialized): void
+  (event: 'edit', flow: FlowDto): void
+  (event: 'toggled', flow: FlowDto): void
 }>()
 
 const hovered = ref<boolean>(false)

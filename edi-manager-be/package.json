@@ -22,7 +22,9 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "contract:emit": "prisma contract emit",
     "contract:format": "prisma contract format",
-    "delete:runs": "node dist/scripts/deleteAllRuns.js"
+    "delete:runs": "node dist/scripts/deleteAllRuns.js",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

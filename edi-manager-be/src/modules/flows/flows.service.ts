@@ -5,6 +5,7 @@ import type {
   CreateFlowDto,
   Flow,
   FlowJob,
+  PartialFlow,
   UpdateFlowDto,
 } from './flows.types.js';
 import { FlowsMapper } from './flows.mapper.js';
@@ -94,7 +95,7 @@ export class FlowsService {
     return await this.flowsRepository.getFlows();
   }
 
-  async createFlow(body: CreateFlowDto): Promise<Flow> {
+  async createFlow(body: CreateFlowDto): Promise<PartialFlow> {
     try {
       return await this.flowsRepository.createFlow(body);
     } catch (err) {
@@ -109,7 +110,7 @@ export class FlowsService {
     }
   }
 
-  async updateFlow(id: string, body: UpdateFlowDto): Promise<Flow> {
+  async updateFlow(id: string, body: UpdateFlowDto): Promise<PartialFlow> {
     try {
       const updatedFlow = await this.flowsRepository.updateFlow(id, body);
       if (!updatedFlow)
@@ -131,7 +132,7 @@ export class FlowsService {
     }
   }
 
-  async toggleFlow(id: string): Promise<boolean> {
+  async toggleFlow(id: string): Promise<Flow> {
     const flow = await this.flowsRepository.toggleFlow(id);
     if (!flow)
       throw new EntityNotFoundError({
@@ -145,7 +146,7 @@ export class FlowsService {
     if (flow.enabled && flowIsImplemented) await this.startFlow(flow);
     else await this.stopFlow(flow);
 
-    return flow.enabled;
+    return flow;
   }
 
   async getFlowJobs(): Promise<FlowJob[]> {

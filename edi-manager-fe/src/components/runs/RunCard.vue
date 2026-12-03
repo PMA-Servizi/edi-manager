@@ -4,11 +4,18 @@ import RunStatusTag from './RunStatusTag.vue'
 import LabeledData from '../shared/LabeledData.vue'
 import { getOperationLabel, getUnionLabel } from '@/utils/flows.utils.ts'
 import { formateDateTime } from '@/utils/dates.utils.ts'
-import type { RunDtoSerialized } from '@/types/runs.types.ts'
+import { useRouter } from 'vue-router'
+import { RoutesConfig } from '@/config/routes.config.ts'
+import type { PartialRunDto } from '@/types/runs.types.ts'
 
-const props = defineProps<{ run: RunDtoSerialized }>()
+const props = defineProps<{ run: PartialRunDto }>()
 
+const router = useRouter()
 const themeVars = useThemeVars()
+
+const goToDetails = () => {
+  router.push({ name: RoutesConfig.RUN_DETAILS.name, params: { id: props.run.id } })
+}
 </script>
 <template>
   <div
@@ -17,6 +24,7 @@ const themeVars = useThemeVars()
       borderRadius: themeVars.borderRadius,
       outlineColor: themeVars.primaryColorHover,
     }"
+    @click="goToDetails"
   >
     <div class="flex gap-3 justify-between">
       <span class="font-bold text-lg mb-3">

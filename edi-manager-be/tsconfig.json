@@ -23,6 +23,9 @@
       "@/*": ["./src/*"]
     },
     "resolveJsonModule": true,
-    "verbatimModuleSyntax": false
-  }
+    "verbatimModuleSyntax": false,
+    "composite": true,
+    "emitDeclarationOnly": true
+  },
+  "include": ["src/**/*", "src/**/*.json"]
 }

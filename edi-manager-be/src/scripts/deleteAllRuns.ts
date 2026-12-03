@@ -18,4 +18,4 @@ async function bootstrap() {
     process.exit();
   }
 }
-bootstrap();
+await bootstrap();

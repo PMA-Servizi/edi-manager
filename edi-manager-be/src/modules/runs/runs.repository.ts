@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   CreateRunBody,
+  MiniRun,
   PartialRun,
   Run,
   UpdateRunBody,
@@ -10,49 +11,77 @@ import { EntityNotFoundError } from '@/shared/errors.js';
 
 @Injectable()
 export class RunsRepository {
-  async getRuns(): Promise<Run[]> {
-    const runs = await db.orm.public.Runs.include('files', (files) =>
-      files.count(),
+  async getRuns(): Promise<PartialRun[]> {
+    const runs = await db.orm.public.Runs.select(
+      'id',
+      'createdAt',
+      'updatedAt',
+      'status',
+      'errorMessages',
     )
-      .include('flow', (flow) =>
-        flow
-          .include('customers')
-          .include('company')
-
-          .include('lastRun', (lastRun) =>
-            lastRun.select(
-              'id',
-              'createdAt',
-              'updatedAt',
-              'status',
-              'errorMessages',
-            ),
-          ),
-      )
+      .include('files', (files) => files.count())
+      .include('flow', (flow) => flow.include('company'))
       .orderBy((run) => run.createdAt.desc())
       .all();
-    return runs.map(({ flow, files, ...run }) => {
+    return runs.map(({ files, errorMessages, flow, ...run }) => {
       if (!flow)
         throw new EntityNotFoundError({
           resource: 'RUNS',
-          message: `Could not find the run's original flow for run ${run.id}`,
+          message: `Flow non trovato per la run con id ${run.id}`,
         });
-      const lastRun = flow.lastRun;
-      if (!lastRun && flow.lastRunId)
-        throw new EntityNotFoundError({
-          resource: 'RUNS',
-          message: `Could not find the run's original flow for run ${run.id}`,
-        });
-      return { ...run, filesCount: files, flow: { ...flow, lastRun } };
+      return {
+        ...run,
+        flow,
+        filesCount: files,
+        erroredFilesCount: errorMessages?.length ?? 0,
+      };
     });
   }
 
-  async createRun(body: CreateRunBody): Promise<PartialRun> {
-    return await db.orm.public.Runs.create(body);
+  async getRun(id: string): Promise<Run | null> {
+    const run = await db.orm.public.Runs.select(
+      'id',
+      'createdAt',
+      'updatedAt',
+      'status',
+      'errorMessages',
+    )
+      .where({ id })
+      .include('files', (file) =>
+        file
+          .select(
+            'id',
+            'createdAt',
+            'status',
+            'errorMessages',
+            'filename',
+            'source',
+          )
+          .include('messages', (message) => message.include('lines')),
+      )
+      .include('flow', (flow) => flow.include('company'))
+      .first();
+    if (!run) return null;
+
+    const { flow, ...rest } = run;
+    if (!flow) return null;
+
+    return { ...rest, flow };
   }
 
-  async updateRun(id: string, body: UpdateRunBody): Promise<PartialRun | null> {
-    return await db.orm.public.Runs.where({ id }).update(body);
+  async createRun(body: CreateRunBody): Promise<MiniRun> {
+    return await db.orm.public.Runs.select(
+      'id',
+      'createdAt',
+      'updatedAt',
+      'status',
+    ).create(body);
+  }
+
+  async updateRun(id: string, body: UpdateRunBody): Promise<MiniRun | null> {
+    return await db.orm.public.Runs.where({ id })
+      .select('id', 'createdAt', 'updatedAt', 'status')
+      .update(body);
   }
 
   async deleteAllRuns(): Promise<number> {

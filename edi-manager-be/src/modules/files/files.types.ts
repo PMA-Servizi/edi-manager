@@ -1,5 +1,6 @@
 import { FetchSource } from '../fetchers/fetchers.types.js';
 import { Message } from '../messages/messages.types.js';
+import { MiniRun } from '../runs/runs.types.js';
 
 export type FileStatus = 'success' | 'fail' | 'processing';
 
@@ -11,7 +12,17 @@ export interface File {
   source: FetchSource;
   errorMessages: readonly string[] | null;
   messages: Message[];
-  runId: string;
+  run: MiniRun;
+}
+
+export interface PartialFile {
+  id: string;
+  createdAt: Date;
+  filename: string;
+  status: FileStatus;
+  source: FetchSource;
+  messages: Message[];
+  errorMessages: readonly string[] | null;
 }
 
 export interface CreateFileBody {

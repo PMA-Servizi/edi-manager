@@ -7,7 +7,7 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { validateOnInputIfErrored } from '@/utils/validation.utils.ts'
 import { ref } from 'vue'
-import type { FlowForm, FlowFormData, FlowSerialized } from '@/types/flows.types.ts'
+import type { FlowForm, FlowFormData, FlowDto } from '@/types/flows.types.ts'
 import {
   DefaultFlowForm,
   EdiRecordTypes,
@@ -21,7 +21,7 @@ import { handleCustomError, isCustomError } from '@/utils/errors.utils.ts'
 import CustomerMultiSelect from '../customers/CustomerMultiSelect.vue'
 
 interface FlowModalProps {
-  flow?: FlowSerialized
+  flow?: FlowDto
 }
 const props = defineProps<FlowModalProps>()
 const open = defineModel<boolean>('open')

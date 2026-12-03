@@ -17,20 +17,33 @@ export class MessagesRepository {
   }
 
   async createMessage(message: CreateMessageBody): Promise<Message> {
-    return await db.orm.public.Messages.include('lines').create({
-      fileId: message.fileId,
-      lines: (l) =>
-        l.create(
-          message.lines.map((line, index) => ({
-            content: line,
-            position: index + 1,
-          })),
-        ),
-    });
+    return await db.orm.public.Messages.select(
+      'id',
+      'createdAt',
+      'status',
+      'errorMessages',
+    )
+      .include('lines')
+      .create({
+        fileId: message.fileId,
+        lines: (l) =>
+          l.create(
+            message.lines.map((line, index) => ({
+              content: line,
+              position: index + 1,
+            })),
+          ),
+      });
   }
 
   async getMessage(messageId: string): Promise<Message | null> {
-    return await db.orm.public.Messages.where({ id: messageId })
+    return await db.orm.public.Messages.select(
+      'id',
+      'createdAt',
+      'status',
+      'errorMessages',
+    )
+      .where({ id: messageId })
       .include('lines', (line) => line.orderBy((l) => l.position.asc()))
       .include('file')
       .first();
@@ -40,7 +53,13 @@ export class MessagesRepository {
     id: string,
     body: UpdateMessageBody,
   ): Promise<Message | null> {
-    return await db.orm.public.Messages.where({ id })
+    return await db.orm.public.Messages.select(
+      'id',
+      'createdAt',
+      'status',
+      'errorMessages',
+    )
+      .where({ id })
       .include('lines')
       .update(body);
   }

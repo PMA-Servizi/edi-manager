@@ -3,13 +3,13 @@ import RunCard from '@/components/runs/RunCard.vue'
 import DetailsLayout from '@/components/shared/DetailsLayout.vue'
 import LoadableList from '@/components/shared/LoadableList.vue'
 import { runsRepository } from '@/repositories/runs.repository'
-import type { RunDtoSerialized } from '@/types/runs.types'
+import type { PartialRunDto } from '@/types/runs.types'
 import { useMessage } from 'naive-ui'
 import { onMounted, ref } from 'vue'
 
 const message = useMessage()
 const loading = ref<boolean>(false)
-const runs = ref<RunDtoSerialized[]>([])
+const runs = ref<PartialRunDto[]>([])
 
 const loadRuns = async () => {
   try {

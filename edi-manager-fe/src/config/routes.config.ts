@@ -6,4 +6,5 @@ export const RoutesConfig = {
   COMPANIES: { path: '/companies', name: 'companies' },
   CUSTOMERS: { path: '/customers', name: 'customers' },
   RUNS: { path: '/runs', name: 'runs' },
+  RUN_DETAILS: { path: '/runs/:id', name: 'run-details' },
 } as const satisfies Record<Route, { path: string; name: string }>

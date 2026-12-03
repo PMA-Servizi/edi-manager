@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import type { CreateFlowDto, Flow, UpdateFlowDto } from './flows.types.js';
+import type {
+  CreateFlowDto,
+  Flow,
+  PartialFlow,
+  UpdateFlowDto,
+} from './flows.types.js';
 import { db } from '@/prisma/db.js';
-import { DbUniqueConflictError, EntityNotFoundError } from '@/shared/errors.js';
+import { DbUniqueConflictError } from '@/shared/errors.js';
 import {
   isDuplicatedDbError,
   isPostgresDbError,
@@ -11,33 +16,33 @@ import {
 @Injectable()
 export class FlowsRepository {
   async getFlows(): Promise<Flow[]> {
-    const flows = await db.orm.public.Flows.include('company')
+    return await db.orm.public.Flows.select(
+      'id',
+      'enabled',
+      'operation',
+      'interval',
+      'ediRecordType',
+      'union',
+    )
+      .include('company')
       .include('customers')
       .include('lastRun', (lastRun) =>
-        lastRun.select(
-          'id',
-          'createdAt',
-          'updatedAt',
-          'status',
-          'errorMessages',
-        ),
+        lastRun.select('id', 'createdAt', 'updatedAt', 'status'),
       )
       .all();
-    return flows.map((flow) => {
-      if (flow.lastRunId && !flow.lastRun)
-        throw new EntityNotFoundError({
-          resource: 'RUNS',
-          message: `Ultima esecuzione con id ${flow.lastRunId} non trovata per il flow con id ${flow.id}`,
-        });
-      return flow;
-    });
   }
 
-  async createFlow(body: CreateFlowDto): Promise<Flow> {
+  async createFlow(body: CreateFlowDto): Promise<PartialFlow> {
     try {
-      return await db.orm.public.Flows.include('company')
-        .include('lastRun')
-        .include('customers')
+      return await db.orm.public.Flows.select(
+        'id',
+        'enabled',
+        'operation',
+        'interval',
+        'ediRecordType',
+        'union',
+      )
+        .include('company')
         .create({
           ...body,
           customers: (customer) =>
@@ -53,15 +58,24 @@ export class FlowsRepository {
     }
   }
 
-  async updateFlow(id: string, body: UpdateFlowDto): Promise<Flow | null> {
+  async updateFlow(
+    id: string,
+    body: UpdateFlowDto,
+  ): Promise<PartialFlow | null> {
     try {
       const { customerIds, ...flow } = body;
       return await db.transaction(async (tx) => {
         if (customerIds) {
           await tx.orm.public.FlowCustomers.where({ flowId: id }).deleteAll();
-          return await tx.orm.public.Flows.include('company')
-            .include('customers')
-            .include('lastRun')
+          return await tx.orm.public.Flows.select(
+            'id',
+            'enabled',
+            'operation',
+            'interval',
+            'ediRecordType',
+            'union',
+          )
+            .include('company')
             .where({ id })
             .update({
               ...flow,
@@ -69,9 +83,15 @@ export class FlowsRepository {
                 customer.connect(customerIds.map((id) => ({ id }))),
             });
         } else {
-          return await tx.orm.public.Flows.include('company')
-            .include('customers')
-            .include('lastRun')
+          return await tx.orm.public.Flows.select(
+            'id',
+            'enabled',
+            'operation',
+            'interval',
+            'ediRecordType',
+            'union',
+          )
+            .include('company')
             .where({ id })
             .update(flow);
         }
@@ -89,7 +109,15 @@ export class FlowsRepository {
   async toggleFlow(id: string): Promise<Flow | null> {
     const targetFlow = await db.orm.public.Flows.where({ id }).first();
     if (!targetFlow) return null;
-    return await db.orm.public.Flows.where({ id })
+    return await db.orm.public.Flows.select(
+      'id',
+      'enabled',
+      'operation',
+      'interval',
+      'ediRecordType',
+      'union',
+    )
+      .where({ id })
       .include('company')
       .include('customers')
       .include('lastRun')

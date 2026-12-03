@@ -8,6 +8,11 @@ import { db } from '@/prisma/db.js';
 @Injectable()
 export class LinesRepository {
   async createLines(lines: CreateLineBody[]): Promise<Line[]> {
-    return await db.orm.public.Lines.createAll(lines);
+    return await db.orm.public.Lines.select(
+      'id',
+      'createdAt',
+      'content',
+      'position',
+    ).createAll(lines);
   }
 }
