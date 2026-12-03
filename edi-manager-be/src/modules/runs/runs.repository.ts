@@ -17,13 +17,12 @@ export class RunsRepository {
       'createdAt',
       'updatedAt',
       'status',
-      'errorMessages',
     )
-      .include('files', (files) => files.count())
+      .include('files', (files) => files)
       .include('flow', (flow) => flow.include('company'))
       .orderBy((run) => run.createdAt.desc())
       .all();
-    return runs.map(({ files, errorMessages, flow, ...run }) => {
+    return runs.map(({ files, flow, ...run }) => {
       if (!flow)
         throw new EntityNotFoundError({
           resource: 'RUNS',
@@ -32,8 +31,9 @@ export class RunsRepository {
       return {
         ...run,
         flow,
-        filesCount: files,
-        erroredFilesCount: errorMessages?.length ?? 0,
+        filesCount: files.length,
+        erroredFilesCount: files.filter((file) => file.status === 'fail')
+          .length,
       };
     });
   }

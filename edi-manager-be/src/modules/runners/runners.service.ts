@@ -3,12 +3,7 @@ import type { Flow } from '../flows/flows.types.js';
 import { FetchersService } from '../fetchers/fetchers.service.js';
 import { FilesService } from '../files/files.service.js';
 import { ParsersService } from '../parsers/parsers.service.js';
-import { MessagesService } from '../messages/messages.service.js';
-import {
-  FileParsingError,
-  FlowExecutionError,
-  MessageParsingError,
-} from '@/shared/errors.js';
+import { FlowExecutionError, RunExecutionError } from '@/shared/errors.js';
 
 // TODO: capire clean up jobs per pulizia entità dopo un tot
 
@@ -18,7 +13,6 @@ export class RunnersService {
     private readonly fetchersService: FetchersService,
     private readonly parsersService: ParsersService,
     private readonly filesService: FilesService,
-    private readonly messagesService: MessagesService,
   ) {}
 
   async checkFlowImplementation(flow: Flow) {
@@ -35,11 +29,11 @@ export class RunnersService {
 
   async runFlow(flow: Flow, runId: string) {
     if (flow.operation === 'download') await this.runDownloadFlow(flow, runId);
-    else await this.runUploadFlow(flow);
+    else await this.runUploadFlow(flow, runId);
   }
 
   async runDownloadFlow(flow: Flow, runId: string) {
-    // 1. Ricava entità dalle factory
+    // TODO: aggiungere stato edited a linee messaggi e file?
     const fetcher = this.fetchersService.getFetcher(flow);
     if (!fetcher)
       throw new FlowExecutionError(
@@ -51,94 +45,30 @@ export class RunnersService {
         `Parser non implementato per record ${flow.ediRecordType}`,
       );
 
-    // 2. Fetch dei file del flow
     // TODO: da capire come filtrare solo certi file. Per data? Eliminare quelli elaborati?
     const files = await fetcher.fetchFiles(flow);
 
-    // 3. Valuta ogni file
+    const runErrors: RunExecutionError[] = [];
     for (const file of files) {
-      const newFile = await this.filesService.createFile({
-        filename: file.filename,
-        source: file.source,
-        runId,
-      });
-      const fileErrors: FileParsingError[] = [];
-
       try {
-        // 4. Ricava i messaggi del file
-        const textMessages = parser.getMessages(newFile.id, file.content);
-
-        for (const textMessage of textMessages) {
-          // 5. Valuta ogni messaggio
-          // TODO: capire dove salvare skippedMessages
-          const message = await this.messagesService.createMessage({
-            fileId: newFile.id,
-            lines: textMessage.lines,
-          });
-          const messageErrors: MessageParsingError[] = [];
-
-          try {
-            // 6. Ricava i dati dal messaggio
-            const messageData = await parser.parseMessage(message);
-            console.dir(messageData, { depth: null });
-
-            // TODO: carica dati parsati su DB
-          } catch (err) {
-            if (err instanceof MessageParsingError) {
-              if (err.errors?.length) {
-                err.errors.forEach((error) =>
-                  messageErrors.push(new MessageParsingError(error.message)),
-                );
-              } else {
-                messageErrors.push(err);
-              }
-            } else throw err;
-          }
-
-          if (messageErrors.length) {
-            await this.messagesService.updateMessage(message.id, {
-              errorMessages: messageErrors.map((err) => err.message),
-              status: 'fail',
-            });
-            fileErrors.push(
-              new FileParsingError(
-                `Errore nel parsing del messaggio con id ${message.id}`,
-              ),
-            );
-          } else {
-            await this.messagesService.updateMessage(message.id, {
-              status: 'success',
-            });
-          }
-        }
+        await this.filesService.elaborateFile({ file, runId, parser });
       } catch (err) {
-        if (err instanceof FileParsingError) {
-          if (err.errors?.length) {
-            err.errors.forEach((error) =>
-              fileErrors.push(new FileParsingError(error.message)),
-            );
-          } else {
-            fileErrors.push(err);
-          }
+        if (err instanceof RunExecutionError) {
+          runErrors.push(err);
         } else throw err;
       }
+    }
 
-      if (fileErrors.length) {
-        await this.filesService.updateFile(newFile.id, {
-          errorMessages: fileErrors.map((error) => error.message),
-          status: 'fail',
-        });
-        throw new FlowExecutionError(
-          `Errore nel parsing del file con id ${newFile.id}`,
-        );
-      }
-      await this.filesService.updateFile(newFile.id, {
-        status: 'success',
-      });
+    if (runErrors.length) {
+      throw new FlowExecutionError(
+        `Errore nella run con id ${runId}`,
+        runErrors,
+      );
     }
   }
 
-  async runUploadFlow(flow: Flow) {
+  async runUploadFlow(flow: Flow, runId: string) {
+    console.log(flow, runId);
     // TODO
     // fetch data -> read from PidocDB
     // create messages from data

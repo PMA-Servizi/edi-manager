@@ -7,6 +7,11 @@ import {
   UpdateMessageBody,
 } from './messages.types.js';
 import { MessagesRepository } from './messages.repository.js';
+import { FileParsingError, MessageParsingError } from '@/shared/errors.js';
+import { LineDataMap } from '../lines/lines.types.js';
+import { Parser } from '../parsers/factory/Parser.js';
+import { PartialFile } from '../files/files.types.js';
+import { TextMessage } from '../parsers/parsers.types.js';
 
 @Injectable()
 export class MessagesService {
@@ -31,5 +36,52 @@ export class MessagesService {
     body: UpdateMessageBody,
   ): Promise<Message | null> {
     return await this.messagesRepository.updateMessage(messageId, body);
+  }
+
+  async elaborateMessage<TMap extends LineDataMap>({
+    textMessage,
+    file,
+    parser,
+  }: {
+    textMessage: TextMessage;
+    file: PartialFile;
+    parser: Parser<TMap>;
+  }) {
+    // TODO: capire dove salvare skippedMessages
+    const message = await this.createMessage({
+      fileId: file.id,
+      lines: textMessage.lines,
+    });
+    const messageErrors: MessageParsingError[] = [];
+
+    try {
+      const messageData = await parser.parseMessage(message);
+      console.dir(messageData, { depth: null });
+
+      // TODO: carica dati parsati su DB
+    } catch (err) {
+      if (err instanceof MessageParsingError) {
+        if (err.errors?.length) {
+          err.errors.forEach((error) =>
+            messageErrors.push(new MessageParsingError(error.message)),
+          );
+        } else {
+          messageErrors.push(err);
+        }
+      } else throw err;
+    }
+
+    if (messageErrors.length) {
+      await this.updateMessage(message.id, {
+        errorMessages: messageErrors.map((err) => err.message),
+        status: 'fail',
+      });
+      throw new FileParsingError(
+        `Errore nel parsing del messaggio con id ${message.id}`,
+      );
+    }
+    await this.updateMessage(message.id, {
+      status: 'success',
+    });
   }
 }

@@ -31,7 +31,19 @@ export class DbUniqueConflictError {
 }
 
 export class FlowExecutionError extends Error {
-  constructor(readonly message: string) {
+  constructor(
+    readonly message: string,
+    readonly errors?: RunExecutionError[],
+  ) {
+    super(message);
+  }
+}
+
+export class RunExecutionError extends Error {
+  constructor(
+    readonly message: string,
+    readonly errors?: FileParsingError[],
+  ) {
     super(message);
   }
 }
