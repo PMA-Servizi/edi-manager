@@ -52,6 +52,7 @@ export interface LineFieldConfig {
   length: number;
   required: boolean;
   type: LineFieldType;
+  slug: string;
 }
 
 export interface Line {

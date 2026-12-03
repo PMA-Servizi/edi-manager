@@ -11,24 +11,28 @@ export const ORDERS_RFC_CONFIG: LineConfig<OrdersRfcFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['RFC'] },
       required: true,
+      slug: 'TIPOREC',
     },
     contractNumber: {
       start: 3,
       length: 35,
       type: { slug: 'STRING' },
       required: true,
+      slug: 'NUMCO',
     },
     contractStartDate: {
       start: 38,
       length: 8,
       type: { slug: 'DATE' },
       required: false,
+      slug: 'DATAINCO',
     },
     contractEndDate: {
       start: 46,
       length: 8,
       type: { slug: 'DATE' },
       required: false,
+      slug: 'DATAFICO',
     },
   },
 };

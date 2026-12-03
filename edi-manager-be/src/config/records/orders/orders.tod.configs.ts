@@ -11,6 +11,7 @@ export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['TOD'] },
       required: true,
+      slug: 'TIPOREC',
     },
     deliveryConditions: {
       start: 3,
@@ -20,6 +21,7 @@ export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
         in: ['2', '3'],
       },
       required: true,
+      slug: 'CODCONS',
     },
     deliveryCostType: {
       start: 6,
@@ -29,6 +31,7 @@ export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
         in: ['PP', 'CC'],
       },
       required: true,
+      slug: 'CODCOST',
     },
     transportConditions: {
       start: 9,
@@ -37,6 +40,7 @@ export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
         slug: 'STRING',
       },
       required: false,
+      slug: 'CODCOND',
     },
     deliveryNotes: {
       start: 12,
@@ -45,6 +49,7 @@ export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
         slug: 'STRING',
       },
       required: true,
+      slug: 'DESCOND1',
     },
     secondaryDeliveryNotes: {
       start: 82,
@@ -53,6 +58,7 @@ export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
         slug: 'STRING',
       },
       required: true,
+      slug: 'DESCOND2',
     },
   },
 };

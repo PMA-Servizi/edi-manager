@@ -11,12 +11,14 @@ export const ORDERS_MEA_CONFIG: LineConfig<OrdersMeaFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['MEA'] },
       required: true,
+      slug: 'TIPOREC',
     },
     measureQualifier: {
       start: 3,
       length: 3,
       type: { slug: 'STRING', in: ['PD'] },
       required: true,
+      slug: 'QUALMISURA',
     },
     dimensionType: {
       start: 6,
@@ -26,12 +28,14 @@ export const ORDERS_MEA_CONFIG: LineConfig<OrdersMeaFields> = {
         in: ['DI', 'DP', 'HT', 'LN', 'TH', 'AAB', 'AAA', 'WD', 'LAY', 'ULY'],
       },
       required: true,
+      slug: 'IDDIMENCOD',
     },
     measureMeaning: {
       start: 9,
       length: 3,
       type: { slug: 'STRING', in: ['3', '4'] },
       required: false,
+      slug: 'SIGNIMISCOD',
     },
     measureUnit: {
       start: 12,
@@ -41,24 +45,28 @@ export const ORDERS_MEA_CONFIG: LineConfig<OrdersMeaFields> = {
         in: ['PCE', 'MMT', 'CMT', 'MTR', 'MTK', 'MTQ', 'GRM', 'KGM', 'LTR'],
       },
       required: true,
+      slug: 'QUALUNIMIS',
     },
     measureValue: {
       start: 15,
       length: 18,
       type: { slug: 'NUMBER', decimals: 3 },
       required: true,
+      slug: 'VALOMISURA',
     },
     minLimit: {
       start: 33,
       length: 18,
       type: { slug: 'NUMBER', decimals: 3 },
       required: false,
+      slug: 'RANGEMIN',
     },
     maxLimit: {
       start: 51,
       length: 18,
       type: { slug: 'NUMBER', decimals: 3 },
       required: false,
+      slug: 'RANGEMAS',
     },
   },
 };

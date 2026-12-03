@@ -65,7 +65,7 @@ export abstract class Parser<
   }
 
   parseLine<K extends keyof TMap & LineIdentifier>(
-    line: string,
+    line: Line,
     config: LineConfig<Extract<keyof TMap[K], string>>,
     identifier: LineIdentifier,
   ): TMap[K] {
@@ -75,7 +75,7 @@ export abstract class Parser<
       configEntries.map((entry) => {
         const [fieldName, fieldConfig] = entry;
 
-        let segment: string = line
+        let segment: string = line.content
           .slice(fieldConfig.start, fieldConfig.start + fieldConfig.length)
           .trim();
         let data: BaseLineDataValue = null;
@@ -114,10 +114,10 @@ export abstract class Parser<
         }
 
         const dataSchema = generateLineFieldSchema(
-          fieldName,
           fieldConfig,
           data,
           identifier,
+          line,
         );
         const dataParse = dataSchema.safeParse(data);
         if (!dataParse.success) {
@@ -151,14 +151,14 @@ export abstract class Parser<
             `Identificatore di linea ${identifier} non implementato per il record ${this.ediRecordType}`,
           );
 
-        const lineSchema = generateLineSchema(config, line.content);
+        const lineSchema = generateLineSchema(config, line);
         const lineParse = lineSchema.safeParse(line.content);
         if (!lineParse.success)
           throw new LineParsingError(lineParse.error.issues[0].message);
 
         lineData.push({
           identifier,
-          data: this.parseLine(line.content, config, identifier),
+          data: this.parseLine(line, config, identifier),
           position: line.position,
         } as CompleteLineData<TMap>);
       } catch (err) {

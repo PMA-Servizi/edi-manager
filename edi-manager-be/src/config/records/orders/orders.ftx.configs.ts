@@ -11,6 +11,7 @@ export const ORDERS_FTX_CONFIG: LineConfig<OrdersFtxFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['FTX'] },
       required: true,
+      slug: 'TIPOREC',
     },
     notesTypes: {
       start: 3,
@@ -20,12 +21,14 @@ export const ORDERS_FTX_CONFIG: LineConfig<OrdersFtxFields> = {
         in: ['EUR', 'ZZZ', 'PMT', 'ZZA', 'ZZB', 'AER', 'GC'],
       },
       required: true,
+      slug: 'DIVISA',
     },
     notes: {
       start: 6,
       length: 210,
       type: { slug: 'STRING' },
       required: true,
+      slug: 'NOTE',
     },
   },
 };

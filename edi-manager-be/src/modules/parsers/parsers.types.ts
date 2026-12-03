@@ -47,7 +47,7 @@ export interface IParser<TMap extends LineDataMap> {
   getMessages(fileId: string, content: string): TextMessage[];
   parseMessage(message: PartialMessage): Promise<MessageData>;
   parseLine<K extends keyof TMap & LineIdentifier>(
-    line: string,
+    line: Line,
     config: LineConfig<Extract<keyof TMap[K], string>>,
     identifier: LineIdentifier,
   ): TMap[K];

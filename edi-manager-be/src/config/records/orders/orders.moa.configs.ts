@@ -11,24 +11,28 @@ export const ORDERS_MOA_CONFIG: LineConfig<OrdersMoaFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['MOA'] },
       required: true,
+      slug: 'TIPOREC',
     },
     amountQualifier: {
       start: 3,
       length: 3,
       type: { slug: 'STRING', in: ['22'] },
       required: true,
+      slug: 'RIFIMP',
     },
     amount: {
       start: 6,
       length: 15,
       type: { slug: 'NUMBER', decimals: 3 },
       required: true,
+      slug: 'IMPORTO',
     },
     currencyCode: {
       start: 21,
       length: 3,
       type: { slug: 'STRING' },
       required: true,
+      slug: 'DIVIMP',
     },
   },
 };

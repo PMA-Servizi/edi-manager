@@ -11,12 +11,14 @@ export const ORDERS_CNT_CONFIG: LineConfig<OrdersCntFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['CNT'] },
       required: true,
+      slug: 'TIPOREC',
     },
     totalOrderedQuantity: {
       start: 3,
       length: 15,
       type: { slug: 'NUMBER', decimals: 3 },
       required: false,
+      slug: 'QTAORDT',
     },
     totalOrderedQuantityUnit: {
       start: 18,
@@ -26,12 +28,14 @@ export const ORDERS_CNT_CONFIG: LineConfig<OrdersCntFields> = {
         in: ['CT', 'PCE', 'KGM', 'MTR', 'LTR', 'CU', 'TU'],
       },
       required: false,
+      slug: 'UDMQORDT',
     },
     totalLines: {
       start: 21,
       length: 15,
       type: { slug: 'NUMBER', decimals: 3 },
       required: false,
+      slug: 'NUMLINT',
     },
   },
 };

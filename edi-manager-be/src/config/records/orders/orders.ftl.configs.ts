@@ -11,12 +11,14 @@ export const ORDERS_FTL_CONFIG: LineConfig<OrdersFtlFields> = {
       length: 3,
       type: { slug: 'STRING', in: ['FTL'] },
       required: true,
+      slug: 'TIPOREC',
     },
     notes: {
       start: 3,
       length: 140,
       type: { slug: 'STRING' },
       required: true,
+      slug: 'NOTE',
     },
   },
 };
