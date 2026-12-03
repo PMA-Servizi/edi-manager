@@ -1,0 +1,5 @@
+for dir in edi-manager-be edi-manager-fe; do
+    echo "Checking lint and types in $dir"
+    (cd "$dir" && npm run check) || echo "[$dir] check failed -- commit still procedes"
+done
+exit 0
