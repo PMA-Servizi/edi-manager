@@ -1,5 +1,3 @@
-import { Minutes } from '@/modules/lines/lines.types.js';
-
 export interface OrdersMessageData {
   beginMessage: OrdersBgmData;
   record?: OrdersRffData | null;
@@ -38,7 +36,7 @@ export type OrdersBgmData = {
   ediRecordType: 'ORDERS';
   documentId: string;
   date: Date;
-  time: Minutes | null;
+  time: number | null;
   orderType: string | null;
 };
 export type OrdersBgmFields = keyof OrdersBgmData;
@@ -48,10 +46,10 @@ export type OrdersRffData = {
   promotionalFlag: 'P' | 'AAG' | 'BID' | '' | null | 'VN';
   supplierOrderId: string | null;
   supplierOrderDate: Date | null;
-  supplierOrderTime: Minutes | null;
+  supplierOrderTime: number | null;
   referenceOrderId: string | null;
   referenceOrderDate: Date | null;
-  referenceOrderTime: Minutes | null;
+  referenceOrderTime: number | null;
   supplierProposalId: string | null;
   customerProposalId: string | null;
 };
@@ -163,10 +161,10 @@ export type OrdersNamFields = keyof OrdersNamData;
 export type OrdersDtmData = {
   lineIdentifier: 'DTM';
   deliveryDate: Date;
-  deliveryTime: Minutes | null;
+  deliveryTime: number | null;
   deliveryDateType: '002' | '064' | '069';
   secondaryDeliveryDate: Date | null;
-  secondaryDeliveryTime: Minutes | null;
+  secondaryDeliveryTime: number | null;
   secondaryDeliveryDateType: '063' | null;
 };
 export type OrdersDtmFields = keyof OrdersDtmData;
@@ -264,10 +262,10 @@ export type OrdersPacFields = keyof OrdersPacData;
 export type OrdersDtrData = {
   lineIdentifier: 'DTR';
   deliveryDate: Date;
-  deliveryTime: Minutes | null;
+  deliveryTime: number | null;
   deliveryDateType: '002' | '064' | '069';
   secondaryDeliveryDate: Date | null;
-  secondaryDeliveryTime: Minutes | null;
+  secondaryDeliveryTime: number | null;
   secondaryDeliveryDateType: '063' | null;
   deliveryQuantity: number | null;
 };
@@ -320,10 +318,10 @@ export type OrdersLocFields = keyof OrdersLocData;
 export type OrdersDtlData = {
   lineIdentifier: 'DTL';
   deliveryDate: Date;
-  deliveryTime: Minutes | null;
+  deliveryTime: number | null;
   deliveryDateType: '002' | '064' | '069';
   secondaryDeliveryDate: Date | null;
-  secondaryDeliveryTime: Minutes | null;
+  secondaryDeliveryTime: number | null;
   secondaryDeliveryDateType: '063' | null;
   deliveryQuantity: number | null;
 };

@@ -30,8 +30,7 @@ export interface LineConfig<T extends string> {
   fields: Record<T, LineFieldConfig>;
 }
 
-export type Minutes = number;
-export type BaseLineDataValue = string | number | null | Date | Minutes;
+export type BaseLineDataValue = string | number | null | Date;
 export type BaseLineData = Record<string, BaseLineDataValue>;
 export type LineDataMap = Partial<Record<LineIdentifier, BaseLineData>>;
 export type CompleteLineData<TMap extends LineDataMap> = {
