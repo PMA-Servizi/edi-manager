@@ -11,6 +11,7 @@ import {
 } from '@/modules/lines/lines.constants.js';
 import { LineParsingError, MessageParsingError } from '@/shared/errors.js';
 import {
+  BaseLineDataValue,
   CompleteLineData,
   Line,
   LineConfig,
@@ -22,6 +23,7 @@ import {
   generateLineFieldSchema,
   generateLineSchema,
 } from '../parsers.utils.js';
+import { convertToDate, convertToTime } from '@/utils/dates.utils.js';
 
 export abstract class Parser<
   TMap extends LineDataMap,
@@ -68,19 +70,47 @@ export abstract class Parser<
     identifier: LineIdentifier,
   ): TMap[K] {
     const configEntries = Object.entries<LineFieldConfig>(config.fields);
-    return Object.fromEntries<number | string | null>(
+
+    return Object.fromEntries<BaseLineDataValue>(
       configEntries.map((entry) => {
         const [fieldName, fieldConfig] = entry;
-        let data: number | string | null = line
+
+        let segment: string = line
           .slice(fieldConfig.start, fieldConfig.start + fieldConfig.length)
           .trim();
-        if (!data.length) data = null;
-        if (data && fieldConfig.type.slug === 'NUMBER') {
-          data = Number.parseInt(data) / 10 ** fieldConfig.type.decimals;
-          if (Number.isNaN(data))
-            throw new LineParsingError(
-              `Impossibile convertire in valore numerico il dato ${data}`,
-            );
+        let data: BaseLineDataValue = null;
+
+        if (segment) {
+          switch (fieldConfig.type.slug) {
+            case 'STRING':
+              data = segment;
+              break;
+            case 'NUMBER':
+              data = Number.parseInt(segment) / 10 ** fieldConfig.type.decimals;
+              if (Number.isNaN(data))
+                throw new LineParsingError(
+                  `Impossibile convertire in valore numerico il dato ${segment}`,
+                );
+              break;
+            case 'DATE':
+              try {
+                data = convertToDate(segment);
+              } catch {
+                throw new LineParsingError(
+                  `Impossibile convertire in data il dato ${segment}`,
+                );
+              }
+              break;
+            case 'TIME':
+              try {
+                data = convertToTime(segment);
+              } catch {
+                throw new LineParsingError(
+                  `Impossibile convertire in orario il dato ${segment}`,
+                );
+              }
+              break;
+          }
         }
 
         const dataSchema = generateLineFieldSchema(
@@ -93,6 +123,7 @@ export abstract class Parser<
         if (!dataParse.success) {
           throw new LineParsingError(dataParse.error.issues[0].message);
         }
+
         return [fieldName, data];
       }),
     );

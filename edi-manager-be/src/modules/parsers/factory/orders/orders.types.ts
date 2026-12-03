@@ -1,3 +1,5 @@
+import { Minutes } from '@/modules/lines/lines.types.js';
+
 export interface OrdersMessageData {
   beginMessage: OrdersBgmData;
   record?: OrdersRffData | null;
@@ -35,8 +37,8 @@ export type OrdersBgmData = {
   receiverReverseRoutingEdiCode: string | null;
   ediRecordType: 'ORDERS';
   documentId: string;
-  date: string;
-  time: string | null;
+  date: Date;
+  time: Minutes | null;
   orderType: string | null;
 };
 export type OrdersBgmFields = keyof OrdersBgmData;
@@ -45,11 +47,11 @@ export type OrdersRffData = {
   lineIdentifier: 'RFF';
   promotionalFlag: 'P' | 'AAG' | 'BID' | '' | null | 'VN';
   supplierOrderId: string | null;
-  supplierOrderDate: string | null;
-  supplierOrderTime: string | null;
+  supplierOrderDate: Date | null;
+  supplierOrderTime: Minutes | null;
   referenceOrderId: string | null;
-  referenceOrderDate: string | null;
-  referenceOrderTime: string | null;
+  referenceOrderDate: Date | null;
+  referenceOrderTime: Minutes | null;
   supplierProposalId: string | null;
   customerProposalId: string | null;
 };
@@ -58,8 +60,8 @@ export type OrdersRffFields = keyof OrdersRffData;
 export type OrdersRfcData = {
   lineIdentifier: 'RFC';
   contractNumber: string;
-  contractStartDate: string | null;
-  contractStartTime: string | null;
+  contractStartDate: Date | null;
+  contractEndDate: Date | null;
 };
 export type OrdersRfcFields = keyof OrdersRfcData;
 
@@ -160,11 +162,11 @@ export type OrdersNamFields = keyof OrdersNamData;
 
 export type OrdersDtmData = {
   lineIdentifier: 'DTM';
-  deliveryDate: string;
-  deliveryTime: string | null;
+  deliveryDate: Date;
+  deliveryTime: Minutes | null;
   deliveryDateType: '002' | '064' | '069';
-  secondaryDeliveryDate: string | null;
-  secondaryDeliveryTime: string | null;
+  secondaryDeliveryDate: Date | null;
+  secondaryDeliveryTime: Minutes | null;
   secondaryDeliveryDateType: '063' | null;
 };
 export type OrdersDtmFields = keyof OrdersDtmData;
@@ -179,7 +181,7 @@ export type OrdersFtxFields = keyof OrdersFtxData;
 export type OrdersPatData = {
   lineIdentifier: 'PAT';
   conditionsType: '20' | '21' | '22' | '10E';
-  dueDate: string;
+  dueDate: Date;
   termsReference: '1' | '5' | '9' | '21' | '66' | '70' | '81' | null;
   timeReference: '1' | '3' | '6' | '7' | '12E' | null;
   timeUnit: 'D' | 'W' | 'M' | 'Y' | null;
@@ -261,11 +263,11 @@ export type OrdersPacFields = keyof OrdersPacData;
 
 export type OrdersDtrData = {
   lineIdentifier: 'DTR';
-  deliveryDate: string;
-  deliveryTime: string | null;
+  deliveryDate: Date;
+  deliveryTime: Minutes | null;
   deliveryDateType: '002' | '064' | '069';
-  secondaryDeliveryDate: string | null;
-  secondaryDeliveryTime: string | null;
+  secondaryDeliveryDate: Date | null;
+  secondaryDeliveryTime: Minutes | null;
   secondaryDeliveryDateType: '063' | null;
   deliveryQuantity: number | null;
 };
@@ -317,11 +319,11 @@ export type OrdersLocFields = keyof OrdersLocData;
 
 export type OrdersDtlData = {
   lineIdentifier: 'DTL';
-  deliveryDate: string;
-  deliveryTime: string | null;
+  deliveryDate: Date;
+  deliveryTime: Minutes | null;
   deliveryDateType: '002' | '064' | '069';
-  secondaryDeliveryDate: string | null;
-  secondaryDeliveryTime: string | null;
+  secondaryDeliveryDate: Date | null;
+  secondaryDeliveryTime: Minutes | null;
   secondaryDeliveryDateType: '063' | null;
   deliveryQuantity: number | null;
 };

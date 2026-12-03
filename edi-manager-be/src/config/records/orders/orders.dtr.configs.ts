@@ -15,13 +15,13 @@ export const ORDERS_DTR_CONFIG: LineConfig<OrdersDtrFields> = {
     deliveryDate: {
       start: 3,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: true,
     },
     deliveryTime: {
       start: 11,
       length: 4,
-      type: { slug: 'STRING' },
+      type: { slug: 'TIME' },
       required: false,
     },
     deliveryDateType: {
@@ -33,13 +33,13 @@ export const ORDERS_DTR_CONFIG: LineConfig<OrdersDtrFields> = {
     secondaryDeliveryDate: {
       start: 18,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: false,
     },
     secondaryDeliveryTime: {
       start: 26,
       length: 4,
-      type: { slug: 'STRING' },
+      type: { slug: 'TIME' },
       required: false,
     },
     secondaryDeliveryDateType: {

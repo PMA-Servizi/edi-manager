@@ -63,13 +63,13 @@ export const ORDERS_BGM_CONFIG: LineConfig<OrdersBgmFields> = {
     date: {
       start: 150,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: true,
     },
     time: {
       start: 158,
       length: 4,
-      type: { slug: 'STRING' },
+      type: { slug: 'TIME' },
       required: false,
     },
     orderType: {

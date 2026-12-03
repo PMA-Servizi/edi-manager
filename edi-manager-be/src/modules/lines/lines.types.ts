@@ -30,7 +30,9 @@ export interface LineConfig<T extends string> {
   fields: Record<T, LineFieldConfig>;
 }
 
-export type BaseLineData = Record<string, string | number | null>;
+export type Minutes = number;
+export type BaseLineDataValue = string | number | null | Date | Minutes;
+export type BaseLineData = Record<string, BaseLineDataValue>;
 export type LineDataMap = Partial<Record<LineIdentifier, BaseLineData>>;
 export type CompleteLineData<TMap extends LineDataMap> = {
   [K in keyof TMap & LineIdentifier]: {
@@ -42,7 +44,9 @@ export type CompleteLineData<TMap extends LineDataMap> = {
 
 export type LineFieldType =
   | { slug: 'STRING'; in?: [string, ...string[]] }
-  | { slug: 'NUMBER'; decimals: number };
+  | { slug: 'NUMBER'; decimals: number }
+  | { slug: 'DATE' }
+  | { slug: 'TIME' };
 
 export interface LineFieldConfig {
   start: number;

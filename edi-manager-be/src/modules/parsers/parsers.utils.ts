@@ -1,5 +1,6 @@
 import z, { ZodSchema } from 'zod';
 import {
+  BaseLineDataValue,
   LineConfig,
   LineFieldConfig,
   LineIdentifier,
@@ -8,28 +9,38 @@ import {
 export const generateLineFieldSchema = (
   name: string,
   config: LineFieldConfig,
-  value: string | number | null,
+  value: BaseLineDataValue,
   identifier: LineIdentifier,
 ): ZodSchema => {
   let schema: ZodSchema;
-  if (config.type.slug === 'STRING' && !!config.type.in) {
-    schema = z.enum(config.type.in, {
-      message: `[${identifier}] Il campo ${name} deve essere tra i valori ammessi: ${config.type.in.join(', ')}. Ricevuto ${value}`,
-    });
-  } else if (config.type.slug === 'STRING') {
-    schema = z
-      .string({
-        message: `[${identifier}] Il campo ${name} è obbligatorio e deve essere una stringa. Ricevuto ${value}`,
-      })
-      .min(
-        1,
-        `[${identifier}] Il campo ${name} è obbligatorio e deve essere una stringa. Ricevuto ${value}`,
-      );
-  } else {
-    schema = z.number({
-      message: `[${identifier}] Il campo ${name} è obbligatorio e deve essere un numero. Ricevuto ${value}`,
-    });
+
+  switch (config.type.slug) {
+    case 'DATE':
+      const dateError = `[${identifier}] Il campo ${name} è una data e deve essere una stringa di 8 cifre. Ricevuto ${value}`;
+      schema = z.date({ message: dateError });
+      break;
+    case 'TIME':
+      const timeError = `[${identifier}] Il campo ${name} è un orario e deve essere una stringa di 4 cifre con ora e minuti validi. Ricevuto ${value}`;
+      schema = z
+        .number({ message: timeError })
+        .min(0, timeError)
+        .max(23 * 60 + 59, timeError);
+      break;
+    case 'NUMBER':
+      const numberError = `[${identifier}] Il campo ${name} è obbligatorio e deve essere un numero. Ricevuto ${value}`;
+      schema = z.number({ message: numberError });
+      break;
+    case 'STRING':
+      if (!!config.type.in) {
+        const enumError = `[${identifier}] Il campo ${name} deve essere tra i valori ammessi: ${config.type.in.join(', ')}. Ricevuto ${value}`;
+        schema = z.enum(config.type.in, { message: enumError });
+      } else {
+        const stringError = `[${identifier}] Il campo ${name} deve essere una stringa non vuota. Ricevuto ${value}`;
+        schema = z.string({ message: stringError }).min(1, stringError);
+      }
+      break;
   }
+
   return config.required ? schema : schema.nullable();
 };
 

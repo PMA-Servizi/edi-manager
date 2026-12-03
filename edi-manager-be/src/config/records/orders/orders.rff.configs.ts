@@ -27,13 +27,13 @@ export const ORDERS_RFF_CONFIG: LineConfig<OrdersRffFields> = {
     supplierOrderDate: {
       start: 41,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: false,
     },
     supplierOrderTime: {
       start: 49,
       length: 4,
-      type: { slug: 'STRING' },
+      type: { slug: 'TIME' },
       required: false,
     },
     referenceOrderId: {
@@ -45,13 +45,13 @@ export const ORDERS_RFF_CONFIG: LineConfig<OrdersRffFields> = {
     referenceOrderDate: {
       start: 88,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: false,
     },
     referenceOrderTime: {
       start: 96,
       length: 4,
-      type: { slug: 'STRING' },
+      type: { slug: 'TIME' },
       required: false,
     },
     supplierProposalId: {

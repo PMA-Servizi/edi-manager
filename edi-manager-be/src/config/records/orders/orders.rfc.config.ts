@@ -21,13 +21,13 @@ export const ORDERS_RFC_CONFIG: LineConfig<OrdersRfcFields> = {
     contractStartDate: {
       start: 38,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: false,
     },
-    contractStartTime: {
+    contractEndDate: {
       start: 46,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: false,
     },
   },

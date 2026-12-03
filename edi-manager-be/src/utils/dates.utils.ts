@@ -1,0 +1,22 @@
+import { Minutes } from '@/modules/lines/lines.types.js';
+
+export const convertToDate = (formattedDate: string): Date => {
+  return new Date(
+    Number(formattedDate.slice(0, 4)),
+    Number(formattedDate.slice(4, 6)),
+    Number(formattedDate.slice(6, 8)),
+  );
+};
+
+export const convertToTime = (formattedTime: string): Minutes => {
+  const hours = Number(formattedTime.slice(0, 2));
+  const minutes = Number(formattedTime.slice(2, 4));
+  if (
+    hours > 23 ||
+    minutes > 59 ||
+    Number.isNaN(hours) ||
+    Number.isNaN(minutes)
+  )
+    throw new Error(`Impossibile convertire in orario ${formattedTime}`);
+  return hours * 60 + minutes;
+};

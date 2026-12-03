@@ -24,7 +24,7 @@ export const ORDERS_PAT_CONFIG: LineConfig<OrdersPatFields> = {
     dueDate: {
       start: 6,
       length: 8,
-      type: { slug: 'STRING' },
+      type: { slug: 'DATE' },
       required: true,
     },
     termsReference: {
