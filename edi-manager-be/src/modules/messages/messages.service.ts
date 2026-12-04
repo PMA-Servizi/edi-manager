@@ -32,7 +32,9 @@ export class MessagesService {
     return await this.messagesRepository.getMessage(messageId);
   }
 
-  async getCompleteMessage(messageId: string): Promise<CompleteMessage | null> {
+  async getCompleteMessage<T extends string>(
+    messageId: string,
+  ): Promise<CompleteMessage<T> | null> {
     return await this.messagesRepository.getCompleteMessage(messageId);
   }
 

@@ -8,7 +8,9 @@ export class MessagesController {
   constructor(private readonly messagesSerivce: MessagesService) {}
 
   @Get('/:id')
-  async getCompleteMessage(@Param('id') id: string): Promise<CompleteMessage> {
+  async getCompleteMessage(
+    @Param('id') id: string,
+  ): Promise<CompleteMessage<string>> {
     const message = await this.messagesSerivce.getCompleteMessage(id);
     if (!message)
       throw new NotFoundException({

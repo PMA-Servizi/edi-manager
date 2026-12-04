@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import CompanyTag from '@/components/companies/CompanyTag.vue'
 import OperationTag from '@/components/flows/OperationTag.vue'
-import MessageEditor from '@/components/messages/MessageEditor.vue'
+import LineEditorDrawer from '@/components/lines/LineEditorDrawer.vue'
+import MessageListItem from '@/components/messages/MessageListItem.vue'
 import MessageStatusTag from '@/components/messages/MessageStatusTag.vue'
 import DetailsLayout from '@/components/shared/DetailsLayout.vue'
 import LabeledData from '@/components/shared/LabeledData.vue'
@@ -9,6 +10,7 @@ import LoadableItem from '@/components/shared/LoadableItem.vue'
 import UnionTag from '@/components/shared/UnionTag.vue'
 import { RoutesConfig } from '@/config/routes.config'
 import { messagesRepository } from '@/repositories/messsages.repository'
+import type { CompleteLineDto } from '@/types/lines.types'
 import type { CompleteMessageDto } from '@/types/messages.types'
 import { formateDateTime } from '@/utils/dates.utils'
 import { getRecordTypeLabel } from '@/utils/flows.utils'
@@ -24,6 +26,7 @@ const router = useRouter()
 const completeMessage = ref<CompleteMessageDto>()
 const themeVars = useThemeVars()
 const newLines = ref<string[]>([])
+const selectedLine = ref<CompleteLineDto<string>>()
 
 const loadMessage = async () => {
   try {
@@ -60,6 +63,21 @@ const hasChanged = computed<boolean>(() => {
   })
 })
 
+const getLineErrors = (line: CompleteLineDto<string>): string[] => {
+  if (!completeMessage.value || !completeMessage.value.errorMessages) return []
+  return completeMessage.value.errorMessages.filter(
+    (mess) => Number(mess.slice(1, 2)) === line.position,
+  )
+}
+
+const handleUpdateLine = (lineId: string, content: string) => {
+  if (!completeMessage.value) return
+  const targetLine = completeMessage.value.lines.find((line) => line.id === lineId)
+  if (!targetLine) return
+  targetLine.content = content
+  selectedLine.value = undefined
+}
+
 watch(() => route.params.id, loadMessage)
 onMounted(loadMessage)
 </script>
@@ -71,7 +89,12 @@ onMounted(loadMessage)
         Aggiorna messaggio
       </NButton>
     </template>
-    <LoadableItem :item="completeMessage" :loading="loading" emptyLabel="Messaggio non trovato">
+    <LoadableItem
+      :item="completeMessage"
+      :loading="loading"
+      emptyLabel="Messaggio non trovato"
+      id="drawer-target"
+    >
       <template #empty>
         <NButton type="primary" @click="goBack">
           <template #icon> <Icon icon="lucide:arrow-left" /> </template>Torna indietro</NButton
@@ -114,9 +137,16 @@ onMounted(loadMessage)
             </div>
           </LabeledData>
           <NDivider class="my-0!" />
-          <MessageEditor :lines="item.lines" v-model="newLines" />
+          <MessageListItem
+            v-for="line in item.lines"
+            :line="line"
+            :key="line.id"
+            :errors="getLineErrors(line)"
+            @selectLine="(line) => (selectedLine = line)"
+          />
         </div>
       </template>
     </LoadableItem>
+    <LineEditorDrawer v-model="selectedLine" @updateLine="handleUpdateLine" />
   </DetailsLayout>
 </template>

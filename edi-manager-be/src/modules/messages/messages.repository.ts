@@ -8,6 +8,7 @@ import {
   UpdateMessageBody,
 } from './messages.types.js';
 import { db } from '@/prisma/db.js';
+import { PARSERS_CONFIG } from '@/config/parsers.config.js';
 
 @Injectable()
 export class MessagesRepository {
@@ -50,7 +51,9 @@ export class MessagesRepository {
       .first();
   }
 
-  async getCompleteMessage(messageId: string): Promise<CompleteMessage | null> {
+  async getCompleteMessage<T extends string>(
+    messageId: string,
+  ): Promise<CompleteMessage<T> | null> {
     const message = await db.orm.public.Messages.where({ id: messageId })
       .select('id', 'createdAt', 'errorMessages', 'status')
       .include('lines')
@@ -78,14 +81,26 @@ export class MessagesRepository {
         run: { flow, ...restRun },
         ...restFile
       },
+      lines,
       ...rest
     } = message;
+
+    const configGroup = PARSERS_CONFIG[flow.ediRecordType]?.recordConfig;
+    if (!configGroup) return null;
+
+    const compeleteLines = lines.flatMap((line) => {
+      const config = configGroup.find(
+        (config) => config.identifier === line.content.slice(0, 3),
+      );
+      return config ? [{ ...line, config }] : [];
+    });
 
     return {
       ...rest,
       run: restRun,
       file: restFile,
       flow,
+      lines: compeleteLines,
     };
   }
 

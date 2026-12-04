@@ -62,6 +62,14 @@ export interface Line {
   position: number;
 }
 
+export interface CompleteLine<T extends string> {
+  id: string;
+  createdAt: Date;
+  content: string;
+  position: number;
+  config: LineConfig<T>;
+}
+
 export interface CreateLinesBody {
   messageId: string;
   lines: string[];
