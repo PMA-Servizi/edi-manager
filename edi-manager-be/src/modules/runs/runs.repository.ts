@@ -34,6 +34,8 @@ export class RunsRepository {
         filesCount: files.length,
         erroredFilesCount: files.filter((file) => file.status === 'fail')
           .length,
+        editedFilesCount: files.filter((file) => file.status === 'edited')
+          .length,
       };
     });
   }

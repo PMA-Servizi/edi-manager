@@ -7,6 +7,7 @@ import { computed } from 'vue'
 const props = defineProps<{
   line: CompleteLineDto<string>
   errors: string[]
+  updated: boolean
 }>()
 const emit = defineEmits<{
   (event: 'selectLine', line: CompleteLineDto<string>): void
@@ -14,10 +15,17 @@ const emit = defineEmits<{
 
 const themeVars = useThemeVars()
 
-const errorLabel = computed<string>(() => {
+const statusLabel = computed<string>(() => {
+  if (props.updated) return `Modificata`
   if (!props.errors.length) return 'Nessun errore'
   if (props.errors.length === 1) return '1 errore'
   return `${props.errors.length} errori`
+})
+
+const statusColor = computed<string>(() => {
+  if (props.updated) return themeVars.value.warningColor
+  if (props.errors.length) return themeVars.value.errorColor
+  return themeVars.value.successColor
 })
 
 const selectLine = () => {
@@ -36,12 +44,15 @@ const selectLine = () => {
       </div>
       <span
         :style="{
-          color: props.errors.length === 0 ? themeVars.successColor : themeVars.errorColor,
+          color: statusColor,
         }"
-        >{{ errorLabel }}</span
+        >{{ statusLabel }}</span
       >
     </div>
-    <div class="w-full flex flex-col gap-0.5 items-end" v-if="props.errors.length">
+    <div
+      class="w-full flex flex-col gap-0.5 items-end"
+      v-if="props.errors.length && !props.updated"
+    >
       <span
         v-for="(error, index) in props.errors"
         :key="index"

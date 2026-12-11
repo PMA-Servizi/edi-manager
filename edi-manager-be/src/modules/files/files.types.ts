@@ -43,5 +43,5 @@ export interface CreateFileBody {
 
 export interface UpdateFileBody {
   status: FileStatus;
-  errorMessages?: string[];
+  errorMessages?: string[] | null;
 }

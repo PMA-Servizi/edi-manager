@@ -42,5 +42,12 @@ export interface CreateMessageBody {
 
 export interface UpdateMessageBody {
   status: MessageStatus;
-  errorMessages?: string[];
+  errorMessages?: string[] | null;
+}
+
+export interface UpdateMessageContentBody {
+  lines: {
+    id: string;
+    content: string;
+  }[];
 }

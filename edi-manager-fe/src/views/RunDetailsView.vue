@@ -12,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 const message = useMessage()
 const loading = ref<boolean>(false)
+const retryLoading = ref<boolean>(false)
 const route = useRoute()
 const router = useRouter()
 const run = ref<RunDto>()
@@ -33,7 +34,16 @@ const loadRun = async () => {
 }
 
 const retryRun = async () => {
-  // TODO
+  if (!run.value) return
+  try {
+    retryLoading.value = true
+    await runsRepository.retry(run.value.id)
+    await loadRun()
+  } catch {
+    message.error('Errore nella riesecuzione')
+  } finally {
+    retryLoading.value = false
+  }
 }
 
 const backToRuns = () => {
@@ -41,7 +51,10 @@ const backToRuns = () => {
 }
 
 const canRetry = computed<boolean>(() => {
-  return !!run.value && run.value.files.some((file) => file.status === 'fail')
+  return (
+    !!run.value &&
+    run.value.files.some((file) => file.status === 'fail' || file.status === 'edited')
+  )
 })
 
 const subtitle = computed<string | undefined>(() => {
@@ -59,11 +72,11 @@ onMounted(loadRun)
     <template #header>
       <NTooltip v-if="canRetry">
         <template #trigger>
-          <NButton type="primary">
+          <NButton type="primary" @click="retryRun">
             <template #icon>
-              <Icon icon="lucide:rotate-cw" @click="retryRun" />
+              <Icon icon="lucide:rotate-cw" />
             </template>
-            Riprova esecuzione
+            Riesegui
           </NButton>
         </template>
         <span> Ripeti l'elaborazione di tutti i messaggi in errore o modificati </span>

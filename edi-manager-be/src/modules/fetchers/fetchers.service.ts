@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Flow } from '../flows/flows.types.js';
+import type { PartialFlow } from '../flows/flows.types.js';
 import { FETCHERS_CONFIG } from '@/config/fetchers.config.js';
 import type { Fetcher } from './factory/Fetcher.js';
 
@@ -7,7 +7,7 @@ import type { Fetcher } from './factory/Fetcher.js';
 
 @Injectable()
 export class FetchersService {
-  getFetcher(flow: Flow): Fetcher | null {
+  getFetcher(flow: PartialFlow): Fetcher | null {
     const fetcher = FETCHERS_CONFIG[flow.union];
     if (!fetcher) return null;
     return new fetcher.fetcherClass(fetcher.config);

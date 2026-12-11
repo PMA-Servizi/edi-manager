@@ -1,0 +1,729 @@
+[
+  {
+    "id": "dropCheckConstraint.Files.Files_status_check_a42ceca9",
+    "label": "Drop check constraint \"Files_status_check_a42ceca9\" on \"Files\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Files_status_check_a42ceca9",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Files_status_check_a42ceca9\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_status_check_a42ceca9",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Files_status_check_a42ceca9\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Files_status_check_a42ceca9\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" DROP CONSTRAINT \"Files_status_check_a42ceca9\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Files_status_check_a42ceca9\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_status_check_a42ceca9",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Files_status_check_a42ceca9\" on \"Files\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.Messages.Messages_status_check_cdafa6fb",
+    "label": "Drop check constraint \"Messages_status_check_cdafa6fb\" on \"Messages\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Messages_status_check_cdafa6fb",
+        "table": "Messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Messages_status_check_cdafa6fb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_status_check_cdafa6fb",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Messages_status_check_cdafa6fb\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"Messages_status_check_cdafa6fb\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" DROP CONSTRAINT \"Messages_status_check_cdafa6fb\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Messages_status_check_cdafa6fb\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_status_check_cdafa6fb",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Messages_status_check_cdafa6fb\" on \"Messages\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Lines.error_messages",
+    "label": "Add column \"error_messages\" to \"Lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "error_messages",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"error_messages\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"error_messages\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"error_messages\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD COLUMN \"error_messages\" text[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"error_messages\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "error_messages"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"error_messages\" on \"Lines\""
+        }
+      },
+      {
+        "description": "verify column \"error_messages\" has type \"text[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "error_messages",
+          "text[]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Lines.status",
+    "label": "Add column \"status\" to \"Lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "status",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"status\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "status"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"status\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"status\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD COLUMN \"status\" text DEFAULT 'processing' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "status"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"status\" on \"Lines\""
+        }
+      },
+      {
+        "description": "verify column \"status\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "status",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"status\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "status",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Lines.updated_content",
+    "label": "Add column \"updated_content\" to \"Lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_content",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated_content\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_content"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_content\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updated_content\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD COLUMN \"updated_content\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_content\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_content"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_content\" on \"Lines\""
+        }
+      },
+      {
+        "description": "verify column \"updated_content\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_content",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Files.updated_at",
+    "label": "Add column updated_at to Files",
+    "summary": "Adds column updated_at to table Files",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Files"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_at\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" ADD COLUMN \"updated_at\" timestamptz(3) DEFAULT ('epoch') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" ALTER COLUMN \"updated_at\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"Files\""
+        }
+      },
+      {
+        "description": "verify column \"updated_at\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "updated_at",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "updated_at"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Files",
+          "updated_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Lines.updated_at",
+    "label": "Add column updated_at to Lines",
+    "summary": "Adds column updated_at to table Lines",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Lines"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_at\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD COLUMN \"updated_at\" timestamptz(3) DEFAULT ('epoch') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ALTER COLUMN \"updated_at\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"Lines\""
+        }
+      },
+      {
+        "description": "verify column \"updated_at\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_at",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_at"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Messages.updated_at",
+    "label": "Add column updated_at to Messages",
+    "summary": "Adds column updated_at to table Messages",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Messages"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_at\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" ADD COLUMN \"updated_at\" timestamptz(3) DEFAULT ('epoch') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" ALTER COLUMN \"updated_at\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"Messages\""
+        }
+      },
+      {
+        "description": "verify column \"updated_at\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "updated_at",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "updated_at"
+        ]
+      },
+      {
+        "description": "verify column \"updated_at\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Messages",
+          "updated_at",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Files.Files_status_check_79d9d87b",
+    "label": "Add check constraint \"Files_status_check_79d9d87b\" on \"Files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Files_status_check_79d9d87b",
+        "table": "Files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Files_status_check_79d9d87b\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Files_status_check_79d9d87b",
+          "public",
+          "\"public\".\"Files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Files_status_check_79d9d87b\" on \"Files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Files_status_check_79d9d87b\"",
+        "sql": "ALTER TABLE \"public\".\"Files\" ADD CONSTRAINT \"Files_status_check_79d9d87b\" CHECK (\"status\" IN ('success', 'fail', 'processing', 'edited'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Files_status_check_79d9d87b\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Files_status_check_79d9d87b",
+          "public",
+          "\"public\".\"Files\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Lines.Lines_error_messages_elem_not_null_ce4fbd40",
+    "label": "Add check constraint \"Lines_error_messages_elem_not_null_ce4fbd40\" on \"Lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Lines_error_messages_elem_not_null_ce4fbd40",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Lines_error_messages_elem_not_null_ce4fbd40\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Lines_error_messages_elem_not_null_ce4fbd40\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Lines_error_messages_elem_not_null_ce4fbd40\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD CONSTRAINT \"Lines_error_messages_elem_not_null_ce4fbd40\" CHECK (array_position(\"error_messages\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Lines_error_messages_elem_not_null_ce4fbd40\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Lines_error_messages_elem_not_null_ce4fbd40",
+          "public",
+          "\"public\".\"Lines\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Lines.Lines_status_check_58b43c85",
+    "label": "Add check constraint \"Lines_status_check_58b43c85\" on \"Lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Lines_status_check_58b43c85",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Lines_status_check_58b43c85\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Lines_status_check_58b43c85",
+          "public",
+          "\"public\".\"Lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Lines_status_check_58b43c85\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Lines_status_check_58b43c85\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" ADD CONSTRAINT \"Lines_status_check_58b43c85\" CHECK (\"status\" IN ('success', 'fail', 'skipped', 'processing', 'edited'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Lines_status_check_58b43c85\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Lines_status_check_58b43c85",
+          "public",
+          "\"public\".\"Lines\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Messages.Messages_status_check_58b43c85",
+    "label": "Add check constraint \"Messages_status_check_58b43c85\" on \"Messages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Messages_status_check_58b43c85",
+        "table": "Messages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Messages_status_check_58b43c85\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Messages_status_check_58b43c85",
+          "public",
+          "\"public\".\"Messages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Messages_status_check_58b43c85\" on \"Messages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Messages_status_check_58b43c85\"",
+        "sql": "ALTER TABLE \"public\".\"Messages\" ADD CONSTRAINT \"Messages_status_check_58b43c85\" CHECK (\"status\" IN ('success', 'fail', 'skipped', 'processing', 'edited'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Messages_status_check_58b43c85\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Messages_status_check_58b43c85",
+          "public",
+          "\"public\".\"Messages\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

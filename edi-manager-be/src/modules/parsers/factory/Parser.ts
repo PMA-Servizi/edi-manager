@@ -64,14 +64,41 @@ export abstract class Parser<
     return messages;
   }
 
-  parseLine<K extends keyof TMap & LineIdentifier>(
-    line: Line,
-    config: LineConfig<Extract<keyof TMap[K], string>>,
-    identifier: LineIdentifier,
-  ): TMap[K] {
-    const configEntries = Object.entries<LineFieldConfig>(config.fields);
+  parseLine<K extends keyof TMap & LineIdentifier>(line: Line): TMap[K] {
+    const identifier = line.content.slice(0, 3) as LineIdentifier;
+    const config = this.recordConfig.find(
+      (conf) => conf.identifier === identifier,
+    );
+    if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
+      throw new LineParsingError(
+        `Identificatore di linea ${identifier} non riconosciuto`,
+        line.id,
+      );
+    if (!this.possibleLines.includes(identifier))
+      throw new LineParsingError(
+        `Identificatore di linea ${identifier} non valido per un record ${this.ediRecordType}`,
+        line.id,
+      );
+    if (!config)
+      throw new LineParsingError(
+        `Identificatore di linea ${identifier} non implementato per il record ${this.ediRecordType}`,
+        line.id,
+      );
 
-    return Object.fromEntries<BaseLineDataValue>(
+    const lineSchema = generateLineSchema(config, line);
+    const lineParse = lineSchema.safeParse(line.content);
+    if (!lineParse.success)
+      throw new LineParsingError(
+        'Errore nel parsing della riga',
+        line.id,
+        lineParse.error.issues.map(
+          (issue) => new LineParsingError(issue.message, line.id),
+        ),
+      );
+
+    const parsingErrors: LineParsingError[] = [];
+    const configEntries = Object.entries<LineFieldConfig>(config.fields);
+    const messageData = Object.fromEntries<BaseLineDataValue>(
       configEntries.map((entry) => {
         const [fieldName, fieldConfig] = entry;
 
@@ -88,16 +115,22 @@ export abstract class Parser<
             case 'NUMBER':
               data = Number.parseInt(segment) / 10 ** fieldConfig.type.decimals;
               if (Number.isNaN(data))
-                throw new LineParsingError(
-                  `Impossibile convertire in valore numerico il dato ${segment}`,
+                parsingErrors.push(
+                  new LineParsingError(
+                    `Impossibile convertire in valore numerico il dato ${segment}`,
+                    line.id,
+                  ),
                 );
               break;
             case 'DATE':
               try {
                 data = convertToDate(segment);
               } catch {
-                throw new LineParsingError(
-                  `Impossibile convertire in data il dato ${segment}`,
+                parsingErrors.push(
+                  new LineParsingError(
+                    `Impossibile convertire in data il dato ${segment}`,
+                    line.id,
+                  ),
                 );
               }
               break;
@@ -105,8 +138,11 @@ export abstract class Parser<
               try {
                 data = convertToMinutes(segment);
               } catch {
-                throw new LineParsingError(
-                  `Impossibile convertire in orario il dato ${segment}`,
+                parsingErrors.push(
+                  new LineParsingError(
+                    `Impossibile convertire in orario il dato ${segment}`,
+                    line.id,
+                  ),
                 );
               }
               break;
@@ -121,12 +157,24 @@ export abstract class Parser<
         );
         const dataParse = dataSchema.safeParse(data);
         if (!dataParse.success) {
-          throw new LineParsingError(dataParse.error.issues[0].message);
+          dataParse.error.issues.forEach((issue) => {
+            parsingErrors.push(new LineParsingError(issue.message, line.id));
+          });
         }
 
         return [fieldName, data];
       }),
     );
+
+    if (parsingErrors.length > 0) {
+      throw new LineParsingError(
+        'Impossibile convertire i segmenti della linea',
+        line.id,
+        parsingErrors,
+      );
+    }
+
+    return messageData;
   }
 
   parseLines(lines: Line[]): CompleteLineData<TMap>[] {
@@ -141,28 +189,37 @@ export abstract class Parser<
         if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
           throw new LineParsingError(
             `Identificatore di linea ${identifier} non riconosciuto`,
+            line.id,
           );
         if (!this.possibleLines.includes(identifier))
           throw new LineParsingError(
             `Identificatore di linea ${identifier} non valido per un record ${this.ediRecordType}`,
+            line.id,
           );
         if (!config)
           throw new LineParsingError(
             `Identificatore di linea ${identifier} non implementato per il record ${this.ediRecordType}`,
+            line.id,
           );
 
         const lineSchema = generateLineSchema(config, line);
         const lineParse = lineSchema.safeParse(line.content);
         if (!lineParse.success)
-          throw new LineParsingError(lineParse.error.issues[0].message);
+          throw new LineParsingError(
+            lineParse.error.issues[0].message,
+            line.id,
+          );
 
         lineData.push({
           identifier,
-          data: this.parseLine(line, config, identifier),
+          data: this.parseLine(line),
           position: line.position,
         } as CompleteLineData<TMap>);
       } catch (err) {
-        if (err instanceof LineParsingError) errors.push(err);
+        if (err instanceof LineParsingError)
+          if (err.errors) {
+            err.errors.forEach((error) => errors.push(error));
+          } else errors.push(err);
         else throw err;
       }
     }

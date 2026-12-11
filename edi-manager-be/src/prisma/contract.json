@@ -162,6 +162,31 @@
               }
             ]
           },
+          "LineStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SUCCCESS",
+                "value": "success"
+              },
+              {
+                "name": "FAIL",
+                "value": "fail"
+              },
+              {
+                "name": "SKIPPED",
+                "value": "skipped"
+              },
+              {
+                "name": "PROCESSING",
+                "value": "processing"
+              },
+              {
+                "name": "EDITED",
+                "value": "edited"
+              }
+            ]
+          },
           "MessageStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -525,6 +550,16 @@
                   "namespaceId": "public",
                   "plane": "domain"
                 }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
               }
             },
             "relations": {
@@ -582,6 +617,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
                 }
               },
               "namespaceId": "public",
@@ -841,6 +879,16 @@
                   }
                 }
               },
+              "errorMessages": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -860,6 +908,29 @@
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LineStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
@@ -889,6 +960,9 @@
                 "createdAt": {
                   "column": "created_at"
                 },
+                "errorMessages": {
+                  "column": "error_messages"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -897,6 +971,12 @@
                 },
                 "position": {
                   "column": "position"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
                 }
               },
               "namespaceId": "public",
@@ -951,6 +1031,16 @@
                   "namespaceId": "public",
                   "plane": "domain"
                 }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
               }
             },
             "relations": {
@@ -1002,6 +1092,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
                 }
               },
               "namespaceId": "public",
@@ -1379,6 +1472,14 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "foreignKeys": [
@@ -1659,6 +1760,18 @@
               ]
             },
             "Lines": {
+              "checks": [
+                {
+                  "expression": "array_position(\"error_messages\", NULL) IS NULL",
+                  "name": "Lines_error_messages_elem_not_null_ce4fbd40",
+                  "prefix": "Lines_error_messages_elem_not_null"
+                },
+                {
+                  "expression": "\"status\" IN ('success', 'fail', 'skipped', 'processing', 'edited')",
+                  "name": "Lines_status_check_58b43c85",
+                  "prefix": "Lines_status_check"
+                }
+              ],
               "columns": {
                 "content": {
                   "codecId": "pg/text@1",
@@ -1672,6 +1785,14 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "error_messages": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "sql/varchar@1",
@@ -1687,6 +1808,29 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "processing"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LineStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "foreignKeys": [
@@ -1781,6 +1925,14 @@
                     "entityName": "MessageStatus",
                     "namespaceId": "public",
                     "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
                   }
                 }
               },
@@ -1976,6 +2128,16 @@
                 "edited"
               ]
             },
+            "LineStatus": {
+              "kind": "valueSet",
+              "values": [
+                "success",
+                "fail",
+                "skipped",
+                "processing",
+                "edited"
+              ]
+            },
             "MessageStatus": {
               "kind": "valueSet",
               "values": [
@@ -2007,10 +2169,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3b3faced984e285dee55b66273c01c9871d54ba2b50b9c40c764a7293ad2aead"
+    "storageHash": "7eb857a702be80d41edcf8f1f3b529c0257650ce306bb74d9337b31e46758617"
   },
   "execution": {
-    "executionHash": "4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205",
+    "executionHash": "2132a45efd0a7db6dac14d1bfc8f1d0a705a2ac669cad85a9a95dd68034aa906",
     "mutations": {
       "defaults": [
         {
@@ -2062,6 +2224,27 @@
         },
         {
           "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Files",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
             "id": "uuidv4",
             "kind": "generator"
           },
@@ -2104,6 +2287,27 @@
               "precision": 3
             }
           },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Lines",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
           "ref": {
             "entry": "Messages",
             "field": "created_at",
@@ -2118,6 +2322,27 @@
           "ref": {
             "entry": "Messages",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Messages",
+            "field": "updated_at",
             "namespace": "public"
           }
         },

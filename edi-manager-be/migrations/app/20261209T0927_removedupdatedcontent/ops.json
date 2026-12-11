@@ -1,0 +1,52 @@
+[
+  {
+    "id": "dropColumn.Lines.updated_content",
+    "label": "Drop column \"updated_content\" from \"Lines\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_content",
+        "table": "Lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated_content\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_content"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_content\" on \"Lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"updated_content\"",
+        "sql": "ALTER TABLE \"public\".\"Lines\" DROP COLUMN \"updated_content\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_content\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Lines",
+          "updated_content"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_content\" on \"Lines\""
+        }
+      }
+    ]
+  }
+]

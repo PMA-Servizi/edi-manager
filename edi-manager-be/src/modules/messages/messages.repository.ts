@@ -6,6 +6,7 @@ import {
   Message,
   PartialMessage,
   UpdateMessageBody,
+  UpdateMessageContentBody,
 } from './messages.types.js';
 import { db } from '@/prisma/db.js';
 import { PARSERS_CONFIG } from '@/config/parsers.config.js';
@@ -56,7 +57,7 @@ export class MessagesRepository {
   ): Promise<CompleteMessage<T> | null> {
     const message = await db.orm.public.Messages.where({ id: messageId })
       .select('id', 'createdAt', 'errorMessages', 'status')
-      .include('lines')
+      .include('lines', (line) => line.orderBy((l) => l.position.asc()))
       .include('file', (file) =>
         file
           .select('id', 'createdAt', 'filename', 'source', 'status')
@@ -117,5 +118,42 @@ export class MessagesRepository {
       .where({ id })
       .include('lines')
       .update(body);
+  }
+
+  async updateMessageContent(
+    id: string,
+    body: UpdateMessageContentBody,
+  ): Promise<Message | null> {
+    try {
+      return await db.transaction(async (tx) => {
+        for (const line of body.lines) {
+          const updatedLine = await tx.orm.public.Lines.where({
+            id: line.id,
+          }).update({
+            updatedAt: new Date(),
+            content: line.content,
+            status: 'edited',
+          });
+          if (!updatedLine) throw new Error(`Line ${line.id} not found`);
+        }
+
+        const updatedMessage = await tx.orm.public.Messages.where({ id })
+          .include('lines')
+          .update({
+            status: 'edited',
+          });
+        if (!updatedMessage) throw new Error(`Message ${id} not found`);
+
+        const updatedFile = await tx.orm.public.Files.where({
+          id: updatedMessage.fileId,
+        }).update({ status: 'edited' });
+        if (!updatedFile)
+          throw new Error(`File ${updatedMessage.fileId} not found`);
+
+        return updatedMessage;
+      });
+    } catch {
+      return null;
+    }
   }
 }

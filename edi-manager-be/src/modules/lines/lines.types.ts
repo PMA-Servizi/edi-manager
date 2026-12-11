@@ -55,18 +55,25 @@ export interface LineFieldConfig {
   slug: string;
 }
 
+export type LineStatus =
+  'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+
 export interface Line {
   id: string;
   createdAt: Date;
   content: string;
+  status: LineStatus;
   position: number;
+  errorMessages: readonly string[] | null;
 }
 
 export interface CompleteLine<T extends string> {
   id: string;
   createdAt: Date;
   content: string;
+  status: LineStatus;
   position: number;
+  errorMessages: readonly string[] | null;
   config: LineConfig<T>;
 }
 
@@ -79,4 +86,10 @@ export interface CreateLineBody {
   messageId: string;
   content: string;
   position: number;
+}
+
+export interface UpdateLineBody {
+  status?: LineStatus;
+  content?: string;
+  errorMessages?: string[] | null;
 }

@@ -15,6 +15,17 @@ export class EntityNotFoundError extends BaseError {
   }
 }
 
+export class FailedExecutionError extends BaseError {
+  constructor({ context, resource, message }: Omit<CustomError, 'slug'>) {
+    super({
+      slug: 'FAILED_EXECUTION',
+      context,
+      resource,
+      message,
+    });
+  }
+}
+
 export class DuplicatedEntityError extends BaseError {
   constructor({ context, resource, message }: Omit<CustomError, 'slug'>) {
     super({
@@ -67,7 +78,20 @@ export class MessageParsingError extends Error {
 }
 
 export class LineParsingError extends Error {
-  constructor(readonly message: string) {
+  constructor(
+    readonly message: string,
+    readonly lineId: string,
+    readonly errors?: LineParsingError[],
+  ) {
+    super(message);
+  }
+}
+
+export class RunRetryError extends Error {
+  constructor(
+    readonly message: string,
+    readonly errors?: RunExecutionError[],
+  ) {
     super(message);
   }
 }

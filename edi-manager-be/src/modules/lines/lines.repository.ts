@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateLineBody, Line } from './lines.types.js';
+import { CreateLineBody, Line, UpdateLineBody } from './lines.types.js';
 import { db } from '@/prisma/db.js';
 
 // TODO: rimuovere tutte le FK dalle responses?
@@ -13,6 +13,23 @@ export class LinesRepository {
       'createdAt',
       'content',
       'position',
+      'updatedAt',
+      'status',
+      'errorMessages',
     ).createAll(lines);
+  }
+
+  async updateLine(id: string, body: UpdateLineBody): Promise<Line | null> {
+    return await db.orm.public.Lines.where({ id })
+      .select(
+        'id',
+        'createdAt',
+        'content',
+        'position',
+        'updatedAt',
+        'status',
+        'errorMessages',
+      )
+      .update(body);
   }
 }

@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { LinesRepository } from './lines.repository.js';
-import { CreateLineBody, CreateLinesBody, Line } from './lines.types.js';
+import {
+  CreateLineBody,
+  CreateLinesBody,
+  Line,
+  UpdateLineBody,
+} from './lines.types.js';
 
 @Injectable()
 export class LinesService {
@@ -15,5 +20,9 @@ export class LinesService {
       };
     });
     return await this.linesRepository.createLines(linesBody);
+  }
+
+  async updateLine(lineId: string, body: UpdateLineBody): Promise<Line | null> {
+    return await this.linesRepository.updateLine(lineId, body);
   }
 }

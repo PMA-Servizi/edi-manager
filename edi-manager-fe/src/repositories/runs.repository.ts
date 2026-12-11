@@ -11,6 +11,10 @@ class RunsRepository {
     const response = await api.get<RunDto>(`/runs/${runId}`)
     return response.data
   }
+
+  async retry(runId: string) {
+    await api.post(`/runs/${runId}/retry`)
+  }
 }
 
 export const runsRepository = new RunsRepository()

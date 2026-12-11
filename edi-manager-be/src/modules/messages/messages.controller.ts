@@ -1,7 +1,12 @@
-import { Controller, Get, Param } from '@nestjs/common';
-import { CompleteMessage } from './messages.types.js';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  CompleteMessage,
+  Message,
+  type UpdateMessageContentBody,
+} from './messages.types.js';
 import { MessagesService } from './messages.service.js';
-import { NotFoundException } from '@/shared/exceptions.js';
+import { BadRequestException, NotFoundException } from '@/shared/exceptions.js';
+import { UpdateMessageContentSchema } from './messages.schemas.js';
 
 @Controller('/messages')
 export class MessagesController {
@@ -19,5 +24,24 @@ export class MessagesController {
         slug: 'NOT_FOUND',
       });
     return message;
+  }
+
+  @Post('/:id/edit')
+  async updateMessageContent(
+    @Param('id') id: string,
+    @Body({ schema: UpdateMessageContentSchema })
+    body: UpdateMessageContentBody,
+  ): Promise<Message> {
+    const updatedMessage = await this.messagesSerivce.updateMessageContent(
+      id,
+      body,
+    );
+    if (!updatedMessage)
+      throw new BadRequestException({
+        resource: 'MESSAGES',
+        slug: 'BAD_REQUEST',
+        message: `Errore nell'aggiornamento del messaggio con id ${id}`,
+      });
+    return updatedMessage;
   }
 }

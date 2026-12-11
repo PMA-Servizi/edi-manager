@@ -20,6 +20,7 @@ export interface PartialRun {
   status: RunStatus;
   flow: PartialFlow;
   erroredFilesCount: number;
+  editedFilesCount: number;
   filesCount: number;
 }
 
@@ -32,7 +33,7 @@ export interface MiniRun {
 
 export interface CreateRunBody {
   status?: RunStatus;
-  errorMessages?: string[];
+  errorMessages?: string[] | null;
   flowId: string;
 }
 export type UpdateRunBody = Partial<CreateRunBody>;

@@ -1,4 +1,4 @@
-import type { Flow } from '../flows/flows.types.js';
+import type { PartialFlow } from '../flows/flows.types.js';
 
 export interface FetcherConfigMap {
   LOCAL: LocalFetcherConfig;
@@ -20,5 +20,5 @@ export interface TextFile {
 
 export interface IFetcher<T> {
   config: T;
-  fetchFiles(flow: Flow): Promise<TextFile[]>;
+  fetchFiles(flow: PartialFlow): Promise<TextFile[]>;
 }

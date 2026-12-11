@@ -41,7 +41,7 @@ const goToMessage = () => {
       <MessageStatusTag :message="props.message" />
     </div>
     <span class="font-bold text-sm">{{ lineCount }}</span>
-    <template v-if="props.message.errorMessages">
+    <template v-if="props.message.errorMessages && props.message.status !== 'edited'">
       <span class="font-bold text-sm" :style="{ color: themeVars.errorColor }">{{
         errorCount
       }}</span>

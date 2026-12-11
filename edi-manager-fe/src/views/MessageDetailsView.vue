@@ -10,23 +10,25 @@ import LoadableItem from '@/components/shared/LoadableItem.vue'
 import UnionTag from '@/components/shared/UnionTag.vue'
 import { RoutesConfig } from '@/config/routes.config'
 import { messagesRepository } from '@/repositories/messsages.repository'
-import type { CompleteLineDto } from '@/types/lines.types'
+import type { CompleteLineDto, LineDto } from '@/types/lines.types'
 import type { CompleteMessageDto } from '@/types/messages.types'
 import { formateDateTime } from '@/utils/dates.utils'
 import { getRecordTypeLabel } from '@/utils/flows.utils'
 import { Icon } from '@iconify/vue'
 import { NButton, NDivider, useMessage, useThemeVars } from 'naive-ui'
-import { computed, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const message = useMessage()
 const loading = ref<boolean>(false)
+const loadingSave = ref<boolean>(false)
 const route = useRoute()
 const router = useRouter()
 const completeMessage = ref<CompleteMessageDto>()
 const themeVars = useThemeVars()
 const newLines = ref<string[]>([])
 const selectedLine = ref<CompleteLineDto<string>>()
+const updatedLinesIds = ref<string[]>([])
 
 const loadMessage = async () => {
   try {
@@ -45,37 +47,39 @@ const loadMessage = async () => {
 }
 
 const saveMessage = async () => {
-  // TODO
+  if (!completeMessage.value) return
+  try {
+    loadingSave.value = true
+    await messagesRepository.update(completeMessage.value.id, {
+      lines: completeMessage.value.lines
+        .filter((line) => updatedLinesIds.value.includes(line.id))
+        .map((line) => ({ id: line.id, content: line.content })),
+    })
+  } catch {
+    message.error('Errore nel salvataggio del messaggio')
+  } finally {
+    loadingSave.value = false
+    await loadMessage()
+    updatedLinesIds.value = []
+  }
 }
 
 const goBack = () => {
   router.back()
 }
 
-const hasChanged = computed<boolean>(() => {
-  if (!completeMessage.value) return false
-  return newLines.value.some((line, index) => {
-    return (
-      !!completeMessage.value &&
-      !!completeMessage.value.lines[index] &&
-      completeMessage.value.lines[index].content !== line
-    )
-  })
-})
-
-const getLineErrors = (line: CompleteLineDto<string>): string[] => {
-  if (!completeMessage.value || !completeMessage.value.errorMessages) return []
-  return completeMessage.value.errorMessages.filter(
-    (mess) => Number(mess.slice(1, 2)) === line.position,
-  )
-}
-
-const handleUpdateLine = (lineId: string, content: string) => {
+const handleUpdateLine = async (lineId: string, content: string) => {
   if (!completeMessage.value) return
   const targetLine = completeMessage.value.lines.find((line) => line.id === lineId)
   if (!targetLine) return
+  if (!updatedLinesIds.value.includes(lineId)) updatedLinesIds.value.push(lineId)
   targetLine.content = content
+  await saveMessage()
   selectedLine.value = undefined
+}
+
+const isLineUpdated = (line: LineDto) => {
+  return line.status === 'edited' || updatedLinesIds.value.includes(line.id)
 }
 
 watch(() => route.params.id, loadMessage)
@@ -83,12 +87,6 @@ onMounted(loadMessage)
 </script>
 <template>
   <DetailsLayout title="Dettagli del messaggio" canGoBack>
-    <template #header>
-      <NButton type="primary" :disabled="!hasChanged" @click="saveMessage">
-        <template #icon><Icon icon="lucide:save" /> </template>
-        Aggiorna messaggio
-      </NButton>
-    </template>
     <LoadableItem
       :item="completeMessage"
       :loading="loading"
@@ -141,7 +139,8 @@ onMounted(loadMessage)
             v-for="line in item.lines"
             :line="line"
             :key="line.id"
-            :errors="getLineErrors(line)"
+            :errors="line.errorMessages ?? []"
+            :updated="isLineUpdated(line)"
             @selectLine="(line) => (selectedLine = line)"
           />
         </div>

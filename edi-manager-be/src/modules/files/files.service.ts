@@ -10,6 +10,7 @@ import {
   EntityNotFoundError,
   FileParsingError,
   RunExecutionError,
+  RunRetryError,
 } from '@/shared/errors.js';
 import { TextFile } from '../fetchers/fetchers.types.js';
 import { MessagesService } from '../messages/messages.service.js';
@@ -56,7 +57,7 @@ export class FilesService {
     const fileErrors: FileParsingError[] = [];
     for (const textMessage of textMessages) {
       try {
-        await this.messagesService.elaborateMessage({
+        await this.messagesService.elaborateTextMessage({
           textMessage,
           file: newFile,
           parser,
@@ -77,6 +78,56 @@ export class FilesService {
     }
     await this.updateFile(newFile.id, {
       status: 'success',
+      errorMessages: null,
     });
+  }
+
+  async retryFile<TMap extends LineDataMap>({
+    file,
+    parser,
+  }: {
+    file: PartialFile;
+    parser: Parser<TMap>;
+  }) {
+    try {
+      await this.updateFile(file.id, {
+        status: 'processing',
+      });
+    } catch {
+      throw new RunRetryError(`Errore nell'aggiornamento del file ${file.id}`);
+    }
+    const messageToElaborate = file.messages.filter(
+      (message) => message.status === 'edited' || message.status === 'fail',
+    );
+
+    const fileErrors: FileParsingError[] = [];
+    for (const message of messageToElaborate) {
+      try {
+        await this.messagesService.elaborateMessage({
+          message,
+          parser,
+        });
+      } catch (err) {
+        if (err instanceof FileParsingError) {
+          fileErrors.push(err);
+        } else throw err;
+      }
+    }
+
+    try {
+      if (fileErrors.length) {
+        await this.updateFile(file.id, {
+          errorMessages: fileErrors.map((error) => error.message),
+          status: 'fail',
+        });
+      } else {
+        await this.updateFile(file.id, {
+          status: 'success',
+          errorMessages: null,
+        });
+      }
+    } catch {
+      throw new RunRetryError(`Errore nell'aggiornamento del file ${file.id}`);
+    }
   }
 }

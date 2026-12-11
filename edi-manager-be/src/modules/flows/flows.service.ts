@@ -68,7 +68,10 @@ export class FlowsService {
 
     try {
       await this.runnersService.runFlow(flowJob.data, run.id);
-      await this.runsService.updateRun(run.id, { status: 'success' });
+      await this.runsService.updateRun(run.id, {
+        status: 'success',
+        errorMessages: null,
+      });
     } catch (err) {
       if (err instanceof FlowExecutionError) {
         await this.runsService.updateRun(run.id, {

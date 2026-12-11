@@ -10,7 +10,7 @@ import {
   useThemeVars,
   type InputInst,
 } from 'naive-ui'
-import { ref, toRaw, watch } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 
 const emit = defineEmits<{
   (event: 'updateLine', id: string, content: string): void
@@ -78,6 +78,11 @@ const handleKeydown = (event: KeyboardEvent, index: number) => {
   } else if (event.key === 'ArrowRight') focusInput(index + 1)
   else if (event.key === 'ArrowLeft') focusInput(index - 1)
 }
+
+const hasChanged = computed<boolean>(() => {
+  if (!line.value || !completeLine.value) return false
+  return line.value.content !== completeLine.value.content
+})
 </script>
 <template>
   <NDrawer
@@ -93,7 +98,7 @@ const handleKeydown = (event: KeyboardEvent, index: number) => {
           <span class="font-bold truncate"
             >#{{ line.position }} {{ line.content.slice(0, 3) }}</span
           >
-          <NButton type="primary" @click="saveLine">
+          <NButton type="primary" @click="saveLine" :disabled="!hasChanged">
             <template #icon><Icon icon="lucide:save" /></template>
             Salva riga</NButton
           >

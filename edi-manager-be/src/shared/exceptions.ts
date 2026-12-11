@@ -18,3 +18,9 @@ export class DuplicatedException extends CustomException {
     super(error, HttpStatus.CONFLICT);
   }
 }
+
+export class BadRequestException extends CustomException {
+  constructor(error: CustomError) {
+    super(error, HttpStatus.BAD_REQUEST);
+  }
+}

@@ -6,4 +6,9 @@ export const RESOURCES = [
   'CUSTOMERS',
   'MESSAGES',
 ] as const;
-export const EXCPETIONS = ['NOT_FOUND', 'DUPLICATED'] as const;
+export const EXCPETIONS = [
+  'NOT_FOUND',
+  'DUPLICATED',
+  'BAD_REQUEST',
+  'FAILED_EXECUTION',
+] as const;

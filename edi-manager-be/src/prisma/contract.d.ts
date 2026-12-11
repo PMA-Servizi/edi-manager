@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3b3faced984e285dee55b66273c01c9871d54ba2b50b9c40c764a7293ad2aead'>;
+  StorageHashBase<'7eb857a702be80d41edcf8f1f3b529c0257650ce306bb74d9337b31e46758617'>;
 export type ExecutionHash =
-  ExecutionHashBase<'4f4672e50ce2fbd2ad6665edd121af9ea8934b51ebb776f073f8d86b4f92c205'>;
+  ExecutionHashBase<'2132a45efd0a7db6dac14d1bfc8f1d0a705a2ac669cad85a9a95dd68034aa906'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -329,6 +329,12 @@ type FieldTypeOverrides = {
         };
         readonly union: { readonly output: 'metel' | 'ediel'; readonly input: 'metel' | 'ediel' };
       };
+      readonly Lines: {
+        readonly status: {
+          readonly output: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+          readonly input: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+        };
+      };
       readonly Messages: {
         readonly status: {
           readonly output: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
@@ -413,6 +419,12 @@ type ColumnTypeOverrides = {
       };
       readonly union: { readonly output: 'metel' | 'ediel'; readonly input: 'metel' | 'ediel' };
     };
+    readonly Lines: {
+      readonly status: {
+        readonly output: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+        readonly input: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
+      };
+    };
     readonly Messages: {
       readonly status: {
         readonly output: 'success' | 'fail' | 'skipped' | 'processing' | 'edited';
@@ -478,6 +490,7 @@ export namespace Models {
     runId: FieldOutputTypes['public']['Files']['runId'];
     source: FieldOutputTypes['public']['Files']['source'];
     status: FieldOutputTypes['public']['Files']['status'];
+    updatedAt: FieldOutputTypes['public']['Files']['updatedAt'];
     messages: public_Messages[];
     run: public_Runs;
     readonly [RelationKeys]?: 'messages' | 'run';
@@ -506,9 +519,12 @@ export namespace Models {
   export type public_Lines = {
     content: FieldOutputTypes['public']['Lines']['content'];
     createdAt: FieldOutputTypes['public']['Lines']['createdAt'];
+    errorMessages: FieldOutputTypes['public']['Lines']['errorMessages'];
     id: FieldOutputTypes['public']['Lines']['id'];
     messageId: FieldOutputTypes['public']['Lines']['messageId'];
     position: FieldOutputTypes['public']['Lines']['position'];
+    status: FieldOutputTypes['public']['Lines']['status'];
+    updatedAt: FieldOutputTypes['public']['Lines']['updatedAt'];
     message: public_Messages;
     readonly [RelationKeys]?: 'message';
   };
@@ -518,6 +534,7 @@ export namespace Models {
     fileId: FieldOutputTypes['public']['Messages']['fileId'];
     id: FieldOutputTypes['public']['Messages']['id'];
     status: FieldOutputTypes['public']['Messages']['status'];
+    updatedAt: FieldOutputTypes['public']['Messages']['updatedAt'];
     file: public_Files;
     lines: public_Lines[];
     readonly [RelationKeys]?: 'file' | 'lines';
@@ -767,6 +784,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -973,6 +997,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly error_messages: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: { readonly elementNullable: false };
+                };
                 readonly id: {
                   readonly dataType: 'pg/varchar';
                   readonly codecId: 'sql/varchar@1';
@@ -989,6 +1019,23 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'processing'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -1052,6 +1099,13 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'processing'>;
                   };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -1184,6 +1238,10 @@ type ContractBase = Omit<
             readonly FileStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['success', 'fail', 'processing', 'edited'];
+            };
+            readonly LineStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['success', 'fail', 'skipped', 'processing', 'edited'];
             };
             readonly MessageStatus: {
               readonly kind: 'valueSet';
@@ -1386,6 +1444,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
             };
             readonly relations: {
               readonly messages: {
@@ -1420,6 +1486,7 @@ type ContractBase = Omit<
                 readonly runId: { readonly column: 'run_id' };
                 readonly source: { readonly column: 'source' };
                 readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -1574,6 +1641,11 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly errorMessages: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
@@ -1585,6 +1657,18 @@ type ContractBase = Omit<
               readonly position: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
             };
             readonly relations: {
@@ -1607,9 +1691,12 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly content: { readonly column: 'content' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly errorMessages: { readonly column: 'error_messages' };
                 readonly id: { readonly column: 'id' };
                 readonly messageId: { readonly column: 'message_id' };
                 readonly position: { readonly column: 'position' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -1639,6 +1726,14 @@ type ContractBase = Omit<
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
             };
             readonly relations: {
@@ -1675,6 +1770,7 @@ type ContractBase = Omit<
                 readonly fileId: { readonly column: 'file_id' };
                 readonly id: { readonly column: 'id' };
                 readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -1801,6 +1897,16 @@ type ContractBase = Omit<
               { readonly name: 'EDITED'; readonly value: 'edited' },
             ];
           };
+          readonly LineStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'SUCCCESS'; readonly value: 'success' },
+              { readonly name: 'FAIL'; readonly value: 'fail' },
+              { readonly name: 'SKIPPED'; readonly value: 'skipped' },
+              { readonly name: 'PROCESSING'; readonly value: 'processing' },
+              { readonly name: 'EDITED'; readonly value: 'edited' },
+            ];
+          };
           readonly MessageStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1857,6 +1963,13 @@ type ContractBase = Omit<
           readonly FileStatus: readonly [
             { readonly name: 'SUCCCESS'; readonly value: 'success' },
             { readonly name: 'FAIL'; readonly value: 'fail' },
+            { readonly name: 'PROCESSING'; readonly value: 'processing' },
+            { readonly name: 'EDITED'; readonly value: 'edited' },
+          ];
+          readonly LineStatus: readonly [
+            { readonly name: 'SUCCCESS'; readonly value: 'success' },
+            { readonly name: 'FAIL'; readonly value: 'fail' },
+            { readonly name: 'SKIPPED'; readonly value: 'skipped' },
             { readonly name: 'PROCESSING'; readonly value: 'processing' },
             { readonly name: 'EDITED'; readonly value: 'edited' },
           ];
@@ -1950,6 +2063,23 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Files';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Flows';
@@ -1983,6 +2113,23 @@ type ContractBase = Omit<
             readonly kind: 'generator';
             readonly params: { readonly precision: 3 };
           };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Lines';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
           readonly ref: {
             readonly entry: 'Messages';
             readonly field: 'created_at';
@@ -1994,6 +2141,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Messages';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Messages';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },

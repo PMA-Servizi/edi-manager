@@ -1,4 +1,4 @@
-import type { Flow } from '@/modules/flows/flows.types.js';
+import type { PartialFlow } from '@/modules/flows/flows.types.js';
 import type {
   IFetcher,
   LocalFetcherConfig,
@@ -18,7 +18,7 @@ export class LocalFetcher
     super();
   }
 
-  async fetchFiles(flow: Flow): Promise<TextFile[]> {
+  async fetchFiles(flow: PartialFlow): Promise<TextFile[]> {
     const files: TextFile[] = [];
 
     // TODO: capire se cartelle con nome azienda forse è meglio ricavarle in altro modo. Path da inserire? Campo a parte?

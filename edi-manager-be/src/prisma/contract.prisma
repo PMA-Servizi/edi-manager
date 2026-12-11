@@ -130,6 +130,7 @@ enum FileSource {
 model Files {
   id            String(varchar) @id @onCreate(uuid(4))
   createdAt     DateTime        @onCreate(now()) @map('created_at')
+  updatedAt     DateTime        @onCreate(now()) @onUpdate(now()) @map('updated_at')
   filename      String(text)
   status        FileStatus      @default(PROCESSING)
   source        FileSource
@@ -153,6 +154,7 @@ enum MessageStatus {
 model Messages {
   id            String(varchar) @id @onCreate(uuid(4))
   createdAt     DateTime        @onCreate(now()) @map('created_at')
+  updatedAt     DateTime        @onCreate(now()) @onUpdate(now()) @map('updated_at')
   status        MessageStatus   @default(PROCESSING)
   errorMessages String(text)[]? @map('error_messages')
 
@@ -162,12 +164,23 @@ model Messages {
   file          Files           @relation(fields: [fileId], references: [id], onDelete: Cascade)
 }
 
-model Lines {
-  id        String(varchar) @id @onCreate(uuid(4))
-  createdAt DateTime        @onCreate(now()) @map('created_at')
-  position  Int
-  content   String(text)
+enum LineStatus {
+  SUCCCESS = 'success'
+  FAIL = 'fail'
+  SKIPPED = 'skipped'
+  PROCESSING = 'processing'
+  EDITED = 'edited'
+}
 
-  messageId String(varchar) @map('message_id')
-  message   Messages        @relation(fields: [messageId], references: [id], onDelete: Cascade)
+model Lines {
+  id            String(varchar) @id @onCreate(uuid(4))
+  createdAt     DateTime        @onCreate(now()) @map('created_at')
+  updatedAt     DateTime        @onCreate(now()) @onUpdate(now()) @map('updated_at')
+  position      Int
+  content       String(text)
+  status        LineStatus      @default(PROCESSING)
+  errorMessages String(text)[]? @map('error_messages')
+
+  messageId     String(varchar) @map('message_id')
+  message       Messages        @relation(fields: [messageId], references: [id], onDelete: Cascade)
 }

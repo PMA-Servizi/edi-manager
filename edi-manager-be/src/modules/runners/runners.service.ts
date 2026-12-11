@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import type { Flow } from '../flows/flows.types.js';
+import type { PartialFlow } from '../flows/flows.types.js';
 import { FetchersService } from '../fetchers/fetchers.service.js';
 import { FilesService } from '../files/files.service.js';
 import { ParsersService } from '../parsers/parsers.service.js';
-import { FlowExecutionError, RunExecutionError } from '@/shared/errors.js';
+import {
+  FlowExecutionError,
+  RunExecutionError,
+  RunRetryError,
+} from '@/shared/errors.js';
+import { Run } from '../runs/runs.types.js';
 
 // TODO: capire clean up jobs per pulizia entità dopo un tot
 
@@ -15,7 +20,7 @@ export class RunnersService {
     private readonly filesService: FilesService,
   ) {}
 
-  async checkFlowImplementation(flow: Flow) {
+  async checkFlowImplementation(flow: PartialFlow) {
     if (flow.operation === 'download') {
       if (!this.fetchersService.getFetcher(flow)) return false;
       if (!this.parsersService.getParser(flow)) return false;
@@ -27,12 +32,17 @@ export class RunnersService {
     return true;
   }
 
-  async runFlow(flow: Flow, runId: string) {
+  async runFlow(flow: PartialFlow, runId: string) {
     if (flow.operation === 'download') await this.runDownloadFlow(flow, runId);
     else await this.runUploadFlow(flow, runId);
   }
 
-  async runDownloadFlow(flow: Flow, runId: string) {
+  async retryFlow(flow: PartialFlow, run: Run) {
+    if (flow.operation === 'download') await this.retryDownloadFlow(flow, run);
+    else await this.retryUploadFlow(flow, run);
+  }
+
+  async runDownloadFlow(flow: PartialFlow, runId: string) {
     // TODO: aggiungere stato edited a linee messaggi e file?
     const fetcher = this.fetchersService.getFetcher(flow);
     if (!fetcher)
@@ -67,12 +77,49 @@ export class RunnersService {
     }
   }
 
-  async runUploadFlow(flow: Flow, runId: string) {
+  async retryDownloadFlow(flow: PartialFlow, run: Run) {
+    const parser = this.parsersService.getParser(flow);
+    if (!parser)
+      throw new RunRetryError(
+        `Parser non implementato per record ${flow.ediRecordType}`,
+      );
+
+    const filesToElaborate = run.files.filter(
+      (file) => file.status === 'edited' || file.status === 'fail',
+    );
+
+    console.log(run, filesToElaborate);
+
+    const runErrors: RunExecutionError[] = [];
+    for (const file of filesToElaborate) {
+      try {
+        await this.filesService.retryFile({ file, parser });
+      } catch (err) {
+        if (err instanceof RunExecutionError) {
+          runErrors.push(err);
+        } else if (err instanceof Error) throw new RunRetryError(err.message);
+        else throw err;
+      }
+    }
+
+    if (runErrors.length)
+      throw new RunRetryError(
+        `Errore nell'aggiornamento della run ${run.id}`,
+        runErrors,
+      );
+  }
+
+  async runUploadFlow(flow: PartialFlow, runId: string) {
     console.log(flow, runId);
     // TODO
     // fetch data -> read from PidocDB
     // create messages from data
     // create file from messages
     // push the file
+  }
+
+  async retryUploadFlow(flow: PartialFlow, run: Run) {
+    console.log(flow, run);
+    // TODO
   }
 }

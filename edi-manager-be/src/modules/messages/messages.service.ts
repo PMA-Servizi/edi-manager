@@ -6,17 +6,26 @@ import {
   Message,
   PartialMessage,
   UpdateMessageBody,
+  UpdateMessageContentBody,
 } from './messages.types.js';
 import { MessagesRepository } from './messages.repository.js';
-import { FileParsingError, MessageParsingError } from '@/shared/errors.js';
+import {
+  FileParsingError,
+  LineParsingError,
+  MessageParsingError,
+} from '@/shared/errors.js';
 import { LineDataMap } from '../lines/lines.types.js';
 import { Parser } from '../parsers/factory/Parser.js';
 import { PartialFile } from '../files/files.types.js';
 import { TextMessage } from '../parsers/parsers.types.js';
+import { LinesService } from '../lines/lines.service.js';
 
 @Injectable()
 export class MessagesService {
-  constructor(private readonly messagesRepository: MessagesRepository) {}
+  constructor(
+    private readonly messagesRepository: MessagesRepository,
+    private readonly linesService: LinesService,
+  ) {}
 
   async createMessages(
     messages: CreatePartialMessageBody[],
@@ -45,7 +54,14 @@ export class MessagesService {
     return await this.messagesRepository.updateMessage(messageId, body);
   }
 
-  async elaborateMessage<TMap extends LineDataMap>({
+  async updateMessageContent(
+    messageId: string,
+    body: UpdateMessageContentBody,
+  ): Promise<Message | null> {
+    return await this.messagesRepository.updateMessageContent(messageId, body);
+  }
+
+  async elaborateTextMessage<TMap extends LineDataMap>({
     textMessage,
     file,
     parser,
@@ -54,11 +70,21 @@ export class MessagesService {
     file: PartialFile;
     parser: Parser<TMap>;
   }) {
-    // TODO: capire dove salvare skippedMessages
     const message = await this.createMessage({
       fileId: file.id,
       lines: textMessage.lines,
     });
+    await this.elaborateMessage({ message, parser });
+  }
+
+  async elaborateMessage<TMap extends LineDataMap>({
+    message,
+    parser,
+  }: {
+    message: Message;
+    parser: Parser<TMap>;
+  }) {
+    // TODO: capire dove salvare skippedMessages
     const messageErrors: MessageParsingError[] = [];
 
     try {
@@ -72,6 +98,21 @@ export class MessagesService {
           err.errors.forEach((error) =>
             messageErrors.push(new MessageParsingError(error.message)),
           );
+
+          const errorMap: Map<string, LineParsingError[]> = new Map();
+          for (const error of err.errors) {
+            const value = errorMap.get(error.lineId);
+            if (value && value.length) {
+              errorMap.set(error.lineId, [...value, error]);
+            } else errorMap.set(error.lineId, [error]);
+          }
+          for (const entry of errorMap.entries()) {
+            const [lineId, lineErrors] = entry;
+            await this.linesService.updateLine(lineId, {
+              status: 'fail',
+              errorMessages: lineErrors.map((lineError) => lineError.message),
+            });
+          }
         } else {
           messageErrors.push(err);
         }
@@ -89,6 +130,13 @@ export class MessagesService {
     }
     await this.updateMessage(message.id, {
       status: 'success',
+      errorMessages: null,
     });
+    for (const line of message.lines) {
+      await this.linesService.updateLine(line.id, {
+        status: 'success',
+        errorMessages: null,
+      });
+    }
   }
 }
