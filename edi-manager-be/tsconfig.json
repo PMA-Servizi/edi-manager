@@ -27,5 +27,6 @@
     "composite": true,
     "emitDeclarationOnly": true
   },
-  "include": ["src/**/*", "src/**/*.json"]
+  "include": ["src/**/*", "src/**/*.json"],
+  "exclude": ["src/prisma/migrations", "src/prisma-pidoc/migrations"]
 }

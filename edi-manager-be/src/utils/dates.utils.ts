@@ -18,3 +18,7 @@ export const convertToMinutes = (formattedTime: string): number => {
     throw new Error(`Impossibile convertire in orario ${formattedTime}`);
   return hours * 60 + minutes;
 };
+
+export const toFormattedDate = (date: Date): string => {
+  return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+};

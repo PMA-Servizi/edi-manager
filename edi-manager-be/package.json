@@ -22,6 +22,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "contract:emit": "prisma contract emit",
     "contract:format": "prisma contract format",
+    "contract:emit:pidoc": "prisma contract emit --config prisma.pidoc.config.ts",
     "delete:runs": "node dist/scripts/deleteAllRuns.js",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck"
