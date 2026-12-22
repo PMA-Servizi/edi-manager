@@ -106,12 +106,19 @@ export class MessagesService {
               errorMap.set(error.lineId, [...value, error]);
             } else errorMap.set(error.lineId, [error]);
           }
-          for (const entry of errorMap.entries()) {
-            const [lineId, lineErrors] = entry;
-            await this.linesService.updateLine(lineId, {
-              status: 'fail',
-              errorMessages: lineErrors.map((lineError) => lineError.message),
-            });
+          for (const line of message.lines) {
+            const errors = errorMap.get(line.id);
+            if (errors) {
+              await this.linesService.updateLine(line.id, {
+                status: 'fail',
+                errorMessages: errors.map((lineError) => lineError.message),
+              });
+            } else {
+              await this.linesService.updateLine(line.id, {
+                status: 'success',
+                errorMessages: null,
+              });
+            }
           }
         } else {
           messageErrors.push(err);
@@ -132,6 +139,7 @@ export class MessagesService {
       status: 'success',
       errorMessages: null,
     });
+
     for (const line of message.lines) {
       await this.linesService.updateLine(line.id, {
         status: 'success',

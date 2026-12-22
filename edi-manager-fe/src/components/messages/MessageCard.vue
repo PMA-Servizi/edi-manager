@@ -19,9 +19,9 @@ const lineCount = computed<string>(() => {
   return `${props.message.lines.length} righe nel messaggio`
 })
 const errorCount = computed<string>(() => {
-  if (!props.message.errorMessages) return '0 righe in errore'
-  if (props.message.errorMessages.length === 1) return '1 riga in errore'
-  return `${props.message.errorMessages.length} righe in errore`
+  if (!props.message.errorMessages) return '0 errori'
+  if (props.message.errorMessages.length === 1) return '1 errore'
+  return `${props.message.errorMessages.length} errori`
 })
 
 const goToMessage = () => {

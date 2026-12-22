@@ -1,6 +1,14 @@
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
+// WARNING: This table has no primary key in the database
+model Aa {
+  comune String(storage: varchar, length: 200)?
+  cap    String(storage: varchar, length: 25)?
+
+  @@map("_aa")
+}
+
 model AkeMatrice {
   divisione                String(storage: varchar, length: 4)
   agente                   String(storage: varchar, length: 100)
@@ -133,17 +141,6 @@ model ArticoliPwc {
   articolo String(storage: varchar, length: 35)
 
   @@map("_articoli_pwc")
-}
-
-model B2bMatriceAgentiClienti {
-  vkorg   String(storage: varchar, length: 4)
-  agente  String(storage: varchar, length: 10)
-  pkunrg  String(storage: varchar, length: 10)
-  kunnr   String(storage: varchar, length: 10)
-  cPrdha1 String(storage: varchar, length: 5)  @map("c_prdha1")
-
-  @@id([vkorg, pkunrg, kunnr, cPrdha1], map: "b2b_matrice_agenti_clienti_pkey")
-  @@map("b2b_matrice_agenti_clienti")
 }
 
 model Ccalpa {
@@ -1250,56 +1247,45 @@ model DbWikiQuestIrobot3 {
 }
 
 model DbWikiQuestIrobot4 {
-  fkVisita           Int                                        @id(map: "db_wiki_quest_irobot_4_pkey") @map("fk_visita")
-  createdAt          DateTime(storage: timestamp, precision: 6) @map("created_at")
-  updatedAt          DateTime(storage: timestamp, precision: 6) @map("updated_at")
-  volantini          String                                     @default("")
-  _697698            String(storage: varchar, length: 20)       @default("") @map("697_698")
-  combo              String(storage: varchar, length: 20)       @default("")
-  e5E6               String(storage: varchar, length: 20)       @default("") @map("e5_e6")
-  i3                 String(storage: varchar, length: 20)       @default("")
-  i3pI4p             String(storage: varchar, length: 20)       @default("") @map("i3p_i4p")
-  i6                 String(storage: varchar, length: 20)       @default("")
-  i7                 String(storage: varchar, length: 20)       @default("")
-  i7p                String(storage: varchar, length: 20)       @default("")
-  j7                 String(storage: varchar, length: 20)       @default("")
-  j7p                String(storage: varchar, length: 20)       @default("")
-  comboJ7            String(storage: varchar, length: 20)       @default("") @map("combo_j7")
-  comboJ7p           String(storage: varchar, length: 20)       @default("") @map("combo_j7p")
-  m6                 String(storage: varchar, length: 20)       @default("")
-  offerte            String                                     @default("")
-  e5                 String                                     @default("")
-  e6                 String                                     @default("")
-  i1                 String                                     @default("")
-  i5                 String                                     @default("")
-  i8                 String                                     @default("")
-  i8p                String                                     @default("")
-  comboI5            String                                     @default("") @map("combo_i5")
-  comboJ5            String                                     @default("") @map("combo_j5")
-  j9p                String                                     @default("")
-  comboJ5p           String                                     @default("") @map("combo_j5p")
-  comboEssential     String                                     @default("") @map("combo_essential")
-  combo10Max         String                                     @default("") @map("combo_10_max")
-  comboEssential2    String                                     @default("") @map("combo_essential_2")
-  _105               String                                     @default("") @map("_105")
-  _105p              String                                     @default("") @map("_105p")
-  _205               String                                     @default("") @map("_205")
-  _405               String                                     @default("") @map("_405")
-  _505               String                                     @default("") @map("_505")
-  _705               String                                     @default("") @map("_705")
-  _406               String                                     @default("") @map("_406")
-  _115ConCleanBase   String                                     @default("") @map("115_con_clean_base")
-  _115SenzaCleanBase String                                     @default("") @map("115_senza_clean_base")
-  _775               String                                     @default("") @map("_775")
-  _776               String                                     @default("") @map("_776")
-  _415               String                                     @default("") @map("_415")
-  _515               String                                     @default("") @map("_515")
-  _575               String                                     @default("") @map("_575")
-  _578               String                                     @default("") @map("_578")
-  _675               String                                     @default("") @map("_675")
-  _875               String                                     @default("") @map("_875")
-  _876               String                                     @default("") @map("_876")
-  dbWiki             DbWiki                                     @relation(fields: [fkVisita], references: [idVisita], onDelete: Cascade, map: "db_wiki_quest_irobot_4_fk_visita_foreign")
+  fkVisita        Int                                        @id(map: "db_wiki_quest_irobot_4_pkey") @map("fk_visita")
+  createdAt       DateTime(storage: timestamp, precision: 6) @map("created_at")
+  updatedAt       DateTime(storage: timestamp, precision: 6) @map("updated_at")
+  volantini       String                                     @default("")
+  _697698         String(storage: varchar, length: 20)       @default("") @map("697_698")
+  combo           String(storage: varchar, length: 20)       @default("")
+  e5E6            String(storage: varchar, length: 20)       @default("") @map("e5_e6")
+  i3              String(storage: varchar, length: 20)       @default("")
+  i3pI4p          String(storage: varchar, length: 20)       @default("") @map("i3p_i4p")
+  i6              String(storage: varchar, length: 20)       @default("")
+  i7              String(storage: varchar, length: 20)       @default("")
+  i7p             String(storage: varchar, length: 20)       @default("")
+  j7              String(storage: varchar, length: 20)       @default("")
+  j7p             String(storage: varchar, length: 20)       @default("")
+  comboJ7         String(storage: varchar, length: 20)       @default("") @map("combo_j7")
+  comboJ7p        String(storage: varchar, length: 20)       @default("") @map("combo_j7p")
+  m6              String(storage: varchar, length: 20)       @default("")
+  offerte         String                                     @default("")
+  e5              String                                     @default("")
+  e6              String                                     @default("")
+  i1              String                                     @default("")
+  i5              String                                     @default("")
+  i8              String                                     @default("")
+  i8p             String                                     @default("")
+  comboI5         String                                     @default("") @map("combo_i5")
+  comboJ5         String                                     @default("") @map("combo_j5")
+  j9p             String                                     @default("")
+  comboJ5p        String                                     @default("") @map("combo_j5p")
+  comboEssential  String                                     @default("") @map("combo_essential")
+  combo10Max      String                                     @default("") @map("combo_10_max")
+  comboEssential2 String                                     @default("") @map("combo_essential_2")
+  _105            String                                     @default("") @map("_105")
+  _105p           String                                     @default("") @map("_105p")
+  _205            String                                     @default("") @map("_205")
+  _405            String                                     @default("") @map("_405")
+  _505            String                                     @default("") @map("_505")
+  _705            String                                     @default("") @map("_705")
+  _406            String                                     @default("") @map("_406")
+  dbWiki          DbWiki                                     @relation(fields: [fkVisita], references: [idVisita], onDelete: Cascade, map: "db_wiki_quest_irobot_4_fk_visita_foreign")
 
   @@map("db_wiki_quest_irobot_4")
 }
@@ -2138,69 +2124,6 @@ model ExtDjiDmsAcquistiFornitore {
   @@map("ext_dji_dms_acquisti_fornitore")
 }
 
-model ExtDjiPsiPayloads {
-  id            Int                                         @id(map: "ext_dji_psi_payloads_pkey") @default(autoincrement())
-  createdAt     DateTime(storage: timestamp, precision: 6)  @default(now()) @map("created_at")
-  modifiedAt    DateTime(storage: timestamp, precision: 6)  @default(now()) @map("modified_at")
-  sentAt        DateTime(storage: timestamp, precision: 6)? @map("sent_at")
-  successAt     DateTime(storage: timestamp, precision: 6)? @map("success_at")
-  flgImport     Int(storage: int2)                          @default(0) @map("flg_import")
-  customerGroup String(storage: varchar, length: 50)        @map("customer_group")
-  billCode      String(storage: varchar, length: 50)        @map("bill_code")
-  billDate      DateTime(storage: timestamp, precision: 6)  @map("bill_date")
-  billType      String(storage: varchar, length: 50)        @map("bill_type")
-  payloadHeader Jsonb                                       @default(json`{}`) @map("payload_header")
-  payloadRows   Jsonb                                       @default(json`{}`) @map("payload_rows")
-  errors        Jsonb                                       @default(json`{}`)
-
-  @@unique([billCode, billDate, billType, customerGroup], map: "ext_dji_psi_bill_unique")
-  @@map("ext_dji_psi_payloads")
-}
-
-model ExtDjiPsiSales {
-  id         Int                                         @id(map: "pk_ext_dji_psi_sales3") @default(autoincrement())
-  billtype   String(storage: varchar, length: 50)
-  billcode   String(storage: varchar, length: 50)
-  billdate   Date
-  storecode  String(storage: varchar, length: 50)
-  storename  String(storage: varchar, length: 255)
-  createdate Date
-  ean        String(storage: varchar, length: 50)
-  stockcode  String(storage: varchar, length: 50)
-  stockname  String(storage: varchar, length: 50)
-  qty        Int
-  sn         String(storage: varchar, length: 50)
-  prodcode   String(storage: varchar, length: 18)
-  imei       String(storage: varchar, length: 10)        @default("CONSUMER")
-  sendAt     DateTime(storage: timestamp, precision: 6)? @default(timestamp`1970-01-01T00:00:00`) @map("send_at")
-  insertedAt DateTime(storage: timestamp, precision: 6)? @default(now()) @map("inserted_at")
-  flgImport  Int                                         @default(0) @map("flg_import")
-
-  @@map("ext_dji_psi_sales")
-}
-
-model ExtDjiPsiSalesBackup {
-  id         Int                                         @id(map: "ext_dji_psi_sales_backup_pk") @default(autoincrement())
-  billtype   String(storage: varchar, length: 50)?
-  billcode   String(storage: varchar, length: 50)?
-  billdate   Date
-  storecode  String(storage: varchar, length: 50)?
-  storename  String(storage: varchar, length: 255)?
-  createdate Date
-  ean        String(storage: varchar, length: 50)?
-  stockcode  String(storage: varchar, length: 50)?
-  stockname  String(storage: varchar, length: 50)?
-  qty        Int
-  sn         String(storage: varchar, length: 50)?
-  prodcode   String(storage: varchar, length: 18)?
-  imei       String(storage: varchar, length: 10)?
-  sendAt     DateTime(storage: timestamp, precision: 6)? @map("send_at")
-  insertedAt DateTime(storage: timestamp, precision: 6)? @map("inserted_at")
-  flgImport  Int                                         @map("flg_import")
-
-  @@map("ext_dji_psi_sales_backup")
-}
-
 model ExtDjiStoreOrders {
   id           Int                                        @id(map: "ext_dji_store_orders_pkey") @default(autoincrement())
   company      String(storage: varchar, length: 4)
@@ -2312,18 +2235,6 @@ model ExtEcommerceOrdersOnHold {
 
   @@unique([batchId, storeId, orderId, matnr], map: "ext_ecommerce_orders_on_hold_unique")
   @@map("ext_ecommerce_orders_on_hold")
-}
-
-model ExtEmbaldoFilesReceived {
-  id        Int                                         @id(map: "pk_ext_embaldo_files_received") @default(autoincrement())
-  idRif     String?                                     @map("id_rif")
-  numOrd    String?                                     @map("num_ord")
-  filename  String?
-  contents  String?
-  result    String?
-  createdAt DateTime(storage: timestamp, precision: 6)? @default(now()) @map("created_at")
-
-  @@map("ext_embaldo_files_received")
 }
 
 model ExtEsiWebTria {
@@ -2560,20 +2471,6 @@ model ExtInsolutiElab {
 
   @@id([riferimento, kunnr, nomefile, userid], map: "pk_ext_insoluti_elab")
   @@map("ext_insoluti_elab")
-}
-
-model ExtInsta360StoreOrders {
-  id           Int                                        @id(map: "ext_insta360_store_orders_pkey") @default(autoincrement())
-  company      String(storage: varchar, length: 4)
-  orderId      Int                                        @map("order_id")
-  customerId   Int                                        @map("customer_id")
-  orderStatus  String(storage: varchar, length: 16)       @map("order_status")
-  dateCreated  DateTime(storage: timestamp, precision: 6) @map("date_created")
-  dateModified DateTime(storage: timestamp, precision: 6) @map("date_modified")
-  info         Json
-
-  @@unique([company, orderId], map: "ext_insta360_store_orders_unique")
-  @@map("ext_insta360_store_orders")
 }
 
 // WARNING: This table has no primary key in the database
@@ -2895,20 +2792,6 @@ model ExtMiraklOrders {
   @@map("ext_mirakl_orders")
 }
 
-model ExtMyfirstStoreOrders {
-  id           Int                                        @id(map: "ext_myfirst_store_orders_pkey") @default(autoincrement())
-  company      String(storage: varchar, length: 4)
-  orderId      Int                                        @map("order_id")
-  customerId   Int                                        @map("customer_id")
-  orderStatus  String(storage: varchar, length: 16)       @map("order_status")
-  dateCreated  DateTime(storage: timestamp, precision: 6) @map("date_created")
-  dateModified DateTime(storage: timestamp, precision: 6) @map("date_modified")
-  info         Json
-
-  @@unique([company, orderId], map: "ext_myfirst_store_orders_unique")
-  @@map("ext_myfirst_store_orders")
-}
-
 model ExtNazioniIso {
   codNazione Int                                      @id(map: "pk_ext_nazioni_iso") @map("cod_nazione")
   nazione    String(storage: varchar, length: 32767)?
@@ -3129,8 +3012,19 @@ model ExtRegistrazioniGaranzie {
 
   @@id([bukrs, idpossessore], map: "ext_registrazioni_garanzie_pkey")
   @@index([codice, serialnumber], map: "ext_registrazioni_garanzie_idx0")
-  @@index([bukrs, codice, serialnumber, dataregistrazione], map: "ext_registrazioni_garanzie_idx1", where: sql`((serialnumber)::text <> ''::text)`)
   @@map("ext_registrazioni_garanzie")
+}
+
+// WARNING: This table has no primary key in the database
+model ExtReplicaAnagHu {
+  idWms    String(storage: char, length: 2)? @map("id_wms")
+  idSap    String(storage: char, length: 4)? @map("id_sap")
+  heightMm Int                               @map("height_mm")
+  widthMm  Int                               @map("width_mm")
+  lengthMm Int                               @map("length_mm")
+  weightGr Int                               @map("weight_gr")
+
+  @@map("ext_replica_anag_hu")
 }
 
 model ExtReplicaBatrilevmatrForced {
@@ -3743,22 +3637,19 @@ model ExtSapDdt {
   prenotazione           String(storage: varchar, length: 35)?       @default("")
   ssccPedLmiPrinted      Boolean?                                    @default(false) @map("sscc_ped_lmi_printed")
   cFlagEcommerce2        Int?                                        @default(0) @map("c_flag_ecommerce2")
-  cFlagFuorifile         Boolean?                                    @default(false) @map("c_flag_fuorifile")
-  cFlagDistcaricoAuto    Boolean?                                    @default(false) @map("c_flag_distcarico_auto")
+  cArco                  Jsonb?                                      @default(json`{}`) @map("c_arco")
 
   @@id([fkVbeln, cVersione], map: "pk_ext_ddt")
-  @@index([corrPartnerId, fkVbeln], map: "ext_sap_ddt_corr_partner_unprinted_idx", where: sql`(c_flag_etic_stampate = 0)`)
   @@index([fkVbeln, cVersione, cProgDistintaCarico], map: "ext_sap_ddt_idx1")
   @@index([corrPartnerId, cRiferimentoCorr], map: "ext_sap_ddt_partner_corr")
   @@index([fkVbeln, cVersione, cFlagEticStampate, cProgFinegiornata, cProgDistintaCarico, cFlagRitirosede, cFlagStmodsede], map: "idx_ext_sap_ddt1")
-  @@index([fkVbeln, cVersione, cFlagEticStampate, cProgFinegiornata, cProgDistintaCarico, cFlagRitirosede, cFlagStmodsede, corrPartnerId, cFlagFuorifile], map: "idx_ext_sap_ddt2")
   @@map("ext_sap_ddt")
 }
 
 model ExtSapDdtChangecourier {
   fkVbeln String(storage: varchar, length: 10) @id(map: "pk_ext_sap_ddt_changecourier") @map("fk_vbeln")
-  oldCorr String(storage: varchar, length: 12) @map("old_corr")
-  newCorr String(storage: varchar, length: 12) @map("new_corr")
+  oldCorr String(storage: varchar, length: 10) @map("old_corr")
+  newCorr String(storage: varchar, length: 10) @map("new_corr")
 
   @@map("ext_sap_ddt_changecourier")
 }
@@ -4037,20 +3928,6 @@ model ExtShokzStoreOrders {
   @@map("ext_shokz_store_orders")
 }
 
-model ExtSmallrigStoreOrders {
-  id           Int                                        @id(map: "ext_smallrig_store_orders_pkey") @default(autoincrement())
-  company      String(storage: varchar, length: 4)
-  orderId      Int                                        @map("order_id")
-  customerId   Int                                        @map("customer_id")
-  orderStatus  String(storage: varchar, length: 16)       @map("order_status")
-  dateCreated  DateTime(storage: timestamp, precision: 6) @map("date_created")
-  dateModified DateTime(storage: timestamp, precision: 6) @map("date_modified")
-  info         Json
-
-  @@unique([company, orderId], map: "ext_smallrig_store_orders_unique")
-  @@map("ext_smallrig_store_orders")
-}
-
 model ExtSonosStoreOrders {
   id           Int                                        @id(map: "ext_sonos_store_orders_pkey") @default(autoincrement())
   company      String(storage: varchar, length: 4)
@@ -4161,7 +4038,6 @@ model ExtTilbyDjiSales {
   closedAt      DateTime(storage: timestamp, precision: 6) @map("closed_at")
   flgImportedPi Boolean                                    @default(false) @map("flg_imported_pi")
   info          Json
-  flgReadSn     Boolean?                                   @default(false) @map("flg_read_sn")
 
   @@unique([storeId, orderId, orderUuid], map: "ext_tilby_dji_sales_unique")
   @@map("ext_tilby_dji_sales")
@@ -5509,8 +5385,6 @@ model PiOdv {
   bstzd         String(storage: varchar, length: 4)?
   lifsk         String(storage: varchar, length: 2)?
   cusadd        String(storage: varchar, length: 35)?
-  cusadd006     String(storage: varchar, length: 35)?      @map("cusadd_006")
-  cusadd007     String(storage: varchar, length: 35)?      @map("cusadd_007")
   piOdvPartners PiOdvPartner[]
   piOdvRows     PiOdvRow[]
   piOdvTestis   PiOdvTesti[]
@@ -5694,22 +5568,6 @@ model PiStockMail {
   cInsertDate     DateTime(storage: timestamp, precision: 6) @default(timestamp`1970-01-31T00:00:00`) @map("c_insert_date")
 
   @@map("pi_stock_mail")
-}
-
-model PiYmatricole {
-  bukrs           String(storage: varchar, length: 4)
-  matnr           String(storage: varchar, length: 18)
-  zmatricolaMatnr String(storage: varchar, length: 100)      @map("zmatricola_matnr")
-  zidMatnr        String(storage: varchar, length: 50)       @map("zid_matnr")
-  zmatnrPadre     String(storage: varchar, length: 18)       @map("zmatnr_padre")
-  zmatricolaPadre String(storage: varchar, length: 30)       @map("zmatricola_padre")
-  xabln           String(storage: varchar, length: 10)
-  zdataModifica   String(storage: varchar, length: 8)        @map("zdata_modifica")
-  flgImport       Int                                        @default(0) @map("flg_import")
-  cInsertDate     DateTime(storage: timestamp, precision: 6) @default(timestamp`1970-01-31T00:00:00`) @map("c_insert_date")
-
-  @@id([bukrs, matnr, zmatricolaMatnr], map: "pi_ymatricole_pkey")
-  @@map("pi_ymatricole")
 }
 
 model PiZeinva051 {
@@ -6386,7 +6244,6 @@ model SapClientiVendite {
   cInsertDate               DateTime(storage: timestamp, precision: 6) @default(timestamp`1970-01-31T00:00:00`) @map("c_insert_date")
   mwst                      String(storage: varchar, length: 1)
   ktgrd                     String(storage: varchar, length: 2)
-  vkgrp                     String(storage: varchar, length: 5)
   sapClientiVenditePartners SapClientiVenditePartner[]
   sapClienti                SapClienti                                 @relation(name: "sap_clienti_vendite_fk_cli_foreign", fields: [fkCli], references: [idCli], map: "sap_clienti_vendite_fk_cli_foreign", index: "sap_clienti_vendite_pkey")
   sapClientiSapClienti      SapClienti                                 @relation(name: "sap_clienti_vendite_fk_kunnr_foreign", fields: [fkKunnr], references: [kunnr], map: "sap_clienti_vendite_fk_kunnr_foreign", index: "sap_clienti_vendite_fk_kunnr_vkorg_vtweg_spart_unique")
@@ -6428,26 +6285,6 @@ model SapCondA {
 
   @@id([vkorg, cGer1, cGer2, cGer3, kunnr, knumaAg], map: "sap_cond_a_pkey")
   @@map("sap_cond_a")
-}
-
-model SapCondAKschl {
-  vkorg        String(storage: varchar, length: 4)
-  vk13         String(storage: varchar, length: 10)
-  kschl        String(storage: varchar, length: 10)
-  hienr        String(storage: varchar, length: 10)
-  kdgrp        String(storage: varchar, length: 10)
-  yycentrComm1 String(storage: varchar, length: 10) @map("yycentr_comm1")
-  kunag        String(storage: varchar, length: 10)
-  kunwe        String(storage: varchar, length: 10)
-  prodh1       String(storage: varchar, length: 5)
-  prodh2       String(storage: varchar, length: 5)
-  prodh3       String(storage: varchar, length: 8)
-  matnr        String(storage: varchar, length: 18)
-  umrez        Int
-  kbetr        Decimal(precision: 21, scale: 11)
-
-  @@id([vkorg, kschl, hienr, kdgrp, yycentrComm1, kunag, kunwe, prodh1, prodh2, prodh3, matnr], map: "sap_cond_a_kschl_pkey")
-  @@map("sap_cond_a_kschl")
 }
 
 model SapCondAMwst {
@@ -6684,7 +6521,6 @@ model SapDdtRow {
 
   @@id([fkDdt, posnr], map: "sap_ddt_row_pkey")
   @@unique([fkVbeln, posnr], map: "sap_ddt_row_fk_vbeln_posnr_unique")
-  @@index([fkVbeln, vgbel, vgpos], map: "idx_ddt_row_fk_vbeln_vgbel_vgpos")
   @@index([vgbel, vgpos], map: "sap_ddt_row_idx0")
   @@index([matnr], map: "sap_ddt_row_idx_matnr")
   @@map("sap_ddt_row")
@@ -7279,9 +7115,6 @@ model SapOdv {
   cInsertDate                 DateTime(storage: timestamp, precision: 6) @default(timestamp`1970-01-31T00:00:00`) @map("c_insert_date")
   ihrez                       String(storage: varchar, length: 30)
   bname                       String(storage: varchar, length: 35)       @default("")
-  cusadd006                   String(storage: varchar, length: 35)       @map("cusadd_006")
-  cusadd007                   String(storage: varchar, length: 35)       @map("cusadd_007")
-  cusadd008                   String(storage: varchar, length: 35)       @map("cusadd_008")
   sapOdvScadds                SapOdvScadd[]
   sapOdvPartners              SapOdvPartner[]                            @relation(name: "sap_odv_partner_fk_belnr_foreign")
   sapOdvPartnersSapOdvPartner SapOdvPartner[]                            @relation(name: "sap_odv_partner_fk_odv_foreign")
@@ -7290,7 +7123,6 @@ model SapOdv {
   sapOdvTestis                SapOdvTesti[]                              @relation(name: "sap_odv_testi_fk_belnr_foreign")
   sapOdvTestisSapOdvTesti     SapOdvTesti[]                              @relation(name: "sap_odv_testi_fk_odv_foreign")
 
-  @@index([orgid008, orgid012, belnr, belnr001], map: "idx_odv_orgid_belnr")
   @@index([orgid008, orgid012, belnr001], map: "sap_odv_orgid_012_008_belnr_001")
   @@index([orgid008, orgid012, datum002], map: "sap_odv_orgid_012_datum_002")
   @@map("sap_odv")
@@ -7754,7 +7586,6 @@ model SapYmatricole {
   @@index([bukrs, xabln], map: "idx_sap_ymatricole_bukrs_xabln")
   @@index([bukrs, zmatricolaMatnr, zmatricolaPadre], map: "idx_sap_ymatricole_bukrs_zmatricola_matnr_zmatricola_padre")
   @@index([xabln], map: "idx_sap_ymatricole_xabln")
-  @@index([zidMatnr, bukrs, xabln, matnr, zmatricolaMatnr], map: "idx_ymatricole_zid_bukrs_xabln_mandt150", where: sql`((mandt)::text = '150'::text)`)
   @@map("sap_ymatricole")
 }
 
@@ -7773,15 +7604,6 @@ model SapYmatricoleHistory {
 
   @@index([bukrs, matnr, zmatricolaMatnr], map: "idx_sap_ymatricole_history_bukrs_matnr_zmatricola_matnr")
   @@map("sap_ymatricole_history")
-}
-
-model SapZpl2Kunnr {
-  kunnr   String(storage: varchar, length: 10)
-  prdha   String(storage: varchar, length: 5)
-  knumaAg String(storage: varchar, length: 10) @map("knuma_ag")
-
-  @@id([kunnr, prdha], map: "sap_zpl2_kunnr_pkey")
-  @@map("sap_zpl2_kunnr")
 }
 
 model SdiLog {
@@ -7882,12 +7704,6 @@ model SysTableUpdate {
   @@map("sys_table_update")
 }
 
-model TblDimensioniSpedizioni {
-  dimensioni String(storage: varchar, length: 64) @id(map: "tbl_dimensioni_spedizioni_pkey")
-
-  @@map("tbl_dimensioni_spedizioni")
-}
-
 model TblDjiCareRefresh {
   matnr     String(storage: varchar, length: 64) @id(map: "tbl_dji_care_refresh_pkey")
   raggrDesc String(storage: varchar, length: 64) @map("raggr_desc")
@@ -7905,12 +7721,6 @@ model TblHomepage {
   @@map("tbl_homepage")
 }
 
-model TblMisureSpedizioni {
-  misure String(storage: varchar, length: 64) @id(map: "tbl_misure_spedizioni_pkey")
-
-  @@map("tbl_misure_spedizioni")
-}
-
 model TblRlsUtentiAziende {
   rlsAzienda String(storage: varchar, length: 4)   @map("rls_azienda")
   rlsUtente  String(storage: varchar, length: 100) @map("rls_utente")
@@ -7926,30 +7736,6 @@ model TblRlsUtentiAziendeBrand {
 
   @@id([rlsAzienda, rlsUtente, rlsBrand], map: "tbl_rls_utenti_aziende_brand_pkey")
   @@map("tbl_rls_utenti_aziende_brand")
-}
-
-model TblRotazioneMaterialiStorico {
-  azienda           String
-  matnr             String
-  matnrDescr        String? @map("matnr_descr")
-  velocitaRotazione String? @map("velocita_rotazione")
-  articoloNuovo     String? @map("articolo_nuovo")
-  brand             String?
-  superbrand        String?
-  famiglia          String?
-  raggruppamento    String?
-  today             String?
-  periodStart       String? @map("period_start")
-  periodEnd         String  @map("period_end")
-  consumoPeriodo    Float?  @map("consumo_periodo")
-  stockMedioPeriodo Float?  @map("stock_medio_periodo")
-  indiceRotazione   Float?  @map("indice_rotazione")
-  giorniRinnovo     Int?    @map("giorni_rinnovo")
-  stockIstantaneo   Float?  @map("stock_istantaneo")
-  valoreStock       Float?  @map("valore_stock")
-
-  @@id([matnr, azienda, periodEnd], map: "tbl_rotazione_materiali_storico_pkey")
-  @@map("tbl_rotazione_materiali_storico")
 }
 
 model TblSuperbrand {
