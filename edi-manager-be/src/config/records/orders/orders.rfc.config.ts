@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersRfcFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_RFC_CONFIG: LineConfig<OrdersRfcFields> = {
+export const ORDERS_RFC_CONFIG: TextLineConfig<OrdersRfcFields> = {
   length: 54,
   identifier: LINES_IDENTIFIERS.CONTRACT_REFERENCE_INFORMATION,
   fields: {

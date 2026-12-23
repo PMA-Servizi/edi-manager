@@ -14,14 +14,15 @@ import {
 } from '@/shared/errors.js';
 import { TextFile } from '../fetchers/fetchers.types.js';
 import { MessagesService } from '../messages/messages.service.js';
-import { Parser } from '../parsers/factory/Parser.js';
-import { LineDataMap } from '../lines/lines.types.js';
+import { Parser } from '../parsers/parsers.types.js';
+import { ParsersService } from '../parsers/parsers.service.js';
 
 @Injectable()
 export class FilesService {
   constructor(
     private readonly filesRepository: FilesRepository,
     private readonly messagesService: MessagesService,
+    private readonly parsersService: ParsersService,
   ) {}
 
   async createFile(body: CreateFileBody): Promise<PartialFile> {
@@ -38,21 +39,24 @@ export class FilesService {
     return updatedFile;
   }
 
-  async elaborateFile<TMap extends LineDataMap>({
+  async elaborateFile({
     file,
     runId,
     parser,
   }: {
     file: TextFile;
     runId: string;
-    parser: Parser<TMap>;
+    parser: Parser;
   }) {
     const newFile = await this.createFile({
       filename: file.filename,
       source: file.source,
       runId,
     });
-    const textMessages = parser.getMessages(newFile.id, file.content);
+    const textMessages = this.parsersService.getMessages(
+      newFile.id,
+      file.content,
+    );
 
     const fileErrors: FileParsingError[] = [];
     for (const textMessage of textMessages) {
@@ -82,13 +86,7 @@ export class FilesService {
     });
   }
 
-  async retryFile<TMap extends LineDataMap>({
-    file,
-    parser,
-  }: {
-    file: PartialFile;
-    parser: Parser<TMap>;
-  }) {
+  async retryFile({ file, parser }: { file: PartialFile; parser: Parser }) {
     try {
       await this.updateFile(file.id, {
         status: 'processing',

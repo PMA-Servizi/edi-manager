@@ -1,14 +1,13 @@
 import z, { ZodSchema } from 'zod';
+import { Line, LineIdentifier } from '../lines/lines.types.js';
 import {
   BaseLineDataValue,
-  Line,
-  LineConfig,
-  LineFieldConfig,
-  LineIdentifier,
-} from '../lines/lines.types.js';
+  TextLineConfig,
+  TextLineFieldConfig,
+} from './parsers.types.js';
 
 export const generateLineFieldSchema = (
-  config: LineFieldConfig,
+  config: TextLineFieldConfig,
   value: BaseLineDataValue,
   identifier: LineIdentifier,
   line: Line,
@@ -46,7 +45,7 @@ export const generateLineFieldSchema = (
 };
 
 export const generateLineSchema = (
-  config: LineConfig<any>,
+  config: TextLineConfig<string>,
   line: Line,
 ): ZodSchema => {
   return z

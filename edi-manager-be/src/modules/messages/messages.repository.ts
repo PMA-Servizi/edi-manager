@@ -9,7 +9,7 @@ import {
   UpdateMessageContentBody,
 } from './messages.types.js';
 import { db } from '@/prisma/db.js';
-import { PARSERS_CONFIG } from '@/config/parsers.config.js';
+import { PARSERS_CONFIG } from '@/modules/parsers/parsers.config.js';
 
 @Injectable()
 export class MessagesRepository {

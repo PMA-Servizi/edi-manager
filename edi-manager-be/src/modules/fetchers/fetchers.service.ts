@@ -1,15 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import type { PartialFlow } from '../flows/flows.types.js';
-import { FETCHERS_CONFIG } from '@/config/fetchers.config.js';
-import type { Fetcher } from './factory/Fetcher.js';
+import type { PartialFlow, Union } from '../flows/flows.types.js';
+import { LocalFetcher } from './factory/LocalFetcher.js';
+import { Fetcher, FetcherConfig } from './fetchers.types.js';
 
 // TODO: capire limit su file (extension? filesize?)
 
 @Injectable()
 export class FetchersService {
-  getFetcher(flow: PartialFlow): Fetcher | null {
-    const fetcher = FETCHERS_CONFIG[flow.union];
-    if (!fetcher) return null;
-    return new fetcher.fetcherClass(fetcher.config);
+  private readonly fetchers: Partial<Record<Union, Fetcher<FetcherConfig>>> = {
+    ediel: new LocalFetcher({
+      source: 'LOCAL',
+      basePath: '/files/metel',
+    }),
+    metel: new LocalFetcher({
+      source: 'LOCAL',
+      basePath: '/files/ediel',
+    }),
+  };
+
+  getFetcher(flow: PartialFlow): Fetcher<FetcherConfig> | null {
+    return this.fetchers[flow.union] ?? null;
   }
 }

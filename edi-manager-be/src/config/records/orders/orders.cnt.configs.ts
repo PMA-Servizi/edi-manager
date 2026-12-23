@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersCntFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_CNT_CONFIG: LineConfig<OrdersCntFields> = {
+export const ORDERS_CNT_CONFIG: TextLineConfig<OrdersCntFields> = {
   length: 36,
   identifier: LINES_IDENTIFIERS.SUMMARY_INFORMATION,
   fields: {

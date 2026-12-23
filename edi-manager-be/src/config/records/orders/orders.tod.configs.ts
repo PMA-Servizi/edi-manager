@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersTodFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_TOD_CONFIG: LineConfig<OrdersTodFields> = {
+export const ORDERS_TOD_CONFIG: TextLineConfig<OrdersTodFields> = {
   length: 152,
   identifier: LINES_IDENTIFIERS.DELIVERY_CONDITIONS,
   fields: {

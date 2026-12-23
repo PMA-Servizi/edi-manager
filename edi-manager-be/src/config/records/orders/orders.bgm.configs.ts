@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersBgmFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_BGM_CONFIG: LineConfig<OrdersBgmFields> = {
+export const ORDERS_BGM_CONFIG: TextLineConfig<OrdersBgmFields> = {
   length: 171,
   identifier: LINES_IDENTIFIERS.BEGIN_MESSAGE,
   fields: {

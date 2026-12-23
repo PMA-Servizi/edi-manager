@@ -1,53 +1,61 @@
-import {
-  CompleteLineData,
-  Line,
-  LineConfig,
-  LineDataMap,
-  LineIdentifier,
-} from '../lines/lines.types.js';
+import { EdiRecordType, LineIdentifier } from '../lines/lines.types.js';
 import { PartialMessage } from '../messages/messages.types.js';
-import { OrdersMessageData } from './factory/orders/orders.types.js';
+import {
+  OrdersLineDataMap,
+  OrdersMessageData,
+} from './factory/orders/orders.types.js';
 
 export interface TextMessage {
   lines: string[];
   fileId: string;
 }
 
-export interface MessageDataMap {
-  ANPROD: null;
-  DESADV: null;
+// Parsed message
+export interface ParsedMessageDataMap extends Partial<
+  Record<EdiRecordType, any>
+> {
   ORDERS: OrdersMessageData;
-  ORDRSP: null;
-  PACLIS: null;
-  SELLIN: null;
-  INVSUP: null;
-  ORDLIS: null;
-  REMADV: null;
-  INVRPT: null;
-  SLSRPT: null;
-  PRICAT: null;
-  NOTACC: null;
-  NOTADD: null;
-  ORDPRP: null;
+}
+export type ParsedMessageData =
+  ParsedMessageDataMap[keyof ParsedMessageDataMap];
+
+// Parsed line
+export interface ParsedLineDataMap extends Partial<Record<EdiRecordType, any>> {
+  ORDERS: OrdersLineDataMap;
+}
+export type ParsedLineData = ParsedLineDataMap[keyof ParsedLineDataMap];
+
+export type BaseLineDataValue = string | number | null | Date;
+export type BaseLineData = Record<string, BaseLineDataValue>;
+export type CompleteParsedLineData<T extends keyof ParsedLineDataMap> = {
+  [K in keyof ParsedLineDataMap[T] & LineIdentifier]: {
+    identifier: K;
+    data: ParsedLineDataMap[T][K];
+    position: number;
+  };
+}[keyof ParsedLineDataMap[T] & LineIdentifier];
+
+// Text line config
+export type TextLineFieldType =
+  | { slug: 'STRING'; in?: [string, ...string[]] }
+  | { slug: 'NUMBER'; decimals: number }
+  | { slug: 'DATE' }
+  | { slug: 'TIME' };
+
+export interface TextLineFieldConfig {
+  start: number;
+  length: number;
+  required: boolean;
+  type: TextLineFieldType;
+  slug: string;
 }
 
-export type EdiRecordType = keyof MessageDataMap;
-export type MessageData = MessageDataMap[EdiRecordType];
+export interface TextLineConfig<T extends string> {
+  length: number;
+  identifier: LineIdentifier;
+  fields: Record<T, TextLineFieldConfig>;
+}
 
-export interface IParser<TMap extends LineDataMap> {
-  recordConfig: {
-    [K in keyof TMap & LineIdentifier]: LineConfig<
-      Extract<keyof TMap[K], string>
-    >;
-  }[keyof TMap & LineIdentifier][];
-  possibleLines: string[];
-  ediRecordType: EdiRecordType;
-  getMessages(fileId: string, content: string): TextMessage[];
-  parseMessage(message: PartialMessage): Promise<MessageData>;
-  parseLine<K extends keyof TMap & LineIdentifier>(
-    line: Line,
-    config: LineConfig<Extract<keyof TMap[K], string>>,
-    identifier: LineIdentifier,
-  ): TMap[K];
-  parseLines(lines: Line[]): CompleteLineData<TMap>[];
+export interface Parser {
+  parseMessage(message: PartialMessage): Promise<ParsedMessageData>;
 }

@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersNaiFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_NAI_CONFIG: LineConfig<OrdersNaiFields> = {
+export const ORDERS_NAI_CONFIG: TextLineConfig<OrdersNaiFields> = {
   length: 305,
   identifier: LINES_IDENTIFIERS.HOLDER_INFORMATION,
   fields: {

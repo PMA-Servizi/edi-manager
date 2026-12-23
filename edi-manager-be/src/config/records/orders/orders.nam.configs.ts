@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersNamFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_NAM_CONFIG: LineConfig<OrdersNamFields> = {
+export const ORDERS_NAM_CONFIG: TextLineConfig<OrdersNamFields> = {
   length: 305,
   identifier: LINES_IDENTIFIERS.DELIVERY_WAREHOUSE_INFORMATION,
   fields: {

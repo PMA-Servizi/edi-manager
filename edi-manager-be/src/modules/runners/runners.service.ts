@@ -9,6 +9,7 @@ import {
   RunRetryError,
 } from '@/shared/errors.js';
 import { Run } from '../runs/runs.types.js';
+import { WritersService } from '../writers/writers.service.js';
 
 // TODO: capire clean up jobs per pulizia entità dopo un tot
 
@@ -18,13 +19,14 @@ export class RunnersService {
     private readonly fetchersService: FetchersService,
     private readonly parsersService: ParsersService,
     private readonly filesService: FilesService,
+    private readonly writersService: WritersService,
   ) {}
 
   async checkFlowImplementation(flow: PartialFlow) {
     if (flow.operation === 'download') {
       if (!this.fetchersService.getFetcher(flow)) return false;
       if (!this.parsersService.getParser(flow)) return false;
-      // TODO: complete check with other factories
+      if (!this.writersService.getWriter(flow)) return false;
     } else {
       // TODO: complete check with other factories
     }

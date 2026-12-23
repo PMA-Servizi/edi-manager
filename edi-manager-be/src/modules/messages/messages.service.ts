@@ -14,10 +14,8 @@ import {
   LineParsingError,
   MessageParsingError,
 } from '@/shared/errors.js';
-import { LineDataMap } from '../lines/lines.types.js';
-import { Parser } from '../parsers/factory/Parser.js';
 import { PartialFile } from '../files/files.types.js';
-import { TextMessage } from '../parsers/parsers.types.js';
+import { Parser, TextMessage } from '../parsers/parsers.types.js';
 import { LinesService } from '../lines/lines.service.js';
 
 @Injectable()
@@ -61,14 +59,14 @@ export class MessagesService {
     return await this.messagesRepository.updateMessageContent(messageId, body);
   }
 
-  async elaborateTextMessage<TMap extends LineDataMap>({
+  async elaborateTextMessage({
     textMessage,
     file,
     parser,
   }: {
     textMessage: TextMessage;
     file: PartialFile;
-    parser: Parser<TMap>;
+    parser: Parser;
   }) {
     const message = await this.createMessage({
       fileId: file.id,
@@ -77,12 +75,12 @@ export class MessagesService {
     await this.elaborateMessage({ message, parser });
   }
 
-  async elaborateMessage<TMap extends LineDataMap>({
+  async elaborateMessage({
     message,
     parser,
   }: {
     message: Message;
-    parser: Parser<TMap>;
+    parser: Parser;
   }) {
     // TODO: capire dove salvare skippedMessages
     const messageErrors: MessageParsingError[] = [];

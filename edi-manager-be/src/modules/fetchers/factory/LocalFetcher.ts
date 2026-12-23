@@ -1,22 +1,16 @@
 import type { PartialFlow } from '@/modules/flows/flows.types.js';
 import type {
-  IFetcher,
+  Fetcher,
   LocalFetcherConfig,
   TextFile,
 } from '../fetchers.types.js';
-import { Fetcher } from './Fetcher.js';
 import { FlowExecutionError } from '@/shared/errors.js';
 import { readFile, readdir } from 'fs/promises';
 
-export class LocalFetcher
-  extends Fetcher
-  implements IFetcher<LocalFetcherConfig>
-{
+export class LocalFetcher implements Fetcher<LocalFetcherConfig> {
   readonly baseLocalPath: string = '/app';
 
-  constructor(readonly config: LocalFetcherConfig) {
-    super();
-  }
+  constructor(readonly config: LocalFetcherConfig) {}
 
   async fetchFiles(flow: PartialFlow): Promise<TextFile[]> {
     const files: TextFile[] = [];

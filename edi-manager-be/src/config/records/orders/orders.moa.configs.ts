@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersMoaFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_MOA_CONFIG: LineConfig<OrdersMoaFields> = {
+export const ORDERS_MOA_CONFIG: TextLineConfig<OrdersMoaFields> = {
   length: 24,
   identifier: LINES_IDENTIFIERS.AMOUNT_INFORMATION,
   fields: {

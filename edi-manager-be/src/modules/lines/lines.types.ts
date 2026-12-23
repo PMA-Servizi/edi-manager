@@ -1,3 +1,5 @@
+import { TextLineConfig } from '../parsers/parsers.types.js';
+
 export type LineIdentifier =
   | 'BGM'
   | 'RFF'
@@ -24,36 +26,22 @@ export type LineIdentifier =
   | 'MOA'
   | 'CNT';
 
-export interface LineConfig<T extends string> {
-  length: number;
-  identifier: LineIdentifier;
-  fields: Record<T, LineFieldConfig>;
-}
-
-export type BaseLineDataValue = string | number | null | Date;
-export type BaseLineData = Record<string, BaseLineDataValue>;
-export type LineDataMap = Partial<Record<LineIdentifier, BaseLineData>>;
-export type CompleteLineData<TMap extends LineDataMap> = {
-  [K in keyof TMap & LineIdentifier]: {
-    identifier: K;
-    data: TMap[K];
-    position: number;
-  };
-}[keyof TMap & LineIdentifier];
-
-export type LineFieldType =
-  | { slug: 'STRING'; in?: [string, ...string[]] }
-  | { slug: 'NUMBER'; decimals: number }
-  | { slug: 'DATE' }
-  | { slug: 'TIME' };
-
-export interface LineFieldConfig {
-  start: number;
-  length: number;
-  required: boolean;
-  type: LineFieldType;
-  slug: string;
-}
+export type EdiRecordType =
+  | 'ANPROD'
+  | 'DESADV'
+  | 'ORDERS'
+  | 'ORDRSP'
+  | 'PACLIS'
+  | 'SELLIN'
+  | 'INVSUP'
+  | 'ORDLIS'
+  | 'REMADV'
+  | 'INVRPT'
+  | 'SLSRPT'
+  | 'PRICAT'
+  | 'NOTACC'
+  | 'NOTADD'
+  | 'ORDPRP';
 
 export type LineStatus =
   'success' | 'fail' | 'skipped' | 'processing' | 'edited';
@@ -74,7 +62,7 @@ export interface CompleteLine<T extends string> {
   status: LineStatus;
   position: number;
   errorMessages: readonly string[] | null;
-  config: LineConfig<T>;
+  config: TextLineConfig<T>;
 }
 
 export interface CreateLinesBody {

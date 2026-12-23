@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersNabFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_NAB_CONFIG: LineConfig<OrdersNabFields> = {
+export const ORDERS_NAB_CONFIG: TextLineConfig<OrdersNabFields> = {
   length: 305,
   identifier: LINES_IDENTIFIERS.BUYER_INFORMATION,
   fields: {

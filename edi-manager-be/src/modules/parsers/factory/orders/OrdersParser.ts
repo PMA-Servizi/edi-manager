@@ -1,14 +1,26 @@
 import { Message } from '@/modules/messages/messages.types.js';
-import { Parser } from '../Parser.js';
-import { OrdersLineDataMap, OrdersMessageData } from './orders.types.js';
+import { OrdersMessageData } from './orders.types.js';
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
 import { MessageParsingError } from '@/shared/errors.js';
 import { LineReader } from '@/helpers/LineReader.js';
+import { Injectable } from '@nestjs/common';
+import { Parser } from '../../parsers.types.js';
+import { SharedParser } from '../SharedParser.js';
+import { PARSERS_CONFIG } from '../../parsers.config.js';
 
-export class OrdersParser extends Parser<OrdersLineDataMap> {
+@Injectable()
+export class OrdersParser implements Parser {
+  constructor(private readonly sharedParser: SharedParser) {}
+
   async parseMessage(message: Message): Promise<OrdersMessageData> {
-    const linesData = this.parseLines(message.lines);
-    const lineReader = new LineReader<OrdersLineDataMap>(linesData);
+    const configs = PARSERS_CONFIG.ORDERS;
+    if (!configs)
+      throw new MessageParsingError(
+        `Messaggio ${message.id} invalido: configurazioni per ORDERS mancanti`,
+      );
+
+    const linesData = this.sharedParser.parseLines(message.lines, 'ORDERS');
+    const lineReader = new LineReader<'ORDERS'>(linesData);
 
     const beginMessage = lineReader.getLinesDataItem({
       identifier: LINES_IDENTIFIERS.BEGIN_MESSAGE,

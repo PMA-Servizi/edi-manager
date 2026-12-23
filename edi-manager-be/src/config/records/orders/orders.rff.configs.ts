@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersRffFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_RFF_CONFIG: LineConfig<OrdersRffFields> = {
+export const ORDERS_RFF_CONFIG: TextLineConfig<OrdersRffFields> = {
   length: 170,
   identifier: LINES_IDENTIFIERS.FACULTATIVE_RECORD_INFORMATION,
   fields: {

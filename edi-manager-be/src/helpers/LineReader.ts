@@ -1,118 +1,120 @@
+import { LineIdentifier } from '@/modules/lines/lines.types.js';
 import {
-  CompleteLineData,
-  LineDataMap,
-  LineIdentifier,
-} from '@/modules/lines/lines.types.js';
+  CompleteParsedLineData,
+  ParsedLineDataMap,
+} from '@/modules/parsers/parsers.types.js';
 
-type SingleSearchOptions<TMap extends LineDataMap> = {
-  identifier: keyof TMap & LineIdentifier;
+type SingleSearchOptions<T extends keyof ParsedLineDataMap> = {
+  identifier: keyof ParsedLineDataMap[T] & LineIdentifier;
   errorOnNotFound?: Error;
 };
 type SingleSearchResult<
-  TMap extends LineDataMap,
-  C extends SingleSearchOptions<TMap>,
+  T extends keyof ParsedLineDataMap,
+  C extends SingleSearchOptions<T>,
 > = C extends { errorOnNotFound: Error }
-  ? TMap[C['identifier']]
-  : TMap[C['identifier']] | null;
+  ? ParsedLineDataMap[T][C['identifier']]
+  : ParsedLineDataMap[T][C['identifier']] | null;
 
-type ArraySearchOptions<TMap extends LineDataMap> = {
-  identifier: keyof TMap & LineIdentifier;
+type ArraySearchOptions<T extends keyof ParsedLineDataMap> = {
+  identifier: keyof ParsedLineDataMap[T] & LineIdentifier;
   errorOnEmpty?: Error;
 };
 type ArraySearchResult<
-  TMap extends LineDataMap,
-  C extends ArraySearchOptions<TMap>,
+  T extends keyof ParsedLineDataMap,
+  C extends ArraySearchOptions<T>,
 > = C extends { errorOnEmpty: Error }
-  ? TMap[C['identifier']][]
-  : TMap[C['identifier']][] | null;
+  ? ParsedLineDataMap[T][C['identifier']][]
+  : ParsedLineDataMap[T][C['identifier']][] | null;
 
-type LinesDataGroupChildConfiguration<TMap extends LineDataMap> = {
-  identifier: keyof TMap & LineIdentifier;
+type LinesDataGroupChildConfiguration<T extends keyof ParsedLineDataMap> = {
+  identifier: keyof ParsedLineDataMap[T] & LineIdentifier;
   multiple: boolean;
-  stopOn?: (keyof TMap & LineIdentifier)[];
-  children?: Record<string, LinesDataGroupChildConfiguration<TMap>>;
+  stopOn?: (keyof ParsedLineDataMap[T] & LineIdentifier)[];
+  children?: Record<string, LinesDataGroupChildConfiguration<T>>;
 };
 type ChildGroupResult<
-  TMap extends LineDataMap,
-  C extends LinesDataGroupChildConfiguration<TMap>,
+  T extends keyof ParsedLineDataMap,
+  C extends LinesDataGroupChildConfiguration<T>,
 > = C extends {
   children: infer Ch extends Record<
     string,
-    LinesDataGroupChildConfiguration<TMap>
+    LinesDataGroupChildConfiguration<T>
   >;
 }
-  ? TMap[C['identifier']] & { [K in keyof Ch]: ChildResult<TMap, Ch[K]> }
-  : TMap[C['identifier']];
+  ? ParsedLineDataMap[T][C['identifier']] & {
+      [K in keyof Ch]: ChildResult<T, Ch[K]>;
+    }
+  : ParsedLineDataMap[T][C['identifier']];
 type ChildResult<
-  TMap extends LineDataMap,
-  C extends LinesDataGroupChildConfiguration<TMap>,
+  T extends keyof ParsedLineDataMap,
+  C extends LinesDataGroupChildConfiguration<T>,
 > = C['multiple'] extends true
-  ? ChildGroupResult<TMap, C>[] | null
-  : ChildGroupResult<TMap, C> | null;
+  ? ChildGroupResult<T, C>[] | null
+  : ChildGroupResult<T, C> | null;
 
-type SingleGroupSearchOptions<TMap extends LineDataMap> = {
-  identifier: keyof TMap & LineIdentifier;
+type SingleGroupSearchOptions<T extends keyof ParsedLineDataMap> = {
+  identifier: keyof ParsedLineDataMap[T] & LineIdentifier;
   errorOnNotFound?: Error;
-  children: Record<string, LinesDataGroupChildConfiguration<TMap>>;
+  children: Record<string, LinesDataGroupChildConfiguration<T>>;
 };
 type SingleGroupSearchResult<
-  TMap extends LineDataMap,
-  C extends SingleGroupSearchOptions<TMap>,
+  T extends keyof ParsedLineDataMap,
+  C extends SingleGroupSearchOptions<T>,
 > = C extends { errorOnNotFound: Error }
-  ? TMap[C['identifier']] & {
-      [K in keyof C['children']]: ChildResult<TMap, C['children'][K]>;
+  ? ParsedLineDataMap[T][C['identifier']] & {
+      [K in keyof C['children']]: ChildResult<T, C['children'][K]>;
     }
-  : | (TMap[C['identifier']] & {
-        [K in keyof C['children']]: ChildResult<TMap, C['children'][K]>;
+  : | (ParsedLineDataMap[T][C['identifier']] & {
+        [K in keyof C['children']]: ChildResult<T, C['children'][K]>;
       })
     | null;
 
-type ArrayGroupSearchOptions<TMap extends LineDataMap> = {
-  identifier: keyof TMap & LineIdentifier;
+type ArrayGroupSearchOptions<T extends keyof ParsedLineDataMap> = {
+  identifier: keyof ParsedLineDataMap[T] & LineIdentifier;
   errorOnEmpty?: Error;
-  children: Record<string, LinesDataGroupChildConfiguration<TMap>>;
+  children: Record<string, LinesDataGroupChildConfiguration<T>>;
 };
 type ArrayGroupSearchResult<
-  TMap extends LineDataMap,
-  C extends ArrayGroupSearchOptions<TMap>,
+  T extends keyof ParsedLineDataMap,
+  C extends ArrayGroupSearchOptions<T>,
 > = C extends { errorOnEmpty: Error }
-  ? (TMap[C['identifier']] & {
-      [K in keyof C['children']]: ChildResult<TMap, C['children'][K]>;
+  ? (ParsedLineDataMap[T][C['identifier']] & {
+      [K in keyof C['children']]: ChildResult<T, C['children'][K]>;
     })[]
-  : | (TMap[C['identifier']] & {
-        [K in keyof C['children']]: ChildResult<TMap, C['children'][K]>;
+  : | (ParsedLineDataMap[T][C['identifier']] & {
+        [K in keyof C['children']]: ChildResult<T, C['children'][K]>;
       })[]
     | null;
 
-export class LineReader<TMap extends LineDataMap> {
-  constructor(readonly linesData: CompleteLineData<TMap>[]) {}
+export class LineReader<T extends keyof ParsedLineDataMap> {
+  constructor(readonly linesData: CompleteParsedLineData<T>[]) {}
 
-  getLinesDataItem<C extends SingleSearchOptions<TMap>>({
+  getLinesDataItem<C extends SingleSearchOptions<T>>({
     identifier,
     errorOnNotFound,
-  }: C): SingleSearchResult<TMap, C> {
+  }: C): SingleSearchResult<T, C> {
     const item =
       this.linesData.find((line) => line.identifier === identifier)?.data ??
       null;
     if (errorOnNotFound && !item) throw errorOnNotFound;
-    return item as SingleSearchResult<TMap, C>;
+    return item as SingleSearchResult<T, C>;
   }
 
-  getLinesDataArray<C extends ArraySearchOptions<TMap>>({
+  getLinesDataArray<C extends ArraySearchOptions<T>>({
     identifier,
     errorOnEmpty,
-  }: C): ArraySearchResult<TMap, C> {
+  }: C): ArraySearchResult<T, C> {
     const items = this.linesData
       .filter((line) => line.identifier === identifier)
       .map((item) => item.data);
     if (items.length === 0 && errorOnEmpty) throw errorOnEmpty;
 
-    return (items.length ? items : null) as ArraySearchResult<TMap, C>;
+    return (items.length ? items : null) as ArraySearchResult<T, C>;
   }
 
   private buildLinesDataGroup(
     index: number,
-    children: Record<string, LinesDataGroupChildConfiguration<TMap>>,
+    children: Record<string, LinesDataGroupChildConfiguration<T>>,
   ): Record<string, unknown> {
     const childrenData = {} as Record<string, unknown>;
 
@@ -154,11 +156,11 @@ export class LineReader<TMap extends LineDataMap> {
     return childrenData;
   }
 
-  getLinesDataGroup<C extends SingleGroupSearchOptions<TMap>>({
+  getLinesDataGroup<C extends SingleGroupSearchOptions<T>>({
     identifier,
     errorOnNotFound,
     children,
-  }: C): SingleGroupSearchResult<TMap, C> {
+  }: C): SingleGroupSearchResult<T, C> {
     const itemIndex = this.linesData.findIndex(
       (line) => line.identifier === identifier,
     );
@@ -170,14 +172,14 @@ export class LineReader<TMap extends LineDataMap> {
             ...this.linesData[itemIndex].data,
             ...this.buildLinesDataGroup(itemIndex, children),
           };
-    return result as SingleGroupSearchResult<TMap, C>;
+    return result as SingleGroupSearchResult<T, C>;
   }
 
-  getLinesDataGroupArray<C extends ArrayGroupSearchOptions<TMap>>({
+  getLinesDataGroupArray<C extends ArrayGroupSearchOptions<T>>({
     identifier,
     errorOnEmpty,
     children,
-  }: C): ArrayGroupSearchResult<TMap, C> {
+  }: C): ArrayGroupSearchResult<T, C> {
     const result = [];
 
     for (const [itemIndex, item] of this.linesData.entries()) {
@@ -193,6 +195,6 @@ export class LineReader<TMap extends LineDataMap> {
 
     if (!result.length && errorOnEmpty) throw errorOnEmpty;
 
-    return (result.length ? result : null) as ArrayGroupSearchResult<TMap, C>;
+    return (result.length ? result : null) as ArrayGroupSearchResult<T, C>;
   }
 }

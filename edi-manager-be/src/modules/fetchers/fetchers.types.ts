@@ -18,7 +18,7 @@ export interface TextFile {
   source: keyof FetcherConfigMap;
 }
 
-export interface IFetcher<T> {
+export interface Fetcher<T> {
   config: T;
   fetchFiles(flow: PartialFlow): Promise<TextFile[]>;
 }

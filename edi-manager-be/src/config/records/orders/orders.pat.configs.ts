@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersPatFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_PAT_CONFIG: LineConfig<OrdersPatFields> = {
+export const ORDERS_PAT_CONFIG: TextLineConfig<OrdersPatFields> = {
   length: 198,
   identifier: LINES_IDENTIFIERS.PAYMENT_INFORMATION,
   fields: {

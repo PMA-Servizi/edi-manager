@@ -1,8 +1,8 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { LineConfig } from '@/modules/lines/lines.types.js';
 import { OrdersNacFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
-export const ORDERS_NAC_CONFIG: LineConfig<OrdersNacFields> = {
+export const ORDERS_NAC_CONFIG: TextLineConfig<OrdersNacFields> = {
   length: 305,
   identifier: LINES_IDENTIFIERS.INTERMEDIATE_COLLECTION_POINT_INFORMATION,
   fields: {

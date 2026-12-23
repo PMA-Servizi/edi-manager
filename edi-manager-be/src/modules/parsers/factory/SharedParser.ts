@@ -1,72 +1,34 @@
-import { PartialMessage } from '@/modules/messages/messages.types.js';
-import {
-  EdiRecordType,
-  IParser,
-  MessageData,
-  TextMessage,
-} from '../parsers.types.js';
-import {
-  END_OF_LINE_CHARACTER,
-  LINES_IDENTIFIERS,
-} from '@/modules/lines/lines.constants.js';
+import { Line, LineIdentifier } from '@/modules/lines/lines.types.js';
 import { LineParsingError, MessageParsingError } from '@/shared/errors.js';
-import {
-  BaseLineDataValue,
-  CompleteLineData,
-  Line,
-  LineConfig,
-  LineDataMap,
-  LineFieldConfig,
-  LineIdentifier,
-} from '@/modules/lines/lines.types.js';
+import { Injectable } from '@nestjs/common';
 import {
   generateLineFieldSchema,
   generateLineSchema,
 } from '../parsers.utils.js';
+import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
 import { convertToDate, convertToMinutes } from '@/utils/dates.utils.js';
+import type {
+  BaseLineDataValue,
+  CompleteParsedLineData,
+  ParsedLineDataMap,
+  TextLineFieldConfig,
+} from '../parsers.types.js';
+import { PARSERS_CONFIG } from '../parsers.config.js';
 
-export abstract class Parser<
-  TMap extends LineDataMap,
-> implements IParser<TMap> {
-  constructor(
-    readonly recordConfig: {
-      [K in keyof TMap & LineIdentifier]: LineConfig<
-        Extract<keyof TMap[K], string>
-      >;
-    }[keyof TMap & LineIdentifier][],
-    readonly possibleLines: string[],
-    readonly ediRecordType: EdiRecordType,
-  ) {}
-
-  getMessages(fileId: string, content: string): TextMessage[] {
-    const lines = content
-      .split(END_OF_LINE_CHARACTER)
-      .filter((line) => !!line.trim());
-    const messages: TextMessage[] = [];
-    let messageLines = [];
-    for (const line of lines) {
-      if (line.startsWith(LINES_IDENTIFIERS.BEGIN_MESSAGE)) {
-        if (messageLines.length) {
-          messages.push({
-            lines: messageLines,
-            fileId: fileId,
-          });
-          messageLines = [];
-        }
-        messageLines.push(line);
-      } else if (messageLines.length) messageLines.push(line);
-    }
-
-    messages.push({
-      lines: messageLines,
-      fileId: fileId,
-    });
-    return messages;
-  }
-
-  parseLine<K extends keyof TMap & LineIdentifier>(line: Line): TMap[K] {
+@Injectable()
+export class SharedParser {
+  parseLine<T extends keyof ParsedLineDataMap>(
+    line: Line,
+    ediRecordType: T,
+  ): CompleteParsedLineData<T> {
     const identifier = line.content.slice(0, 3) as LineIdentifier;
-    const config = this.recordConfig.find(
+    const configs = PARSERS_CONFIG[ediRecordType];
+    if (!configs)
+      throw new LineParsingError(
+        `Impossibile parsare riga: non trovata configurazione per ${ediRecordType}`,
+        line.id,
+      );
+    const config = configs.recordConfig.find(
       (conf) => conf.identifier === identifier,
     );
     if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
@@ -74,30 +36,33 @@ export abstract class Parser<
         `Identificatore di linea ${identifier} non riconosciuto`,
         line.id,
       );
-    if (!this.possibleLines.includes(identifier))
+    if (!configs.possibleLines.includes(identifier))
       throw new LineParsingError(
-        `Identificatore di linea ${identifier} non valido per un record ${this.ediRecordType}`,
+        `Identificatore di linea ${identifier} non valido per un record ${ediRecordType}`,
         line.id,
       );
     if (!config)
       throw new LineParsingError(
-        `Identificatore di linea ${identifier} non implementato per il record ${this.ediRecordType}`,
+        `Identificatore di linea ${identifier} non implementato per il record ${ediRecordType}`,
         line.id,
       );
+
+    const parsingErrors: LineParsingError[] = [];
 
     const lineSchema = generateLineSchema(config, line);
     const lineParse = lineSchema.safeParse(line.content);
     if (!lineParse.success)
-      throw new LineParsingError(
-        'Errore nel parsing della riga',
-        line.id,
-        lineParse.error.issues.map(
-          (issue) => new LineParsingError(issue.message, line.id),
+      parsingErrors.push(
+        new LineParsingError(
+          'Errore nel parsing della riga',
+          line.id,
+          lineParse.error.issues.map(
+            (issue) => new LineParsingError(issue.message, line.id),
+          ),
         ),
       );
 
-    const parsingErrors: LineParsingError[] = [];
-    const configEntries = Object.entries<LineFieldConfig>(config.fields);
+    const configEntries = Object.entries<TextLineFieldConfig>(config.fields);
     const messageData = Object.fromEntries<BaseLineDataValue>(
       configEntries.map((entry) => {
         const [fieldName, fieldConfig] = entry;
@@ -174,47 +139,22 @@ export abstract class Parser<
       );
     }
 
-    return messageData;
+    return {
+      identifier,
+      data: messageData,
+      position: line.position,
+    } as CompleteParsedLineData<T>;
   }
 
-  parseLines(lines: Line[]): CompleteLineData<TMap>[] {
-    const lineData: CompleteLineData<TMap>[] = [];
+  parseLines<T extends keyof ParsedLineDataMap>(
+    lines: Line[],
+    ediRecordType: T,
+  ): CompleteParsedLineData<T>[] {
+    const lineData: CompleteParsedLineData<T>[] = [];
     const errors: LineParsingError[] = [];
     for (const line of lines) {
       try {
-        const identifier = line.content.slice(0, 3) as LineIdentifier;
-        const config = this.recordConfig.find(
-          (conf) => conf.identifier === identifier,
-        );
-        if (!Object.values(LINES_IDENTIFIERS).includes(identifier))
-          throw new LineParsingError(
-            `Identificatore di linea ${identifier} non riconosciuto`,
-            line.id,
-          );
-        if (!this.possibleLines.includes(identifier))
-          throw new LineParsingError(
-            `Identificatore di linea ${identifier} non valido per un record ${this.ediRecordType}`,
-            line.id,
-          );
-        if (!config)
-          throw new LineParsingError(
-            `Identificatore di linea ${identifier} non implementato per il record ${this.ediRecordType}`,
-            line.id,
-          );
-
-        const lineSchema = generateLineSchema(config, line);
-        const lineParse = lineSchema.safeParse(line.content);
-        if (!lineParse.success)
-          throw new LineParsingError(
-            lineParse.error.issues[0].message,
-            line.id,
-          );
-
-        lineData.push({
-          identifier,
-          data: this.parseLine(line),
-          position: line.position,
-        } as CompleteLineData<TMap>);
+        lineData.push(this.parseLine(line, ediRecordType));
       } catch (err) {
         if (err instanceof LineParsingError)
           if (err.errors) {
@@ -230,6 +170,4 @@ export abstract class Parser<
       );
     return lineData;
   }
-
-  abstract parseMessage(message: PartialMessage): Promise<MessageData>;
 }

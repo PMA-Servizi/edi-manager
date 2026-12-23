@@ -3,7 +3,7 @@ import { CreateFlowSchema, UpdateFlowSchema } from './flows.schemas.js';
 import type { Company } from '../companies/companies.types.js';
 import type { Customer } from '../customers/customers.types.js';
 import type { MiniRun } from '../runs/runs.types.js';
-import { EdiRecordType } from '../parsers/parsers.types.js';
+import { EdiRecordType } from '../lines/lines.types.js';
 
 export type Union = 'metel' | 'ediel';
 export type EdiOperation = 'download' | 'upload';

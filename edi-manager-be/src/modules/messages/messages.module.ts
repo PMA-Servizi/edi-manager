@@ -3,10 +3,11 @@ import { MessagesService } from './messages.service.js';
 import { MessagesRepository } from './messages.repository.js';
 import { MessagesController } from './messages.controller.js';
 import { LinesModule } from '../lines/lines.module.js';
+import { ParsersModule } from '../parsers/parsers.module.js';
 
 @Module({
   controllers: [MessagesController],
-  imports: [LinesModule],
+  imports: [LinesModule, ParsersModule],
   providers: [MessagesService, MessagesRepository],
   exports: [MessagesService],
 })
