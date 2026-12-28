@@ -125,6 +125,7 @@ export class FilesService {
           parser,
           writer,
           flow,
+          file,
         });
       } catch (err) {
         if (err instanceof FileParsingError) {

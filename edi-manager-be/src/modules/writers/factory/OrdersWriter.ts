@@ -11,6 +11,7 @@ import { DbUtilsService } from '@/modules/dbUtils/dbUtils.service.js';
 import { PidocTx } from '@/prisma-pidoc/pidocDb.js';
 import { CreatePidocOdvBody } from '@/modules/pidoc/pidocOdv/pidocOdv.types.js';
 import { Flow } from '@/modules/flows/flows.types.js';
+import { PartialFile } from '@/modules/files/files.types.js';
 
 @Injectable()
 export class OrdersWriter implements Writer {
@@ -24,11 +25,12 @@ export class OrdersWriter implements Writer {
   async writeMessageData(
     messageData: OrdersMessageData,
     flow: Flow,
+    file: PartialFile,
   ): Promise<void> {
     const { sender, receiver } = await this.validateMessage(messageData, flow);
 
     await this.dbUtilsSerivce.runPidocTransaction(async (tx) => {
-      await this.insertPiOdv(tx, messageData);
+      await this.insertPiOdv(tx, messageData, sender, file);
       await this.insertPiOdvTesti(tx, messageData);
       await this.insertPiOdvPartner(tx, messageData);
       for (const article of messageData.messageLines) {
@@ -70,11 +72,55 @@ export class OrdersWriter implements Writer {
     return { receiver, sender };
   }
 
-  async insertPiOdv(tx: PidocTx, messageData: OrdersMessageData) {
+  async insertPiOdv(
+    tx: PidocTx,
+    messageData: OrdersMessageData,
+    sender: Company,
+    file: PartialFile,
+  ) {
     // TODO:
     // verificare se receiver.ediCode va transcodato (capire a quali entità si riferiscono i transcode)
     // verificare se buyer.ediCode va transcodato (capire a quali entità si riferiscono i transcode)
-    // ... continuare
+    // verificare se per leroymerlin è fondamentale togliere IT dal nome del file edi
+    // verificare se flag 3 per nuovi ordini è corretto se viene ignorato. Non basta non fare la run? Perchè creare l'ordine comunque?
+
+    const deliveryDate =
+      messageData.deliveryDate.secondaryDeliveryDateType === '063' &&
+      messageData.deliveryDate.secondaryDeliveryDate !== null
+        ? messageData.deliveryDate.deliveryDate
+        : (messageData.deliveryDate.secondaryDeliveryDate as Date);
+
+    const isPromo = messageData.record?.promotionalFlag === 'P';
+    const orderReason = isPromo ? 'ZCE' : '';
+
+    const notes = messageData.messageLines
+      .map((line) => line?.notes?.notes)
+      .join('');
+
+    const isCustomOrder =
+      isPromo ||
+      notes.includes('DIGITAL STORE') ||
+      messageData.record?.referenceOrderId?.includes(' di ');
+    const sellOrderType = isCustomOrder ? 'Y020' : 'Y002';
+
+    const body: CreatePidocOdvBody = {
+      documentId: messageData.beginMessage.documentId,
+      documentDate: messageData.beginMessage.date,
+      commercialOrganization: sender.commercialOrganization,
+      distributionChannel: sender.distributionChannel,
+      commoditySector: sender.commoditySector,
+      currency: 'EUR',
+      deliveryPriority: '01',
+      paymentTerms: '',
+      attribution: '',
+      deliveryDate,
+      billingDate: null,
+      pidocImportFlag: 0,
+      ediFilename: file.filename,
+      orderReason,
+      sellOrderType,
+    };
+    await this.pidocOdvService.createPidocOdv(body, tx);
   }
   async insertPiOdvTesti(tx: PidocTx, messageData: OrdersMessageData) {
     // TODO

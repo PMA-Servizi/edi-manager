@@ -79,7 +79,7 @@ export class MessagesService {
       fileId: file.id,
       lines: textMessage.lines,
     });
-    await this.elaborateMessage({ message, parser, writer, flow });
+    await this.elaborateMessage({ message, parser, writer, flow, file });
   }
 
   async elaborateMessage({
@@ -87,17 +87,19 @@ export class MessagesService {
     parser,
     writer,
     flow,
+    file,
   }: {
     message: Message;
     parser: Parser;
     writer: Writer;
     flow: Flow;
+    file: PartialFile;
   }) {
     const messageErrors: MessageParsingError[] = [];
 
     try {
       const messageData = await parser.parseMessage(message);
-      await writer.writeMessageData(messageData, flow);
+      await writer.writeMessageData(messageData, flow, file);
     } catch (err) {
       if (err instanceof MessageSkipError) {
         await this.messagesRepository.updateMessage(message.id, {
