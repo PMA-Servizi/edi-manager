@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import {
   CreatePidocOdvBody,
   CreatePidocOdvBodyMapped,
+  CreatePidocOdvTestiBody,
+  CreatePidocOdvTestiBodyMapped,
 } from './pidocOdv.types.js';
 import { toFormattedDate } from '@/utils/dates.utils.js';
 
 @Injectable()
 export class PidocOdvMapper {
-  toDbBody(body: CreatePidocOdvBody): CreatePidocOdvBodyMapped {
+  odvToDbBody(body: CreatePidocOdvBody): CreatePidocOdvBodyMapped {
     return {
       belnr001: body.documentId,
       datum012: toFormattedDate(body.documentDate),
@@ -24,6 +26,17 @@ export class PidocOdvMapper {
       zuonr: body.attribution,
       flgImport: body.pidocImportFlag,
       cEdiFile: body.ediFilename,
+      cInsertDate: new Date(),
+    };
+  }
+
+  odvTestiToDbBody(
+    body: CreatePidocOdvTestiBody,
+  ): CreatePidocOdvTestiBodyMapped {
+    return {
+      fkOdv: body.orderNumber,
+      tdid: body.note,
+      tdline: body.note,
       cInsertDate: new Date(),
     };
   }

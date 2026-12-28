@@ -22,3 +22,12 @@ export const convertToMinutes = (formattedTime: string): number => {
 export const toFormattedDate = (date: Date): string => {
   return `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
 };
+
+export const toItalianDate = (date: Date): string => {
+  const formatter = new Intl.DateTimeFormat('it-IT', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  return formatter.format(date);
+};

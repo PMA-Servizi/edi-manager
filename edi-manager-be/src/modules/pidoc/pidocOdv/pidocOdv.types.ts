@@ -1,3 +1,9 @@
+import { Models } from '@/prisma-pidoc/contract.js';
+import { Scalars } from '@prisma/orm-postgres/components';
+
+export type PiOdv = Scalars<Models.public_PiOdv>;
+export type PiOdvTesti = Scalars<Models.public_PiOdvTesti>;
+
 export interface CreatePidocOdvBodyMapped {
   belnr001: string;
   datum012: string;
@@ -33,4 +39,16 @@ export interface CreatePidocOdvBody {
   deliveryDate: Date;
   pidocImportFlag: number;
   ediFilename: string;
+}
+
+export interface CreatePidocOdvTestiBodyMapped {
+  fkOdv: number;
+  tdid: string;
+  tdline: string;
+  cInsertDate: Date;
+}
+export interface CreatePidocOdvTestiBody {
+  orderNumber: number;
+  noteType: 'ZT10' | 'Y001';
+  note: string;
 }

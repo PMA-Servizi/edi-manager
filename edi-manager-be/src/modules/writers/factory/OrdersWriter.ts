@@ -9,9 +9,13 @@ import { Company } from '@/modules/companies/companies.types.js';
 import { Customer } from '@/modules/customers/customers.types.js';
 import { DbUtilsService } from '@/modules/dbUtils/dbUtils.service.js';
 import { PidocTx } from '@/prisma-pidoc/pidocDb.js';
-import { CreatePidocOdvBody } from '@/modules/pidoc/pidocOdv/pidocOdv.types.js';
+import {
+  CreatePidocOdvBody,
+  PiOdv,
+} from '@/modules/pidoc/pidocOdv/pidocOdv.types.js';
 import { Flow } from '@/modules/flows/flows.types.js';
 import { PartialFile } from '@/modules/files/files.types.js';
+import { toItalianDate } from '@/utils/dates.utils.js';
 
 @Injectable()
 export class OrdersWriter implements Writer {
@@ -30,8 +34,8 @@ export class OrdersWriter implements Writer {
     const { sender, receiver } = await this.validateMessage(messageData, flow);
 
     await this.dbUtilsSerivce.runPidocTransaction(async (tx) => {
-      await this.insertPiOdv(tx, messageData, sender, file);
-      await this.insertPiOdvTesti(tx, messageData);
+      const pidocOrder = await this.insertPiOdv(tx, messageData, sender, file);
+      await this.insertPiOdvTesti(tx, messageData, pidocOrder);
       await this.insertPiOdvPartner(tx, messageData);
       for (const article of messageData.messageLines) {
         await this.insertPiOdvRow(tx, messageData);
@@ -77,7 +81,7 @@ export class OrdersWriter implements Writer {
     messageData: OrdersMessageData,
     sender: Company,
     file: PartialFile,
-  ) {
+  ): Promise<PiOdv> {
     // TODO:
     // verificare se receiver.ediCode va transcodato (capire a quali entità si riferiscono i transcode)
     // verificare se buyer.ediCode va transcodato (capire a quali entità si riferiscono i transcode)
@@ -120,10 +124,48 @@ export class OrdersWriter implements Writer {
       orderReason,
       sellOrderType,
     };
-    await this.pidocOdvService.createPidocOdv(body, tx);
+    return await this.pidocOdvService.createPidocOdv(body, tx);
   }
-  async insertPiOdvTesti(tx: PidocTx, messageData: OrdersMessageData) {
-    // TODO
+  async insertPiOdvTesti(
+    tx: PidocTx,
+    messageData: OrdersMessageData,
+    pidocOrder: PiOdv,
+  ) {
+    const notes = messageData.messageLines
+      .map((line) => line?.notes?.notes)
+      .join('');
+    if (notes)
+      await this.pidocOdvService.createPidocOdvTesti({
+        orderNumber: pidocOrder.idOdv,
+        noteType: 'ZT10',
+        note: notes,
+      });
+
+    const deliveryType =
+      messageData.deliveryDate.secondaryDeliveryDateType === '063'
+        ? messageData.deliveryDate.secondaryDeliveryDateType
+        : messageData.deliveryDate.deliveryDateType;
+
+    let deliveryNote: string;
+    switch (deliveryType) {
+      case '002':
+        deliveryNote = `C. dal: ${toItalianDate(messageData.deliveryDate.deliveryDate)} al: ${messageData.deliveryDate.secondaryDeliveryDate}`;
+        break;
+      case '064':
+        deliveryNote = `Data cons. richiesta: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
+        break;
+      case '069':
+        deliveryNote = `Non cons. prima di: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
+        break;
+      case '063':
+        deliveryNote = `Cons. tassativa il: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
+        break;
+    }
+    await this.pidocOdvService.createPidocOdvTesti({
+      orderNumber: pidocOrder.idOdv,
+      noteType: 'Y001',
+      note: deliveryNote,
+    });
   }
   async insertPiOdvPartner(tx: PidocTx, messageData: OrdersMessageData) {
     // TODO
