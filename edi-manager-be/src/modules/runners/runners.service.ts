@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { PartialFlow } from '../flows/flows.types.js';
+import type { Flow, PartialFlow } from '../flows/flows.types.js';
 import { FetchersService } from '../fetchers/fetchers.service.js';
 import { FilesService } from '../files/files.service.js';
 import { ParsersService } from '../parsers/parsers.service.js';
@@ -34,17 +34,17 @@ export class RunnersService {
     return true;
   }
 
-  async runFlow(flow: PartialFlow, runId: string) {
+  async runFlow(flow: Flow, runId: string) {
     if (flow.operation === 'download') await this.runDownloadFlow(flow, runId);
     else await this.runUploadFlow(flow, runId);
   }
 
-  async retryFlow(flow: PartialFlow, run: Run) {
+  async retryFlow(flow: Flow, run: Run) {
     if (flow.operation === 'download') await this.retryDownloadFlow(flow, run);
     else await this.retryUploadFlow(flow, run);
   }
 
-  async runDownloadFlow(flow: PartialFlow, runId: string) {
+  async runDownloadFlow(flow: Flow, runId: string) {
     // TODO: aggiungere stato edited a linee messaggi e file?
     const fetcher = this.fetchersService.getFetcher(flow);
     if (!fetcher)
@@ -73,7 +73,7 @@ export class RunnersService {
           runId,
           parser,
           writer,
-          flowId: flow.id,
+          flow,
         });
       } catch (err) {
         if (err instanceof RunExecutionError) {
@@ -90,7 +90,7 @@ export class RunnersService {
     }
   }
 
-  async retryDownloadFlow(flow: PartialFlow, run: Run) {
+  async retryDownloadFlow(flow: Flow, run: Run) {
     const parser = this.parsersService.getParser(flow);
     if (!parser)
       throw new RunRetryError(
@@ -111,7 +111,7 @@ export class RunnersService {
     const runErrors: RunExecutionError[] = [];
     for (const file of filesToElaborate) {
       try {
-        await this.filesService.retryFile({ file, parser, writer, run });
+        await this.filesService.retryFile({ file, parser, writer, flow });
       } catch (err) {
         if (err instanceof RunExecutionError) {
           runErrors.push(err);

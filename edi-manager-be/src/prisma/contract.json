@@ -274,6 +274,20 @@
                   "kind": "scalar"
                 }
               },
+              "commercialOrganization": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
+              "commoditySector": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar"
+                }
+              },
               "country": {
                 "nullable": false,
                 "type": {
@@ -285,6 +299,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "distributionChannel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
                   "kind": "scalar"
                 }
               },
@@ -380,11 +401,20 @@
                 "city": {
                   "column": "city"
                 },
+                "commercialOrganization": {
+                  "column": "commercial_organization"
+                },
+                "commoditySector": {
+                  "column": "commodity_sector"
+                },
                 "country": {
                   "column": "country"
                 },
                 "courtOfLaw": {
                   "column": "court_of_law"
+                },
+                "distributionChannel": {
+                  "column": "distribution_channel"
                 },
                 "division": {
                   "column": "division"
@@ -1257,6 +1287,16 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "commercial_organization": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false
+                },
+                "commodity_sector": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false
+                },
                 "country": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1266,6 +1306,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "distribution_channel": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false
                 },
                 "division": {
                   "codecId": "sql/varchar@1",
@@ -2169,7 +2214,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "7eb857a702be80d41edcf8f1f3b529c0257650ce306bb74d9337b31e46758617"
+    "storageHash": "45b063abf3ab633d2ac37a8649495d15b3654343de462aaf0abd81bf11cc94ac"
   },
   "execution": {
     "executionHash": "2132a45efd0a7db6dac14d1bfc8f1d0a705a2ac669cad85a9a95dd68034aa906",

@@ -4,6 +4,9 @@ import type { EdiCompanyCodeType } from '@backend/modules/companies/companies.ty
 export const DefaultCompanyForm: CompanyForm = {
   name: '',
   division: '',
+  commercialOrganization: '',
+  commoditySector: '',
+  distributionChannel: '',
   ediCompanyCode: '',
   ediCompanyCodeType: null,
   businessName: '',

@@ -9,6 +9,18 @@ export const CreateCompanySchema = z.object({
     .string()
     .nonempty('La divisione è obbligatoria')
     .max(20, 'La divisione non può avere più di 20 caratteri'),
+  commercialOrganization: z
+    .string()
+    .nonempty("L'organizzazione commerciale è obbligatoria")
+    .max(20, "L'organizzazione commerciale non può avere più di 20 caratteri"),
+  distributionChannel: z
+    .string()
+    .nonempty('Il canale di distribuzione è obbligatorio')
+    .max(20, 'Il canale di distribuzione non può avere più di 20 caratteri'),
+  commoditySector: z
+    .string()
+    .nonempty('Il settore merceologico è obbligatorio')
+    .max(20, 'Il settore merceologico non può avere più di 20 caratteri'),
   ediCompanyCode: z
     .string()
     .nonempty('Il codice EDI è obbligatorio')

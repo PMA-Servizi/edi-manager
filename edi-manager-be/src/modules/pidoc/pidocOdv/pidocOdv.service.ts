@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { CreatePidocOdvBody } from './pidocOdv.types.js';
-import { DbUtilsService } from '@/modules/dbUtils/dbUtils.service.js';
 import { PidocOdvRepository } from './pidocOdv.repository.js';
 import { PidocTx } from '@/prisma-pidoc/pidocDb.js';
 

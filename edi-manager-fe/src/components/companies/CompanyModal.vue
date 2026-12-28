@@ -41,6 +41,18 @@ const { defineField, handleSubmit, errors, resetForm, setValues } = useForm<
 })
 const [name, nameProps] = defineField<'name'>('name', validateOnInputIfErrored)
 const [division, divisionProps] = defineField<'division'>('division', validateOnInputIfErrored)
+const [commercialOrganization, commercialOrganizationProps] = defineField<'commercialOrganization'>(
+  'commercialOrganization',
+  validateOnInputIfErrored,
+)
+const [commoditySector, commoditySectorProps] = defineField<'commoditySector'>(
+  'commoditySector',
+  validateOnInputIfErrored,
+)
+const [distributionChannel, distributionChannelProps] = defineField<'distributionChannel'>(
+  'distributionChannel',
+  validateOnInputIfErrored,
+)
 const [ediCompanyCode, ediCompanyCodeProps] = defineField<'ediCompanyCode'>(
   'ediCompanyCode',
   validateOnInputIfErrored,
@@ -119,6 +131,9 @@ const handleOpen = () => {
     name: props.company.name,
     businessName: props.company.businessName,
     division: props.company.division,
+    commercialOrganization: props.company.commercialOrganization,
+    commoditySector: props.company.commoditySector,
+    distributionChannel: props.company.distributionChannel,
     city: props.company.city,
     province: props.company.province,
     country: props.company.country,
@@ -335,6 +350,65 @@ const handleOpen = () => {
             showCount
             v-bind="courtOfLawProps"
             :status="!!errors.courtOfLaw ? 'error' : undefined"
+            :loading="loading"
+            :disabled="loading"
+          />
+        </FormItem>
+      </div>
+      <div class="flex gap-3">
+        <FormItem
+          label="Org. commerciale"
+          :error="errors.commercialOrganization"
+          required
+          class="flex-1"
+        >
+          <NInput
+            type="text"
+            placeholder="Organizzazione commerciale..."
+            v-model:value="commercialOrganization"
+            minlength="1"
+            maxlength="16"
+            showCount
+            v-bind="commercialOrganizationProps"
+            :status="!!errors.commercialOrganization ? 'error' : undefined"
+            :loading="loading"
+            :disabled="loading"
+          />
+        </FormItem>
+        <FormItem
+          label="Canale di distribuzione"
+          :error="errors.distributionChannel"
+          required
+          class="flex-1"
+        >
+          <NInput
+            type="text"
+            placeholder="Canale di distribuzione..."
+            v-model:value="distributionChannel"
+            minlength="1"
+            maxlength="16"
+            showCount
+            v-bind="distributionChannelProps"
+            :status="!!errors.distributionChannel ? 'error' : undefined"
+            :loading="loading"
+            :disabled="loading"
+          />
+        </FormItem>
+        <FormItem
+          label="Settore merceologico"
+          :error="errors.commoditySector"
+          required
+          class="flex-1"
+        >
+          <NInput
+            type="text"
+            placeholder="Settore merceologico..."
+            v-model:value="commoditySector"
+            minlength="1"
+            maxlength="16"
+            showCount
+            v-bind="commoditySectorProps"
+            :status="!!errors.commoditySector ? 'error' : undefined"
             :loading="loading"
             :disabled="loading"
           />

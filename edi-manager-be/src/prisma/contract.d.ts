@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'7eb857a702be80d41edcf8f1f3b529c0257650ce306bb74d9337b31e46758617'>;
+  StorageHashBase<'45b063abf3ab633d2ac37a8649495d15b3654343de462aaf0abd81bf11cc94ac'>;
 export type ExecutionHash =
   ExecutionHashBase<'2132a45efd0a7db6dac14d1bfc8f1d0a705a2ac669cad85a9a95dd68034aa906'>;
 export type ProfileHash =
@@ -460,8 +460,11 @@ export namespace Models {
     businessName: FieldOutputTypes['public']['Companies']['businessName'];
     cciaa: FieldOutputTypes['public']['Companies']['cciaa'];
     city: FieldOutputTypes['public']['Companies']['city'];
+    commercialOrganization: FieldOutputTypes['public']['Companies']['commercialOrganization'];
+    commoditySector: FieldOutputTypes['public']['Companies']['commoditySector'];
     country: FieldOutputTypes['public']['Companies']['country'];
     courtOfLaw: FieldOutputTypes['public']['Companies']['courtOfLaw'];
+    distributionChannel: FieldOutputTypes['public']['Companies']['distributionChannel'];
     division: FieldOutputTypes['public']['Companies']['division'];
     ediCompanyCode: FieldOutputTypes['public']['Companies']['ediCompanyCode'];
     ediCompanyCodeType: FieldOutputTypes['public']['Companies']['ediCompanyCodeType'];
@@ -609,6 +612,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly commercial_organization: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly commodity_sector: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly country: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -619,6 +634,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly distribution_channel: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly division: {
@@ -1300,6 +1321,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly commercialOrganization: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
+              readonly commoditySector: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
+              };
               readonly country: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1307,6 +1336,10 @@ type ContractBase = Omit<
               readonly courtOfLaw: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly distributionChannel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sql/varchar@1' };
               };
               readonly division: {
                 readonly nullable: false;
@@ -1358,8 +1391,11 @@ type ContractBase = Omit<
                 readonly businessName: { readonly column: 'business_name' };
                 readonly cciaa: { readonly column: 'cciaa' };
                 readonly city: { readonly column: 'city' };
+                readonly commercialOrganization: { readonly column: 'commercial_organization' };
+                readonly commoditySector: { readonly column: 'commodity_sector' };
                 readonly country: { readonly column: 'country' };
                 readonly courtOfLaw: { readonly column: 'court_of_law' };
+                readonly distributionChannel: { readonly column: 'distribution_channel' };
                 readonly division: { readonly column: 'division' };
                 readonly ediCompanyCode: { readonly column: 'edi_company_code' };
                 readonly ediCompanyCodeType: { readonly column: 'edi_company_code_type' };

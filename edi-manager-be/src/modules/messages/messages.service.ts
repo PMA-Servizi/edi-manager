@@ -19,6 +19,7 @@ import { PartialFile } from '../files/files.types.js';
 import { Parser, TextMessage } from '../parsers/parsers.types.js';
 import { LinesService } from '../lines/lines.service.js';
 import { Writer } from '../writers/writers.types.js';
+import { Flow } from '../flows/flows.types.js';
 
 @Injectable()
 export class MessagesService {
@@ -66,37 +67,37 @@ export class MessagesService {
     file,
     parser,
     writer,
-    flowId,
+    flow,
   }: {
     textMessage: TextMessage;
     file: PartialFile;
     parser: Parser;
     writer: Writer;
-    flowId: string;
+    flow: Flow;
   }) {
     const message = await this.createMessage({
       fileId: file.id,
       lines: textMessage.lines,
     });
-    await this.elaborateMessage({ message, parser, writer, flowId });
+    await this.elaborateMessage({ message, parser, writer, flow });
   }
 
   async elaborateMessage({
     message,
     parser,
     writer,
-    flowId,
+    flow,
   }: {
     message: Message;
     parser: Parser;
     writer: Writer;
-    flowId: string;
+    flow: Flow;
   }) {
     const messageErrors: MessageParsingError[] = [];
 
     try {
       const messageData = await parser.parseMessage(message);
-      await writer.writeMessageData(messageData, flowId);
+      await writer.writeMessageData(messageData, flow);
     } catch (err) {
       if (err instanceof MessageSkipError) {
         await this.messagesRepository.updateMessage(message.id, {

@@ -25,6 +25,9 @@ export interface Company {
   shareCapital: string;
   raeeRegistrationNumber: string;
   pileRegistrationNumber: string;
+  commercialOrganization: string;
+  commoditySector: string;
+  distributionChannel: string;
 }
 export type CreateCompanyDto = z.output<typeof CreateCompanySchema>;
 export type UpdateCompanyDto = z.output<typeof UpdateCompanySchema>;

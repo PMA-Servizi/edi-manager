@@ -1,5 +1,5 @@
 import type { FlowForm } from '@/types/flows.types'
-import type { EdiRecordType } from '@backend/modules/parsers/parsers.types'
+import type { EdiRecordType } from '@backend/modules/lines/lines.types'
 
 export const DefaultFlowForm: FlowForm = {
   interval: 3600,

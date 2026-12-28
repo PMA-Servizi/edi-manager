@@ -18,6 +18,7 @@ import { Parser } from '../parsers/parsers.types.js';
 import { ParsersService } from '../parsers/parsers.service.js';
 import { Writer } from '../writers/writers.types.js';
 import { Run } from '../runs/runs.types.js';
+import { Flow } from '../flows/flows.types.js';
 
 @Injectable()
 export class FilesService {
@@ -46,13 +47,13 @@ export class FilesService {
     runId,
     parser,
     writer,
-    flowId,
+    flow,
   }: {
     file: TextFile;
     runId: string;
     parser: Parser;
     writer: Writer;
-    flowId: string;
+    flow: Flow;
   }) {
     const newFile = await this.createFile({
       filename: file.filename,
@@ -72,7 +73,7 @@ export class FilesService {
           file: newFile,
           parser,
           writer,
-          flowId,
+          flow,
         });
       } catch (err) {
         if (err instanceof FileParsingError) {
@@ -98,12 +99,12 @@ export class FilesService {
     file,
     parser,
     writer,
-    run,
+    flow,
   }: {
     file: PartialFile;
     parser: Parser;
     writer: Writer;
-    run: Run;
+    flow: Flow;
   }) {
     try {
       await this.updateFile(file.id, {
@@ -123,7 +124,7 @@ export class FilesService {
           message,
           parser,
           writer,
-          flowId: run.flow.id,
+          flow,
         });
       } catch (err) {
         if (err instanceof FileParsingError) {

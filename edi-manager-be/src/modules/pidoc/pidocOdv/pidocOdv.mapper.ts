@@ -11,7 +11,7 @@ export class PidocOdvMapper {
     return {
       belnr001: body.documentId,
       datum012: toFormattedDate(body.documentDate),
-      orgid008: body.division,
+      orgid008: body.commercialOrganization,
       orgid007: body.distributionChannel,
       orgid006: body.commoditySector,
       orgid012: body.sellOrderType,

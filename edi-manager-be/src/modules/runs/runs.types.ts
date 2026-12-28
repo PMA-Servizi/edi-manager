@@ -1,5 +1,5 @@
 import { PartialFile } from '../files/files.types.js';
-import type { PartialFlow } from '../flows/flows.types.js';
+import type { Flow, PartialFlow } from '../flows/flows.types.js';
 
 export type RunStatus = 'success' | 'fail' | 'processing';
 
@@ -8,7 +8,7 @@ export interface Run {
   createdAt: Date;
   updatedAt: Date;
   status: RunStatus;
-  flow: PartialFlow;
+  flow: Flow;
   errorMessages: readonly string[] | null;
   files: PartialFile[];
 }

@@ -1,0 +1,251 @@
+[
+  {
+    "id": "column.Companies.commercial_organization",
+    "label": "Add column commercial_organization to Companies",
+    "summary": "Adds column commercial_organization to table Companies",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Companies"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"commercial_organization\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commercial_organization"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"commercial_organization\" on \"Companies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"commercial_organization\"",
+        "sql": "ALTER TABLE \"public\".\"Companies\" ADD COLUMN \"commercial_organization\" character varying DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"commercial_organization\"",
+        "sql": "ALTER TABLE \"public\".\"Companies\" ALTER COLUMN \"commercial_organization\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"commercial_organization\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commercial_organization"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"commercial_organization\" on \"Companies\""
+        }
+      },
+      {
+        "description": "verify column \"commercial_organization\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commercial_organization",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"commercial_organization\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commercial_organization"
+        ]
+      },
+      {
+        "description": "verify column \"commercial_organization\" has type \"character varying\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commercial_organization",
+          "character varying"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Companies.commodity_sector",
+    "label": "Add column commodity_sector to Companies",
+    "summary": "Adds column commodity_sector to table Companies",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Companies"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"commodity_sector\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commodity_sector"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"commodity_sector\" on \"Companies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"commodity_sector\"",
+        "sql": "ALTER TABLE \"public\".\"Companies\" ADD COLUMN \"commodity_sector\" character varying DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"commodity_sector\"",
+        "sql": "ALTER TABLE \"public\".\"Companies\" ALTER COLUMN \"commodity_sector\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"commodity_sector\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commodity_sector"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"commodity_sector\" on \"Companies\""
+        }
+      },
+      {
+        "description": "verify column \"commodity_sector\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commodity_sector",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"commodity_sector\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commodity_sector"
+        ]
+      },
+      {
+        "description": "verify column \"commodity_sector\" has type \"character varying\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "commodity_sector",
+          "character varying"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.Companies.distribution_channel",
+    "label": "Add column distribution_channel to Companies",
+    "summary": "Adds column distribution_channel to table Companies",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Companies"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"distribution_channel\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "distribution_channel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"distribution_channel\" on \"Companies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"distribution_channel\"",
+        "sql": "ALTER TABLE \"public\".\"Companies\" ADD COLUMN \"distribution_channel\" character varying DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"distribution_channel\"",
+        "sql": "ALTER TABLE \"public\".\"Companies\" ALTER COLUMN \"distribution_channel\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"distribution_channel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "distribution_channel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"distribution_channel\" on \"Companies\""
+        }
+      },
+      {
+        "description": "verify column \"distribution_channel\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "distribution_channel",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"distribution_channel\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "distribution_channel"
+        ]
+      },
+      {
+        "description": "verify column \"distribution_channel\" has type \"character varying\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Companies",
+          "distribution_channel",
+          "character varying"
+        ]
+      }
+    ]
+  }
+]

@@ -61,7 +61,9 @@ export class RunsRepository {
           )
           .include('messages', (message) => message.include('lines')),
       )
-      .include('flow', (flow) => flow.include('company'))
+      .include('flow', (flow) =>
+        flow.include('company').include('lastRun').include('customers'),
+      )
       .first();
     if (!run) return null;
 

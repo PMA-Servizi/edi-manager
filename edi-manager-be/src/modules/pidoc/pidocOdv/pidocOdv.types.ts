@@ -20,7 +20,7 @@ export interface CreatePidocOdvBodyMapped {
 export interface CreatePidocOdvBody {
   documentId: string;
   documentDate: Date;
-  division: string;
+  commercialOrganization: string;
   distributionChannel: string;
   commoditySector: string;
   billingDate: Date | null;

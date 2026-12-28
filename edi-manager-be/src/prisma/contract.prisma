@@ -55,6 +55,9 @@ model Companies {
   shareCapital           String(text)    @map('share_capital')
   raeeRegistrationNumber String(varchar) @map('raee_registration_number')
   pileRegistrationNumber String(varchar) @map('pile_registration_number')
+  distributionChannel    String(varchar) @map('distribution_channel')
+  commoditySector        String(varchar) @map('commodity_sector')
+  commercialOrganization String(varchar) @map('commercial_organization')
 
   @@unique([ediCompanyCode, ediCompanyCodeType])
 }
