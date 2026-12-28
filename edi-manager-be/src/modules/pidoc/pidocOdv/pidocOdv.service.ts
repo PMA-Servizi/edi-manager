@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
   CreatePidocOdvBody,
+  CreatePidocOdvPartnerBody,
+  CreatePidocOdvRowBody,
   CreatePidocOdvTestiBody,
   PiOdv,
+  PiOdvPartner,
+  PiOdvRow,
   PiOdvTesti,
 } from './pidocOdv.types.js';
 import { PidocOdvRepository } from './pidocOdv.repository.js';
@@ -21,5 +25,19 @@ export class PidocOdvService {
     tx?: PidocTx,
   ): Promise<PiOdvTesti> {
     return await this.pidocOdvRespository.createPidocOdvTesti(body, tx);
+  }
+
+  async createPidocOdvPartner(
+    body: CreatePidocOdvPartnerBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvPartner> {
+    return await this.pidocOdvRespository.createPidocOdvPartner(body, tx);
+  }
+
+  async createPidocOdvRow(
+    body: CreatePidocOdvRowBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvRow> {
+    return await this.pidocOdvRespository.createPidocOdvRow(body, tx);
   }
 }

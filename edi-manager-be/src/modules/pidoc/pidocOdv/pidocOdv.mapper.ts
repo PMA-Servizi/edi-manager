@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 import {
   CreatePidocOdvBody,
   CreatePidocOdvBodyMapped,
+  CreatePidocOdvPartnerBody,
+  CreatePidocOdvPartnerBodyMapped,
+  CreatePidocOdvRowBody,
+  CreatePidocOdvRowBodyMapped,
   CreatePidocOdvTestiBody,
   CreatePidocOdvTestiBodyMapped,
 } from './pidocOdv.types.js';
@@ -26,7 +30,6 @@ export class PidocOdvMapper {
       zuonr: body.attribution,
       flgImport: body.pidocImportFlag,
       cEdiFile: body.ediFilename,
-      cInsertDate: new Date(),
     };
   }
 
@@ -37,7 +40,43 @@ export class PidocOdvMapper {
       fkOdv: body.orderNumber,
       tdid: body.note,
       tdline: body.note,
-      cInsertDate: new Date(),
+    };
+  }
+
+  odvPartnerToDbBody(
+    body: CreatePidocOdvPartnerBody,
+  ): CreatePidocOdvPartnerBodyMapped {
+    return {
+      fkOdv: body.orderNumber,
+      parvw: body.partnerType,
+      partn: body.customerNumber,
+      name1: '',
+      name2: '',
+      stras: '',
+      ort01: '',
+      regio: '',
+      pstlz: '',
+      land1: '',
+      telf1: '',
+    };
+  }
+
+  odvRowToDbBody(body: CreatePidocOdvRowBody): CreatePidocOdvRowBodyMapped {
+    return {
+      fkOdv: body.orderNumber,
+      posex: body.position * 100,
+      idtnr001: '',
+      idtnr002: body.articleCode ?? 'NONTROVATO',
+      idtnr003: body.articleEan ?? '',
+      ktext: body.articleDescription ?? '',
+      menge: String(body.articleQuantity),
+      menee: 'PCE',
+      pstyv: body.discountFlag,
+      werks: body.division,
+      lgort: body.articleCode ? 'M001' : '',
+      abgru: '',
+      ktgrm: '',
+      taxm1: '',
     };
   }
 }

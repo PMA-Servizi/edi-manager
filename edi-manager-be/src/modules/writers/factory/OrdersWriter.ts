@@ -16,6 +16,7 @@ import {
 import { Flow } from '@/modules/flows/flows.types.js';
 import { PartialFile } from '@/modules/files/files.types.js';
 import { toItalianDate } from '@/utils/dates.utils.js';
+import { SapService } from '@/modules/pidoc/sap/sap.service.js';
 
 @Injectable()
 export class OrdersWriter implements Writer {
@@ -24,6 +25,7 @@ export class OrdersWriter implements Writer {
     private readonly companiesService: CompaniesService,
     private readonly customersService: CustomersService,
     private readonly pidocOdvService: PidocOdvService,
+    private readonly sapService: SapService,
   ) {}
 
   async writeMessageData(
@@ -36,9 +38,12 @@ export class OrdersWriter implements Writer {
     await this.dbUtilsSerivce.runPidocTransaction(async (tx) => {
       const pidocOrder = await this.insertPiOdv(tx, messageData, sender, file);
       await this.insertPiOdvTesti(tx, messageData, pidocOrder);
-      await this.insertPiOdvPartner(tx, messageData);
-      for (const article of messageData.messageLines) {
-        await this.insertPiOdvRow(tx, messageData);
+      await this.insertPiOdvPartner(tx, pidocOrder, receiver);
+      for (const [
+        articleIndex,
+        article,
+      ] of messageData.messageLines.entries()) {
+        await this.insertPiOdvRow(tx, messageData, article, articleIndex + 1);
         await this.insertPiOdvRowScadd(tx, messageData);
         await this.insertPiOdvRowTesti(tx, messageData);
       }
@@ -56,13 +61,27 @@ export class OrdersWriter implements Writer {
       throw new MessageSkipError(
         `Sender with edi code ${messageData.beginMessage.senderEdiCode} not found in companies`,
       );
+    if (sender.id !== flow.company.id)
+      throw new MessageSkipError(
+        `Sender with id ${sender.id} is not company of the flow (found company id ${flow.company.id})`,
+      );
 
+    // TODO: capire se usare buyer code (impostazione sul cliente) - messageDate.buyer.ediCode
+    // TODO: capire se si può usare SEMPRE il buyer code
     const receiver = await this.customersService.getCustomerByEdiCode(
       messageData.beginMessage.receiverEdiCode,
     );
     if (!receiver)
       throw new MessageSkipError(
         `Receiver with edi code ${messageData.beginMessage.receiverEdiCode} not found in customers`,
+      );
+    if (
+      !(await this.sapService.glnIsUniqueInSapClienti(
+        messageData.beginMessage.receiverEdiCode,
+      ))
+    )
+      throw new MessageSkipError(
+        `Receiver with edi code ${messageData.beginMessage.receiverEdiCode} is not found or unique in sap_clienti`,
       );
 
     if (
@@ -135,11 +154,14 @@ export class OrdersWriter implements Writer {
       .map((line) => line?.notes?.notes)
       .join('');
     if (notes)
-      await this.pidocOdvService.createPidocOdvTesti({
-        orderNumber: pidocOrder.idOdv,
-        noteType: 'ZT10',
-        note: notes,
-      });
+      await this.pidocOdvService.createPidocOdvTesti(
+        {
+          orderNumber: pidocOrder.idOdv,
+          noteType: 'ZT10',
+          note: notes,
+        },
+        tx,
+      );
 
     const deliveryType =
       messageData.deliveryDate.secondaryDeliveryDateType === '063'
@@ -148,30 +170,81 @@ export class OrdersWriter implements Writer {
 
     let deliveryNote: string;
     switch (deliveryType) {
-      case '002':
+      case '063':
         deliveryNote = `C. dal: ${toItalianDate(messageData.deliveryDate.deliveryDate)} al: ${messageData.deliveryDate.secondaryDeliveryDate}`;
         break;
-      case '064':
+      case '002':
         deliveryNote = `Data cons. richiesta: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
         break;
-      case '069':
+      case '064':
         deliveryNote = `Non cons. prima di: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
         break;
-      case '063':
+      case '069':
         deliveryNote = `Cons. tassativa il: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
         break;
     }
-    await this.pidocOdvService.createPidocOdvTesti({
-      orderNumber: pidocOrder.idOdv,
-      noteType: 'Y001',
-      note: deliveryNote,
-    });
+    await this.pidocOdvService.createPidocOdvTesti(
+      {
+        orderNumber: pidocOrder.idOdv,
+        noteType: 'Y001',
+        note: deliveryNote,
+      },
+      tx,
+    );
+
+    // TODO: leroy vuole doppie note (con stringhe diverse, è corretto?). Come fare? Impostazione in customer?
   }
-  async insertPiOdvPartner(tx: PidocTx, messageData: OrdersMessageData) {
-    // TODO
+  async insertPiOdvPartner(tx: PidocTx, pidocOrder: PiOdv, receiver: Customer) {
+    await this.pidocOdvService.createPidocOdvPartner(
+      {
+        orderNumber: pidocOrder.idOdv,
+        partnerType: 'AG',
+        customerNumber: receiver.sapCustomerCode,
+      },
+      tx,
+    );
+    await this.pidocOdvService.createPidocOdvPartner(
+      {
+        orderNumber: pidocOrder.idOdv,
+        partnerType: 'WE',
+        customerNumber: receiver.sapCustomerCode,
+      },
+      tx,
+    );
   }
-  async insertPiOdvRow(tx: PidocTx, messageData: OrdersMessageData) {
-    // TODO
+  async insertPiOdvRow(
+    tx: PidocTx,
+    messageData: OrdersMessageData,
+    article: OrdersMessageData['messageLines'][number],
+    position: number,
+  ) {
+    // TODO: aggiungere config su cliente per valutare se si cerca per ean forzatamente
+    let articleCode: string | undefined = undefined;
+    let articleEan: string | undefined = undefined;
+    let articleDescription: string | undefined = undefined;
+    if (!article.supplierItemCode) {
+      if (article.consumerUnitEan) {
+        const sapMateriali = await this.sapService.searchForSapMaterialiWithEan(
+          article.consumerUnitEan,
+        );
+        if (sapMateriali.length > 1)
+          throw new MessageSkipError(
+            `Articolo non valido: ean ${article.consumerUnitEan} trovato su più sap_materiali`,
+          );
+        if (sapMateriali.length === 0)
+          articleDescription = `Ean non trovato: ${article.consumerUnitEan}`;
+        else {
+          articleEan = sapMateriali[0].sapMaterialiEans[0].ean11;
+          articleCode = sapMateriali[0].matnr;
+        }
+      } else
+        throw new MessageSkipError(
+          `Articolo non rinosciuto: ricerca per ean e ean mancante. Id ${article.supplierItemCode}`,
+        );
+    } else {
+      // go from line 566
+    }
+    // TODO: capire transcodifica codice articolo
   }
   async insertPiOdvRowScadd(tx: PidocTx, messageData: OrdersMessageData) {
     // TODO

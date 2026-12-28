@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
   CreatePidocOdvBody,
+  CreatePidocOdvPartnerBody,
+  CreatePidocOdvRowBody,
   CreatePidocOdvTestiBody,
   PiOdv,
+  PiOdvPartner,
+  PiOdvRow,
   PiOdvTesti,
 } from './pidocOdv.types.js';
 import { pidocDb, PidocTx } from '@/prisma-pidoc/pidocDb.js';
@@ -26,6 +30,26 @@ export class PidocOdvRepository {
     const db = tx ?? pidocDb;
     return await db.orm.public.PiOdvTesti.create(
       this.pidocOdvMapper.odvTestiToDbBody(body),
+    );
+  }
+
+  async createPidocOdvPartner(
+    body: CreatePidocOdvPartnerBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvPartner> {
+    const db = tx ?? pidocDb;
+    return await db.orm.public.PiOdvPartner.create(
+      this.pidocOdvMapper.odvPartnerToDbBody(body),
+    );
+  }
+
+  async createPidocOdvRow(
+    body: CreatePidocOdvRowBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvRow> {
+    const db = tx ?? pidocDb;
+    return await db.orm.public.PiOdvRow.create(
+      this.pidocOdvMapper.odvRowToDbBody(body),
     );
   }
 }

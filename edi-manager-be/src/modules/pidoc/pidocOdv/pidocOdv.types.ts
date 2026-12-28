@@ -3,6 +3,8 @@ import { Scalars } from '@prisma/orm-postgres/components';
 
 export type PiOdv = Scalars<Models.public_PiOdv>;
 export type PiOdvTesti = Scalars<Models.public_PiOdvTesti>;
+export type PiOdvPartner = Scalars<Models.public_PiOdvPartner>;
+export type PiOdvRow = Scalars<Models.public_PiOdvRow>;
 
 export interface CreatePidocOdvBodyMapped {
   belnr001: string;
@@ -20,9 +22,7 @@ export interface CreatePidocOdvBodyMapped {
   zuonr: string;
   flgImport: number;
   cEdiFile: string;
-  cInsertDate: Date;
 }
-
 export interface CreatePidocOdvBody {
   documentId: string;
   documentDate: Date;
@@ -45,10 +45,55 @@ export interface CreatePidocOdvTestiBodyMapped {
   fkOdv: number;
   tdid: string;
   tdline: string;
-  cInsertDate: Date;
 }
 export interface CreatePidocOdvTestiBody {
   orderNumber: number;
   noteType: 'ZT10' | 'Y001';
   note: string;
+}
+
+export interface CreatePidocOdvPartnerBodyMapped {
+  fkOdv: number;
+  parvw: 'AG' | 'WE';
+  partn: string;
+  name1: string;
+  name2: string;
+  stras: string;
+  ort01: string;
+  regio: string;
+  pstlz: string;
+  land1: string;
+  telf1: string;
+}
+export interface CreatePidocOdvPartnerBody {
+  orderNumber: number;
+  partnerType: 'AG' | 'WE';
+  customerNumber: string;
+}
+
+export interface CreatePidocOdvRowBodyMapped {
+  fkOdv: number;
+  posex: number;
+  idtnr001: string;
+  idtnr002: string;
+  idtnr003: string;
+  ktext: string;
+  menge: string;
+  menee: string;
+  pstyv: 'ZK38' | 'Z038';
+  werks: string;
+  lgort: string;
+  abgru: string;
+  ktgrm: string;
+  taxm1: string;
+}
+export interface CreatePidocOdvRowBody {
+  orderNumber: number;
+  position: number;
+  articleCode?: string;
+  articleDescription?: string;
+  articleEan?: string;
+  articleQuantity: number;
+  division: string;
+  discountFlag: 'ZK38' | 'Z038';
 }
