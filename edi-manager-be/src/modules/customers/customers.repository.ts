@@ -18,6 +18,10 @@ export class CustomersRepository {
     return await db.orm.public.Customers.all();
   }
 
+  async getCustomerByEdiCode(ediCode: string): Promise<Customer | null> {
+    return await db.orm.public.Customers.where({ gln: ediCode }).first();
+  }
+
   async createCustomer(body: CreateCustomerDto): Promise<Customer> {
     try {
       return await db.orm.public.Customers.create(body);

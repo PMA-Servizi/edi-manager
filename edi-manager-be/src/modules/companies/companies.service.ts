@@ -19,6 +19,10 @@ export class CompaniesService {
     return await this.companiesRepository.getCompanies();
   }
 
+  async getCompanyByEdiCode(ediCode: string): Promise<Company | null> {
+    return await this.companiesRepository.getCompanyByEdiCode(ediCode);
+  }
+
   async createCompany(body: CreateCompanyDto): Promise<Company> {
     try {
       return await this.companiesRepository.createCompany(body);

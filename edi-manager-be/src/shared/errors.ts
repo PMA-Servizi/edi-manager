@@ -95,3 +95,9 @@ export class RunRetryError extends Error {
     super(message);
   }
 }
+
+export class MessageSkipError extends Error {
+  constructor(readonly message: string) {
+    super(message);
+  }
+}

@@ -90,6 +90,10 @@ export class FlowsService {
     return await this.flowsRepository.getFlows();
   }
 
+  async getFlow(flowId: string): Promise<Flow | null> {
+    return await this.flowsRepository.getFlow(flowId);
+  }
+
   async createFlow(body: CreateFlowDto): Promise<PartialFlow> {
     try {
       return await this.flowsRepository.createFlow(body);

@@ -16,6 +16,8 @@ import { TextFile } from '../fetchers/fetchers.types.js';
 import { MessagesService } from '../messages/messages.service.js';
 import { Parser } from '../parsers/parsers.types.js';
 import { ParsersService } from '../parsers/parsers.service.js';
+import { Writer } from '../writers/writers.types.js';
+import { Run } from '../runs/runs.types.js';
 
 @Injectable()
 export class FilesService {
@@ -43,10 +45,14 @@ export class FilesService {
     file,
     runId,
     parser,
+    writer,
+    flowId,
   }: {
     file: TextFile;
     runId: string;
     parser: Parser;
+    writer: Writer;
+    flowId: string;
   }) {
     const newFile = await this.createFile({
       filename: file.filename,
@@ -65,6 +71,8 @@ export class FilesService {
           textMessage,
           file: newFile,
           parser,
+          writer,
+          flowId,
         });
       } catch (err) {
         if (err instanceof FileParsingError) {
@@ -86,7 +94,17 @@ export class FilesService {
     });
   }
 
-  async retryFile({ file, parser }: { file: PartialFile; parser: Parser }) {
+  async retryFile({
+    file,
+    parser,
+    writer,
+    run,
+  }: {
+    file: PartialFile;
+    parser: Parser;
+    writer: Writer;
+    run: Run;
+  }) {
     try {
       await this.updateFile(file.id, {
         status: 'processing',
@@ -104,6 +122,8 @@ export class FilesService {
         await this.messagesService.elaborateMessage({
           message,
           parser,
+          writer,
+          flowId: run.flow.id,
         });
       } catch (err) {
         if (err instanceof FileParsingError) {

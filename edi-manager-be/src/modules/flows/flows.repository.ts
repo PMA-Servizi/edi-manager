@@ -32,6 +32,24 @@ export class FlowsRepository {
       .all();
   }
 
+  async getFlow(id: string): Promise<Flow | null> {
+    return await db.orm.public.Flows.select(
+      'id',
+      'enabled',
+      'operation',
+      'interval',
+      'ediRecordType',
+      'union',
+    )
+      .include('company')
+      .include('customers')
+      .include('lastRun', (lastRun) =>
+        lastRun.select('id', 'createdAt', 'updatedAt', 'status'),
+      )
+      .where({ id })
+      .first();
+  }
+
   async createFlow(body: CreateFlowDto): Promise<PartialFlow> {
     try {
       return await db.orm.public.Flows.select(

@@ -18,6 +18,12 @@ export class CompaniesRepository {
     return await db.orm.public.Companies.all();
   }
 
+  async getCompanyByEdiCode(ediCode: string): Promise<Company | null> {
+    return await db.orm.public.Companies.where({
+      ediCompanyCode: ediCode,
+    }).first();
+  }
+
   async createCompany(body: CreateCompanyDto): Promise<Company> {
     try {
       return await db.orm.public.Companies.create(body);

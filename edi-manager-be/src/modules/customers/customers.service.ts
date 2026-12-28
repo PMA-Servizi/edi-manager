@@ -19,6 +19,10 @@ export class CustomersService {
     return await this.customersRepository.getCustomers();
   }
 
+  async getCustomerByEdiCode(ediCode: string): Promise<Customer | null> {
+    return await this.customersRepository.getCustomerByEdiCode(ediCode);
+  }
+
   async createCustomer(body: CreateCustomerDto): Promise<Customer> {
     try {
       return await this.customersRepository.createCustomer(body);

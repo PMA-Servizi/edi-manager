@@ -13,10 +13,12 @@ import {
   FileParsingError,
   LineParsingError,
   MessageParsingError,
+  MessageSkipError,
 } from '@/shared/errors.js';
 import { PartialFile } from '../files/files.types.js';
 import { Parser, TextMessage } from '../parsers/parsers.types.js';
 import { LinesService } from '../lines/lines.service.js';
+import { Writer } from '../writers/writers.types.js';
 
 @Injectable()
 export class MessagesService {
@@ -63,35 +65,45 @@ export class MessagesService {
     textMessage,
     file,
     parser,
+    writer,
+    flowId,
   }: {
     textMessage: TextMessage;
     file: PartialFile;
     parser: Parser;
+    writer: Writer;
+    flowId: string;
   }) {
     const message = await this.createMessage({
       fileId: file.id,
       lines: textMessage.lines,
     });
-    await this.elaborateMessage({ message, parser });
+    await this.elaborateMessage({ message, parser, writer, flowId });
   }
 
   async elaborateMessage({
     message,
     parser,
+    writer,
+    flowId,
   }: {
     message: Message;
     parser: Parser;
+    writer: Writer;
+    flowId: string;
   }) {
-    // TODO: capire dove salvare skippedMessages
     const messageErrors: MessageParsingError[] = [];
 
     try {
       const messageData = await parser.parseMessage(message);
-      console.dir(messageData, { depth: null });
-
-      // TODO: carica dati parsati su DB
+      await writer.writeMessageData(messageData, flowId);
     } catch (err) {
-      if (err instanceof MessageParsingError) {
+      if (err instanceof MessageSkipError) {
+        await this.messagesRepository.updateMessage(message.id, {
+          status: 'skipped',
+          errorMessages: [err.message],
+        });
+      } else if (err instanceof MessageParsingError) {
         if (err.errors?.length) {
           err.errors.forEach((error) =>
             messageErrors.push(new MessageParsingError(error.message)),

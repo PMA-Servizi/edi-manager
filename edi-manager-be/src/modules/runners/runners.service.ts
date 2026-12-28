@@ -56,6 +56,11 @@ export class RunnersService {
       throw new FlowExecutionError(
         `Parser non implementato per record ${flow.ediRecordType}`,
       );
+    const writer = this.writersService.getWriter(flow);
+    if (!writer)
+      throw new FlowExecutionError(
+        `Writer non implementato per record ${flow.ediRecordType}`,
+      );
 
     // TODO: da capire come filtrare solo certi file. Per data? Eliminare quelli elaborati?
     const files = await fetcher.fetchFiles(flow);
@@ -63,7 +68,13 @@ export class RunnersService {
     const runErrors: RunExecutionError[] = [];
     for (const file of files) {
       try {
-        await this.filesService.elaborateFile({ file, runId, parser });
+        await this.filesService.elaborateFile({
+          file,
+          runId,
+          parser,
+          writer,
+          flowId: flow.id,
+        });
       } catch (err) {
         if (err instanceof RunExecutionError) {
           runErrors.push(err);
@@ -85,6 +96,11 @@ export class RunnersService {
       throw new RunRetryError(
         `Parser non implementato per record ${flow.ediRecordType}`,
       );
+    const writer = this.writersService.getWriter(flow);
+    if (!writer)
+      throw new FlowExecutionError(
+        `Writer non implementato per record ${flow.ediRecordType}`,
+      );
 
     const filesToElaborate = run.files.filter(
       (file) => file.status === 'edited' || file.status === 'fail',
@@ -95,7 +111,7 @@ export class RunnersService {
     const runErrors: RunExecutionError[] = [];
     for (const file of filesToElaborate) {
       try {
-        await this.filesService.retryFile({ file, parser });
+        await this.filesService.retryFile({ file, parser, writer, run });
       } catch (err) {
         if (err instanceof RunExecutionError) {
           runErrors.push(err);
