@@ -34,6 +34,7 @@ export class PidocOdvMapper {
       zuonr: body.attribution,
       flgImport: body.pidocImportFlag,
       cEdiFile: body.ediFilename,
+      cInsertDate: new Date(),
     };
   }
 
@@ -42,8 +43,9 @@ export class PidocOdvMapper {
   ): CreatePidocOdvTestiBodyMapped {
     return {
       fkOdv: body.orderNumber,
-      tdid: body.note,
+      tdid: body.noteType,
       tdline: body.note,
+      cInsertDate: new Date(),
     };
   }
 
@@ -62,6 +64,7 @@ export class PidocOdvMapper {
       pstlz: '',
       land1: '',
       telf1: '',
+      cInsertDate: new Date(),
     };
   }
 
@@ -81,6 +84,7 @@ export class PidocOdvMapper {
       abgru: '',
       ktgrm: '',
       taxm1: '',
+      cInsertDate: new Date(),
     };
   }
 
@@ -89,13 +93,14 @@ export class PidocOdvMapper {
   ): CreatePidocOdvRowScaddBodyMapped {
     return {
       fkOdv: body.orderNumber,
-      posex: body.position * 100,
+      fkPosex: body.position * 100,
       cSeq: body.position * 10,
       alckz: '+',
       kschl: body.priceCondition,
       krate: String(body.unitPrice),
       betrg: '',
       kperc: '',
+      cInsertDate: new Date(),
     };
   }
 
@@ -104,9 +109,10 @@ export class PidocOdvMapper {
   ): CreatePidocOdvRowTestiBodyMapped {
     return {
       fkOdv: body.orderNumber,
-      fk_posex: body.position * 100,
+      fkPosex: body.position * 100,
       tdid: 'ZR01',
       tdline: body.note,
+      cInsertDate: new Date(),
     };
   }
 }

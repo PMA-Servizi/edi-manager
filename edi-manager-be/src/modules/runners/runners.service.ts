@@ -105,8 +105,6 @@ export class RunnersService {
       (file) => file.status === 'edited' || file.status === 'fail',
     );
 
-    console.log(run, filesToElaborate);
-
     const runErrors: RunExecutionError[] = [];
     for (const file of filesToElaborate) {
       try {

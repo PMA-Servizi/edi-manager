@@ -24,6 +24,7 @@ export interface CreatePidocOdvBodyMapped {
   zuonr: string;
   flgImport: number;
   cEdiFile: string;
+  cInsertDate: Date;
 }
 export interface CreatePidocOdvBody {
   documentId: string;
@@ -47,6 +48,7 @@ export interface CreatePidocOdvTestiBodyMapped {
   fkOdv: number;
   tdid: string;
   tdline: string;
+  cInsertDate: Date;
 }
 export interface CreatePidocOdvTestiBody {
   orderNumber: number;
@@ -66,6 +68,7 @@ export interface CreatePidocOdvPartnerBodyMapped {
   pstlz: string;
   land1: string;
   telf1: string;
+  cInsertDate: Date;
 }
 export interface CreatePidocOdvPartnerBody {
   orderNumber: number;
@@ -88,6 +91,7 @@ export interface CreatePidocOdvRowBodyMapped {
   abgru: string;
   ktgrm: string;
   taxm1: string;
+  cInsertDate: Date;
 }
 export interface CreatePidocOdvRowBody {
   orderNumber: number;
@@ -102,13 +106,14 @@ export interface CreatePidocOdvRowBody {
 
 export interface CreatePidocOdvRowScaddBodyMapped {
   fkOdv: number;
-  posex: number;
+  fkPosex: number;
   cSeq: number;
   alckz: '+';
   kschl: 'ZP08' | 'EDI1';
   krate: string;
   betrg: string;
   kperc: string;
+  cInsertDate: Date;
 }
 export interface CreatePidocOdvRowScaddBody {
   orderNumber: number;
@@ -120,8 +125,9 @@ export interface CreatePidocOdvRowScaddBody {
 export interface CreatePidocOdvRowTestiBodyMapped {
   fkOdv: number;
   tdid: 'ZR01';
-  fk_posex: number;
+  fkPosex: number;
   tdline: string;
+  cInsertDate: Date;
 }
 export interface CreatePidocOdvRowTestiBody {
   orderNumber: number;

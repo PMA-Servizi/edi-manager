@@ -37,9 +37,14 @@ export class OrdersWriter implements Writer {
     const { sender, receiver } = await this.validateMessage(messageData, flow);
 
     await this.dbUtilsSerivce.runPidocTransaction(async (tx) => {
-      const pidocOrder = await this.insertPiOdv(tx, messageData, sender, file);
+      const pidocOrder = await this.insertPiOdv(
+        tx,
+        messageData,
+        receiver,
+        file,
+      );
       await this.insertPiOdvTesti(tx, messageData, pidocOrder);
-      await this.insertPiOdvPartner(tx, pidocOrder, receiver);
+      await this.insertPiOdvPartner(tx, pidocOrder, sender);
       for (const [
         articleIndex,
         article,
@@ -50,7 +55,7 @@ export class OrdersWriter implements Writer {
           tx,
           article,
           position,
-          sender,
+          receiver,
           pidocOrder,
         );
         await this.insertPiOdvRowScadd(tx, article, position, pidocOrderRow);
@@ -62,51 +67,51 @@ export class OrdersWriter implements Writer {
   async validateMessage(
     messageData: OrdersMessageData,
     flow: Flow,
-  ): Promise<{ sender: Company; receiver: Customer }> {
-    const sender = await this.companiesService.getCompanyByEdiCode(
-      messageData.beginMessage.senderEdiCode,
-    );
-    if (!sender)
-      throw new MessageSkipError(
-        `Sender with edi code ${messageData.beginMessage.senderEdiCode} not found in companies`,
-      );
-    if (sender.id !== flow.company.id)
-      throw new MessageSkipError(
-        `Sender with id ${sender.id} is not company of the flow (found company id ${flow.company.id})`,
-      );
-
-    // TODO: capire se usare buyer code (impostazione sul cliente) - messageDate.buyer.ediCode
-    // TODO: capire se si può usare SEMPRE il buyer code
-    const receiver = await this.customersService.getCustomerByEdiCode(
+  ): Promise<{ sender: Customer; receiver: Company }> {
+    const receiver = await this.companiesService.getCompanyByEdiCode(
       messageData.beginMessage.receiverEdiCode,
     );
     if (!receiver)
       throw new MessageSkipError(
-        `Receiver with edi code ${messageData.beginMessage.receiverEdiCode} not found in customers`,
+        `Azienda con codice EDI ${messageData.beginMessage.receiverEdiCode} non trovata`,
+      );
+    if (receiver.id !== flow.company.id)
+      throw new MessageSkipError(
+        `Azienda con codice EDI ${receiver.id} non è l'azienda indicata nel flusso (trovato ${flow.company.id})`,
+      );
+
+    // TODO: capire se usare buyer code (impostazione sul cliente) - messageDate.buyer.ediCode
+    // TODO: capire se si può usare SEMPRE il buyer code
+    const sender = await this.customersService.getCustomerByEdiCode(
+      messageData.beginMessage.senderEdiCode,
+    );
+    if (!sender)
+      throw new MessageSkipError(
+        `Cliente con codice EDI ${messageData.beginMessage.senderEdiCode} non trovato`,
       );
     if (
       !(await this.sapService.glnIsUniqueInSapClienti(
-        messageData.beginMessage.receiverEdiCode,
+        messageData.beginMessage.senderEdiCode,
       ))
     )
       throw new MessageSkipError(
-        `Receiver with edi code ${messageData.beginMessage.receiverEdiCode} is not found or unique in sap_clienti`,
+        `Cliente con codice EDI ${messageData.beginMessage.senderEdiCode} non trovato o non unico su sap_clienti`,
       );
 
     if (
       !flow.customers
         .map((customer) => customer.gln)
-        .includes(messageData.beginMessage.receiverEdiCode)
+        .includes(messageData.beginMessage.senderEdiCode)
     )
       throw new MessageSkipError(
-        `Receiver with edi code ${messageData.beginMessage.receiverEdiCode} not active for flow with id ${flow.id}`,
+        `Cliente con codice EDI ${messageData.beginMessage.senderEdiCode} non attivo per il flusso con id ${flow.id}`,
       );
     return { receiver, sender };
   }
   async insertPiOdv(
     tx: PidocTx,
     messageData: OrdersMessageData,
-    sender: Company,
+    receiver: Company,
     file: PartialFile,
   ): Promise<PiOdv> {
     // TODO:
@@ -117,9 +122,9 @@ export class OrdersWriter implements Writer {
 
     const deliveryDate =
       messageData.deliveryDate.secondaryDeliveryDateType === '063' &&
-      messageData.deliveryDate.secondaryDeliveryDate !== null
-        ? messageData.deliveryDate.deliveryDate
-        : (messageData.deliveryDate.secondaryDeliveryDate as Date);
+      messageData.deliveryDate.secondaryDeliveryDate
+        ? messageData.deliveryDate.secondaryDeliveryDate
+        : messageData.deliveryDate.deliveryDate;
 
     const isPromo = messageData.record?.promotionalFlag === 'P';
     const orderReason = isPromo ? 'ZCE' : '';
@@ -137,9 +142,9 @@ export class OrdersWriter implements Writer {
     const body: CreatePidocOdvBody = {
       documentId: messageData.beginMessage.documentId,
       documentDate: messageData.beginMessage.date,
-      commercialOrganization: sender.commercialOrganization,
-      distributionChannel: sender.distributionChannel,
-      commoditySector: sender.commoditySector,
+      commercialOrganization: receiver.commercialOrganization,
+      distributionChannel: receiver.distributionChannel,
+      commoditySector: receiver.commoditySector,
       currency: 'EUR',
       deliveryPriority: '01',
       paymentTerms: '',
@@ -202,12 +207,12 @@ export class OrdersWriter implements Writer {
 
     // TODO: leroy vuole doppie note (con stringhe diverse, è corretto?). Come fare? Impostazione in customer?
   }
-  async insertPiOdvPartner(tx: PidocTx, pidocOrder: PiOdv, receiver: Customer) {
+  async insertPiOdvPartner(tx: PidocTx, pidocOrder: PiOdv, sender: Customer) {
     await this.pidocOdvService.createPidocOdvPartner(
       {
         orderNumber: pidocOrder.idOdv,
         partnerType: 'AG',
-        customerNumber: receiver.sapCustomerCode,
+        customerNumber: sender.sapCustomerCode,
       },
       tx,
     );
@@ -215,7 +220,7 @@ export class OrdersWriter implements Writer {
       {
         orderNumber: pidocOrder.idOdv,
         partnerType: 'WE',
-        customerNumber: receiver.sapCustomerCode,
+        customerNumber: sender.sapCustomerCode,
       },
       tx,
     );
@@ -224,7 +229,7 @@ export class OrdersWriter implements Writer {
     tx: PidocTx,
     article: OrdersMessageData['messageLines'][number],
     position: number,
-    sender: Company,
+    receiver: Company,
     pidocOrder: PiOdv,
   ): Promise<PiOdvRow> {
     // TODO: aggiungere config su cliente per valutare se si cerca per ean forzatamente
@@ -269,7 +274,7 @@ export class OrdersWriter implements Writer {
     }
 
     const sapBoms = await this.sapService.searchSapBom(
-      sender.division,
+      receiver.division,
       articleCode,
       tx,
     );
@@ -284,7 +289,7 @@ export class OrdersWriter implements Writer {
         articleCode,
         articleDescription,
         articleEan,
-        division: sender.division,
+        division: receiver.division,
         articleQuantity: article.orderedQuantity,
         orderNumber: pidocOrder.idOdv,
       },

@@ -53,12 +53,8 @@ export class SharedParser {
     const lineParse = lineSchema.safeParse(line.content);
     if (!lineParse.success)
       parsingErrors.push(
-        new LineParsingError(
-          'Errore nel parsing della riga',
-          line.id,
-          lineParse.error.issues.map(
-            (issue) => new LineParsingError(issue.message, line.id),
-          ),
+        ...lineParse.error.issues.map(
+          (issue) => new LineParsingError(issue.message, line.id),
         ),
       );
 

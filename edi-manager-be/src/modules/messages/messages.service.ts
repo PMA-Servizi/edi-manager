@@ -96,16 +96,14 @@ export class MessagesService {
     file: PartialFile;
   }) {
     const messageErrors: MessageParsingError[] = [];
+    const messageSkips: MessageSkipError[] = [];
 
     try {
       const messageData = await parser.parseMessage(message);
       await writer.writeMessageData(messageData, flow, file);
     } catch (err) {
       if (err instanceof MessageSkipError) {
-        await this.messagesRepository.updateMessage(message.id, {
-          status: 'skipped',
-          errorMessages: [err.message],
-        });
+        messageSkips.push(err);
       } else if (err instanceof MessageParsingError) {
         if (err.errors?.length) {
           err.errors.forEach((error) =>
@@ -147,11 +145,17 @@ export class MessagesService {
       throw new FileParsingError(
         `Errore nel parsing del messaggio con id ${message.id}`,
       );
+    } else if (messageSkips.length) {
+      await this.messagesRepository.updateMessage(message.id, {
+        status: 'skipped',
+        errorMessages: messageSkips.map((skip) => skip.message),
+      });
+    } else {
+      await this.updateMessage(message.id, {
+        status: 'success',
+        errorMessages: null,
+      });
     }
-    await this.updateMessage(message.id, {
-      status: 'success',
-      errorMessages: null,
-    });
 
     for (const line of message.lines) {
       await this.linesService.updateLine(line.id, {

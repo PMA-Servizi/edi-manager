@@ -134,6 +134,16 @@ onMounted(loadMessage)
               </div>
             </div>
           </LabeledData>
+          <LabeledData v-if="item.status === 'skipped'" label="Errori">
+            <div class="flex flex-col">
+              <span
+                v-for="(error, index) in item.errorMessages"
+                :style="{ color: themeVars.errorColor }"
+                :key="index"
+                >{{ error }}</span
+              >
+            </div>
+          </LabeledData>
           <NDivider class="my-0!" />
           <MessageListItem
             v-for="line in item.lines"

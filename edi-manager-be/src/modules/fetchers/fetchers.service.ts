@@ -10,11 +10,11 @@ export class FetchersService {
   private readonly fetchers: Partial<Record<Union, Fetcher<FetcherConfig>>> = {
     ediel: new LocalFetcher({
       source: 'LOCAL',
-      basePath: '/files/metel',
+      basePath: 'files/ediel',
     }),
     metel: new LocalFetcher({
       source: 'LOCAL',
-      basePath: '/files/ediel',
+      basePath: 'files/metel',
     }),
   };
 

@@ -1,7 +1,7 @@
 export const convertToDate = (formattedDate: string): Date => {
   return new Date(
     Number(formattedDate.slice(0, 4)),
-    Number(formattedDate.slice(4, 6)),
+    Number(formattedDate.slice(4, 6)) - 1,
     Number(formattedDate.slice(6, 8)),
   );
 };
