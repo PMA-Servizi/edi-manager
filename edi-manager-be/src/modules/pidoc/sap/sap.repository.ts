@@ -1,6 +1,6 @@
 import { pidocDb, PidocTx } from '@/prisma-pidoc/pidocDb.js';
 import { Injectable } from '@nestjs/common';
-import { SapClienti, SapMateriali } from './sap.types.js';
+import { SapBom, SapClienti, SapMateriali } from './sap.types.js';
 
 @Injectable()
 export class SapRepository {
@@ -18,5 +18,17 @@ export class SapRepository {
       .where((mat) => mat.cPrdha2.neq('REFUR'))
       .where((mat) => mat.sapMaterialiEans.some({ ean_11: ean }))
       .all();
+  }
+
+  async searchSapBom(
+    division: string,
+    articleCode: string,
+    tx?: PidocTx,
+  ): Promise<SapBom[]> {
+    const db = tx ?? pidocDb;
+    return await db.orm.public.SapBom.where({
+      werks: division,
+      matnr: articleCode,
+    }).all();
   }
 }

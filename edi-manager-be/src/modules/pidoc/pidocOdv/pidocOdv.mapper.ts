@@ -6,6 +6,10 @@ import {
   CreatePidocOdvPartnerBodyMapped,
   CreatePidocOdvRowBody,
   CreatePidocOdvRowBodyMapped,
+  CreatePidocOdvRowScaddBody,
+  CreatePidocOdvRowScaddBodyMapped,
+  CreatePidocOdvRowTestiBody,
+  CreatePidocOdvRowTestiBodyMapped,
   CreatePidocOdvTestiBody,
   CreatePidocOdvTestiBodyMapped,
 } from './pidocOdv.types.js';
@@ -77,6 +81,32 @@ export class PidocOdvMapper {
       abgru: '',
       ktgrm: '',
       taxm1: '',
+    };
+  }
+
+  odvRowScaddToDbBody(
+    body: CreatePidocOdvRowScaddBody,
+  ): CreatePidocOdvRowScaddBodyMapped {
+    return {
+      fkOdv: body.orderNumber,
+      posex: body.position * 100,
+      cSeq: body.position * 10,
+      alckz: '+',
+      kschl: body.priceCondition,
+      krate: String(body.unitPrice),
+      betrg: '',
+      kperc: '',
+    };
+  }
+
+  odvRowTestiToDbBody(
+    body: CreatePidocOdvRowTestiBody,
+  ): CreatePidocOdvRowTestiBodyMapped {
+    return {
+      fkOdv: body.orderNumber,
+      fk_posex: body.position * 100,
+      tdid: 'ZR01',
+      tdline: body.note,
     };
   }
 }

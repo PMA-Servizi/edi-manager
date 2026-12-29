@@ -116,7 +116,7 @@ export class OrdersParser implements Parser {
           identifier: LINES_IDENTIFIERS.LINE_DELIVERY_DATE_INFORMATION,
           stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],
         },
-        dicounts: {
+        discounts: {
           multiple: true,
           identifier: LINES_IDENTIFIERS.DISCOUNT_INFORMATION,
           stopOn: [LINES_IDENTIFIERS.LINE_INFORMATION],

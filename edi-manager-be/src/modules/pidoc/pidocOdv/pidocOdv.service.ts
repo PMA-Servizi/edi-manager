@@ -3,10 +3,14 @@ import {
   CreatePidocOdvBody,
   CreatePidocOdvPartnerBody,
   CreatePidocOdvRowBody,
+  CreatePidocOdvRowScaddBody,
+  CreatePidocOdvRowTestiBody,
   CreatePidocOdvTestiBody,
   PiOdv,
   PiOdvPartner,
   PiOdvRow,
+  PiOdvRowScadd,
+  PiOdvRowTesti,
   PiOdvTesti,
 } from './pidocOdv.types.js';
 import { PidocOdvRepository } from './pidocOdv.repository.js';
@@ -39,5 +43,19 @@ export class PidocOdvService {
     tx?: PidocTx,
   ): Promise<PiOdvRow> {
     return await this.pidocOdvRespository.createPidocOdvRow(body, tx);
+  }
+
+  async createPidocOdvRowScadd(
+    body: CreatePidocOdvRowScaddBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvRowScadd> {
+    return await this.pidocOdvRespository.createPidocOdvRowScadd(body, tx);
+  }
+
+  async createPidocOdvRowTesti(
+    body: CreatePidocOdvRowTestiBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvRowTesti> {
+    return await this.pidocOdvRespository.createPidocOdvRowTesti(body, tx);
   }
 }

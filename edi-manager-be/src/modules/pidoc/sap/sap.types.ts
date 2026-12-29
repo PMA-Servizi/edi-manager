@@ -6,3 +6,4 @@ export type SapMateriali = Shape<
   Models.public_SapMateriali,
   { '+': 'sapMaterialiEans' }
 >;
+export type SapBom = Scalars<Models.public_SapBom>;

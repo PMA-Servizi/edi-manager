@@ -3,10 +3,14 @@ import {
   CreatePidocOdvBody,
   CreatePidocOdvPartnerBody,
   CreatePidocOdvRowBody,
+  CreatePidocOdvRowScaddBody,
+  CreatePidocOdvRowTestiBody,
   CreatePidocOdvTestiBody,
   PiOdv,
   PiOdvPartner,
   PiOdvRow,
+  PiOdvRowScadd,
+  PiOdvRowTesti,
   PiOdvTesti,
 } from './pidocOdv.types.js';
 import { pidocDb, PidocTx } from '@/prisma-pidoc/pidocDb.js';
@@ -50,6 +54,26 @@ export class PidocOdvRepository {
     const db = tx ?? pidocDb;
     return await db.orm.public.PiOdvRow.create(
       this.pidocOdvMapper.odvRowToDbBody(body),
+    );
+  }
+
+  async createPidocOdvRowScadd(
+    body: CreatePidocOdvRowScaddBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvRowScadd> {
+    const db = tx ?? pidocDb;
+    return await db.orm.public.PiOdvRowScadd.create(
+      this.pidocOdvMapper.odvRowScaddToDbBody(body),
+    );
+  }
+
+  async createPidocOdvRowTesti(
+    body: CreatePidocOdvRowTestiBody,
+    tx?: PidocTx,
+  ): Promise<PiOdvRowTesti> {
+    const db = tx ?? pidocDb;
+    return await db.orm.public.PiOdvRowTesti.create(
+      this.pidocOdvMapper.odvRowTestiToDbBody(body),
     );
   }
 }

@@ -12,6 +12,7 @@ import { PidocTx } from '@/prisma-pidoc/pidocDb.js';
 import {
   CreatePidocOdvBody,
   PiOdv,
+  PiOdvRow,
 } from '@/modules/pidoc/pidocOdv/pidocOdv.types.js';
 import { Flow } from '@/modules/flows/flows.types.js';
 import { PartialFile } from '@/modules/files/files.types.js';
@@ -43,9 +44,19 @@ export class OrdersWriter implements Writer {
         articleIndex,
         article,
       ] of messageData.messageLines.entries()) {
-        await this.insertPiOdvRow(tx, messageData, article, articleIndex + 1);
-        await this.insertPiOdvRowScadd(tx, messageData);
-        await this.insertPiOdvRowTesti(tx, messageData);
+        const position = articleIndex + 1;
+
+        const pidocOrderRow = await this.insertPiOdvRow(
+          tx,
+          article,
+          position,
+          sender,
+          pidocOrder,
+        );
+        // TODO: add check product existence on sap_materiali
+
+        await this.insertPiOdvRowScadd(tx, article, position, pidocOrderRow);
+        await this.insertPiOdvRowTesti(tx, article, position, pidocOrderRow);
       }
     });
   }
@@ -214,18 +225,22 @@ export class OrdersWriter implements Writer {
   }
   async insertPiOdvRow(
     tx: PidocTx,
-    messageData: OrdersMessageData,
     article: OrdersMessageData['messageLines'][number],
     position: number,
-  ) {
+    sender: Company,
+    pidocOrder: PiOdv,
+  ): Promise<PiOdvRow> {
     // TODO: aggiungere config su cliente per valutare se si cerca per ean forzatamente
+    const searchWithEan = false;
+
     let articleCode: string | undefined = undefined;
     let articleEan: string | undefined = undefined;
     let articleDescription: string | undefined = undefined;
-    if (!article.supplierItemCode) {
+    if (searchWithEan) {
       if (article.consumerUnitEan) {
         const sapMateriali = await this.sapService.searchForSapMaterialiWithEan(
           article.consumerUnitEan,
+          tx,
         );
         if (sapMateriali.length > 1)
           throw new MessageSkipError(
@@ -242,14 +257,71 @@ export class OrdersWriter implements Writer {
           `Articolo non rinosciuto: ricerca per ean e ean mancante. Id ${article.supplierItemCode}`,
         );
     } else {
-      // go from line 566
+      // TODO: capire transcodifica codice articolo. divisione + cliente + matnr chiavi per trancodifica
+      articleCode = article.supplierItemCode;
     }
-    // TODO: capire transcodifica codice articolo
+
+    const sapBoms = articleCode
+      ? await this.sapService.searchSapBom(sender.division, articleCode, tx)
+      : [];
+    const discountFlag = sapBoms.some((bom) => bom.stlan === '5')
+      ? 'ZK38'
+      : 'Z038';
+
+    return await this.pidocOdvService.createPidocOdvRow(
+      {
+        position,
+        discountFlag: article.unitPrice === 0 ? discountFlag : '',
+        articleCode,
+        articleDescription,
+        articleEan,
+        division: sender.division,
+        articleQuantity: article.orderedQuantity,
+        orderNumber: pidocOrder.idOdv,
+      },
+      tx,
+    );
   }
-  async insertPiOdvRowScadd(tx: PidocTx, messageData: OrdersMessageData) {
-    // TODO
+  async insertPiOdvRowScadd(
+    tx: PidocTx,
+    article: OrdersMessageData['messageLines'][number],
+    position: number,
+    pidocOrderRow: PiOdvRow,
+  ) {
+    if (article.unitPrice <= 0) return;
+
+    // TODO: add check per prezzo siae (config su cliente + chiamata API) - vedi righe 678 e 604
+    const priceCondition = pidocOrderRow.idtnr002 ? 'EDI1' : 'ZP08';
+    await this.pidocOdvService.createPidocOdvRowScadd(
+      {
+        position,
+        orderNumber: pidocOrderRow.fkOdv,
+        unitPrice: article.unitPrice,
+        priceCondition,
+      },
+      tx,
+    );
   }
-  async insertPiOdvRowTesti(tx: PidocTx, messageData: OrdersMessageData) {
-    // TODO
+  async insertPiOdvRowTesti(
+    tx: PidocTx,
+    article: OrdersMessageData['messageLines'][number],
+    position: number,
+    pidocOrderRow: PiOdvRow,
+  ) {
+    if (!article.discounts?.length) return;
+
+    // TODO: add check per prezzo siae (config su cliente + chiamata API) - vedi righe 688 e 604
+    let note = `Prz. EDI: ${article.discounts[0].basePrice} EUR - ${article.discounts.map((discount) => `(${discount.adjustmentType}) ${discount.description} ${discount.percentage}% - `)}`;
+
+    note = note.slice(0, -3);
+    note = note.replace('SC. PAGAMENTO CASSA', 'S.Cassa');
+    note = note.replace('sconto in percentuale', 'S.Cassa');
+    note = note.replace('SP. TRAPORTO', 'A.Trasp');
+    note = note.replace('trasporto con cassa senza omaggi %', 'A.Trasp');
+
+    await this.pidocOdvService.createPidocOdvRowTesti(
+      { orderNumber: pidocOrderRow.fkOdv, position, note },
+      tx,
+    );
   }
 }

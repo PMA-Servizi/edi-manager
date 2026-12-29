@@ -5,6 +5,8 @@ export type PiOdv = Scalars<Models.public_PiOdv>;
 export type PiOdvTesti = Scalars<Models.public_PiOdvTesti>;
 export type PiOdvPartner = Scalars<Models.public_PiOdvPartner>;
 export type PiOdvRow = Scalars<Models.public_PiOdvRow>;
+export type PiOdvRowScadd = Scalars<Models.public_PiOdvRowScadd>;
+export type PiOdvRowTesti = Scalars<Models.public_PiOdvRowTesti>;
 
 export interface CreatePidocOdvBodyMapped {
   belnr001: string;
@@ -80,7 +82,7 @@ export interface CreatePidocOdvRowBodyMapped {
   ktext: string;
   menge: string;
   menee: string;
-  pstyv: 'ZK38' | 'Z038';
+  pstyv: 'ZK38' | 'Z038' | string;
   werks: string;
   lgort: string;
   abgru: string;
@@ -95,5 +97,34 @@ export interface CreatePidocOdvRowBody {
   articleEan?: string;
   articleQuantity: number;
   division: string;
-  discountFlag: 'ZK38' | 'Z038';
+  discountFlag: 'ZK38' | 'Z038' | string;
+}
+
+export interface CreatePidocOdvRowScaddBodyMapped {
+  fkOdv: number;
+  posex: number;
+  cSeq: number;
+  alckz: '+';
+  kschl: 'ZP08' | 'EDI1';
+  krate: string;
+  betrg: string;
+  kperc: string;
+}
+export interface CreatePidocOdvRowScaddBody {
+  orderNumber: number;
+  position: number;
+  unitPrice: number;
+  priceCondition: 'ZP08' | 'EDI1';
+}
+
+export interface CreatePidocOdvRowTestiBodyMapped {
+  fkOdv: number;
+  tdid: 'ZR01';
+  fk_posex: number;
+  tdline: string;
+}
+export interface CreatePidocOdvRowTestiBody {
+  orderNumber: number;
+  position: number;
+  note: string;
 }

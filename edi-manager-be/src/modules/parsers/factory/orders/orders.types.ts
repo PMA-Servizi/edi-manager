@@ -16,7 +16,7 @@ export interface OrdersMessageData {
     measures: OrdersMeaData[] | null;
     packagings: OrdersPacData[] | null;
     deliveryDates: OrdersDtrData[] | null;
-    dicounts: OrdersAldData[] | null;
+    discounts: OrdersAldData[] | null;
     notes: OrdersFtlData | null;
     deliveryPoints:
       (OrdersLocData & { deliveryDates: OrdersDtlData[] | null })[] | null;
