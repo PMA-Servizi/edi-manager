@@ -82,7 +82,7 @@ export interface CreatePidocOdvRowBodyMapped {
   ktext: string;
   menge: string;
   menee: string;
-  pstyv: 'ZK38' | 'Z038' | string;
+  pstyv: 'ZK38' | 'Z038' | '';
   werks: string;
   lgort: string;
   abgru: string;
@@ -97,7 +97,7 @@ export interface CreatePidocOdvRowBody {
   articleEan?: string;
   articleQuantity: number;
   division: string;
-  discountFlag: 'ZK38' | 'Z038' | string;
+  discountFlag: 'ZK38' | 'Z038' | '';
 }
 
 export interface CreatePidocOdvRowScaddBodyMapped {

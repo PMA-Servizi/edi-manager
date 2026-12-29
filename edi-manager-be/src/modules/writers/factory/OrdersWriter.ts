@@ -179,7 +179,7 @@ export class OrdersWriter implements Writer {
     let deliveryNote: string;
     switch (deliveryType) {
       case '063':
-        deliveryNote = `C. dal: ${toItalianDate(messageData.deliveryDate.deliveryDate)} al: ${messageData.deliveryDate.secondaryDeliveryDate}`;
+        deliveryNote = `C. dal: ${toItalianDate(messageData.deliveryDate.deliveryDate)} al: ${messageData.deliveryDate.secondaryDeliveryDate ? toItalianDate(messageData.deliveryDate.secondaryDeliveryDate) : '---'}`;
         break;
       case '002':
         deliveryNote = `Data cons. richiesta: ${toItalianDate(messageData.deliveryDate.deliveryDate)}`;
@@ -319,10 +319,9 @@ export class OrdersWriter implements Writer {
   ) {
     // TODO: add check per prezzo siae (config su cliente + chiamata API) - vedi righe 688 e 604
     let note = article.discounts?.length
-      ? `Prz. EDI: ${article.discounts[0].basePrice} EUR - ${article.discounts.map((discount) => `(${discount.adjustmentType}) ${discount.description} ${discount.percentage}% - `)}`
-      : `Prz. EDI: ${article.unitPrice} EUR - `;
+      ? `Prz. EDI: ${article.discounts[0].basePrice} EUR - ${article.discounts.map((discount) => `(${discount.adjustmentType}) ${discount.description} ${discount.percentage}%`).join(' - ')}`
+      : `Prz. EDI: ${article.unitPrice} EUR`;
 
-    note = note.slice(0, -3);
     note = note.replace('SC. PAGAMENTO CASSA', 'S.Cassa');
     note = note.replace('sconto in percentuale', 'S.Cassa');
     note = note.replace('SP. TRAPORTO', 'A.Trasp');
