@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PartialFlow } from '../flows/flows.types.js';
 import { ParsedMessageDataMap, Parser, TextMessage } from './parsers.types.js';
-import { OrdersParser } from './factory/orders/OrdersParser.js';
+import { OrdersParser } from './factory/OrdersParser.js';
 import {
   END_OF_LINE_CHARACTER,
   LINES_IDENTIFIERS,

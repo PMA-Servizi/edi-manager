@@ -1,5 +1,5 @@
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
-import { OrdersNasFields } from '@/modules/parsers/factory/orders/orders.types.js';
+import { OrdersNasFields } from '@/config/records/orders/orders.types.js';
 import { TextLineConfig } from '@/modules/parsers/parsers.types.js';
 
 export const ORDERS_NAS_CONFIG: TextLineConfig<OrdersNasFields> = {

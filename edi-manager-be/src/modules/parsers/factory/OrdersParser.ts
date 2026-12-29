@@ -1,12 +1,12 @@
 import { Message } from '@/modules/messages/messages.types.js';
-import { OrdersMessageData } from './orders.types.js';
+import { OrdersMessageData } from '../../../config/records/orders/orders.types.js';
 import { LINES_IDENTIFIERS } from '@/modules/lines/lines.constants.js';
 import { MessageParsingError } from '@/shared/errors.js';
 import { LineReader } from '@/helpers/LineReader.js';
 import { Injectable } from '@nestjs/common';
-import { Parser } from '../../parsers.types.js';
-import { SharedParser } from '../SharedParser.js';
-import { PARSERS_CONFIG } from '../../parsers.config.js';
+import { Parser } from '../parsers.types.js';
+import { SharedParser } from './SharedParser.js';
+import { PARSERS_CONFIG } from '../parsers.config.js';
 
 @Injectable()
 export class OrdersParser implements Parser {

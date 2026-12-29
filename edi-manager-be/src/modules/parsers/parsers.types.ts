@@ -3,7 +3,7 @@ import { PartialMessage } from '../messages/messages.types.js';
 import {
   OrdersLineDataMap,
   OrdersMessageData,
-} from './factory/orders/orders.types.js';
+} from '../../config/records/orders/orders.types.js';
 
 export interface TextMessage {
   lines: string[];

@@ -24,7 +24,11 @@ export type LineIdentifier =
   | 'LOC'
   | 'DTL'
   | 'MOA'
-  | 'CNT';
+  | 'CNT'
+  | 'DIS'
+  | 'LIA'
+  | 'LIS'
+  | 'IMD';
 
 export type EdiRecordType =
   | 'ANPROD'

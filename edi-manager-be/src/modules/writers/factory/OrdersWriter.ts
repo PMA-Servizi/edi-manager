@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { OrdersMessageData } from '@/modules/parsers/factory/orders/orders.types.js';
+import { OrdersMessageData } from '@/config/records/orders/orders.types.js';
 import { PidocOdvService } from '@/modules/pidoc/pidocOdv/pidocOdv.service.js';
 import { Writer } from '../writers.types.js';
 import { CompaniesService } from '@/modules/companies/companies.service.js';
