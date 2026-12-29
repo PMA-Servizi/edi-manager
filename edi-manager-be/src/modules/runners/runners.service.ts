@@ -45,7 +45,6 @@ export class RunnersService {
   }
 
   async runDownloadFlow(flow: Flow, runId: string) {
-    // TODO: aggiungere stato edited a linee messaggi e file?
     const fetcher = this.fetchersService.getFetcher(flow);
     if (!fetcher)
       throw new FlowExecutionError(

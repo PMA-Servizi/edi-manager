@@ -53,8 +53,6 @@ export class OrdersWriter implements Writer {
           sender,
           pidocOrder,
         );
-        // TODO: add check product existence on sap_materiali
-
         await this.insertPiOdvRowScadd(tx, article, position, pidocOrderRow);
         await this.insertPiOdvRowTesti(tx, article, position, pidocOrderRow);
       }
@@ -105,7 +103,6 @@ export class OrdersWriter implements Writer {
       );
     return { receiver, sender };
   }
-
   async insertPiOdv(
     tx: PidocTx,
     messageData: OrdersMessageData,
@@ -261,9 +258,21 @@ export class OrdersWriter implements Writer {
       articleCode = article.supplierItemCode;
     }
 
-    const sapBoms = articleCode
-      ? await this.sapService.searchSapBom(sender.division, articleCode, tx)
-      : [];
+    if (!articleCode)
+      throw new MessageSkipError(
+        `Codice materiale non trovato (posiz ${position})`,
+      );
+    if (!(await this.sapService.getSapMateriale(articleCode, tx))) {
+      throw new MessageSkipError(
+        `Materiale ${articleCode} non esistente su SAP`,
+      );
+    }
+
+    const sapBoms = await this.sapService.searchSapBom(
+      sender.division,
+      articleCode,
+      tx,
+    );
     const discountFlag = sapBoms.some((bom) => bom.stlan === '5')
       ? 'ZK38'
       : 'Z038';
@@ -308,10 +317,10 @@ export class OrdersWriter implements Writer {
     position: number,
     pidocOrderRow: PiOdvRow,
   ) {
-    if (!article.discounts?.length) return;
-
     // TODO: add check per prezzo siae (config su cliente + chiamata API) - vedi righe 688 e 604
-    let note = `Prz. EDI: ${article.discounts[0].basePrice} EUR - ${article.discounts.map((discount) => `(${discount.adjustmentType}) ${discount.description} ${discount.percentage}% - `)}`;
+    let note = article.discounts?.length
+      ? `Prz. EDI: ${article.discounts[0].basePrice} EUR - ${article.discounts.map((discount) => `(${discount.adjustmentType}) ${discount.description} ${discount.percentage}% - `)}`
+      : `Prz. EDI: ${article.unitPrice} EUR - `;
 
     note = note.slice(0, -3);
     note = note.replace('SC. PAGAMENTO CASSA', 'S.Cassa');

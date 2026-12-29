@@ -1,6 +1,11 @@
 import { pidocDb, PidocTx } from '@/prisma-pidoc/pidocDb.js';
 import { Injectable } from '@nestjs/common';
-import { SapBom, SapClienti, SapMateriali } from './sap.types.js';
+import {
+  SapBom,
+  SapClienti,
+  SapMateriali,
+  SapMaterialiWithEan,
+} from './sap.types.js';
 
 @Injectable()
 export class SapRepository {
@@ -12,7 +17,7 @@ export class SapRepository {
   async getSapMaterialiByEan(
     ean: string,
     tx?: PidocTx,
-  ): Promise<SapMateriali[]> {
+  ): Promise<SapMaterialiWithEan[]> {
     const db = tx ?? pidocDb;
     return await db.orm.public.SapMateriali.include('sapMaterialiEans')
       .where((mat) => mat.cPrdha2.neq('REFUR'))
@@ -30,5 +35,15 @@ export class SapRepository {
       werks: division,
       matnr: articleCode,
     }).all();
+  }
+
+  async getSapMateriale(
+    articleCode: string,
+    tx?: PidocTx,
+  ): Promise<SapMateriali | null> {
+    const db = tx ?? pidocDb;
+    return await db.orm.public.SapMateriali.where({
+      matnr: articleCode,
+    }).first();
   }
 }

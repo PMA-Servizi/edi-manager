@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { SapRepository } from './sap.repository.js';
-import { SapBom, SapMateriali } from './sap.types.js';
+import { SapBom, SapMateriali, SapMaterialiWithEan } from './sap.types.js';
 import { PidocTx } from '@/prisma-pidoc/pidocDb.js';
 
 @Injectable()
@@ -14,7 +14,7 @@ export class SapService {
   async searchForSapMaterialiWithEan(
     ean: string,
     tx?: PidocTx,
-  ): Promise<SapMateriali[]> {
+  ): Promise<SapMaterialiWithEan[]> {
     const formattedEan = ean.trim().toUpperCase();
     let materiali = await this.sapRepository.getSapMaterialiByEan(
       formattedEan,
@@ -41,5 +41,12 @@ export class SapService {
     tx?: PidocTx,
   ): Promise<SapBom[]> {
     return await this.sapRepository.searchSapBom(division, articleCode, tx);
+  }
+
+  async getSapMateriale(
+    articleCode: string,
+    tx?: PidocTx,
+  ): Promise<SapMateriali | null> {
+    return await this.sapRepository.getSapMateriale(articleCode, tx);
   }
 }

@@ -56,6 +56,6 @@ export const generateLineSchema = (
       config.length,
       `#${line.position}[${config.identifier}] La riga è troppo lunga: ${line.content.length} caratteri. Max: ${config.length} caratteri.`,
     );
-  /* TODO: capire se il criterio di lunghezza massima viene rispettato dai clienti
+  /* TODO: capire se il criterio di lunghezza massima viene rispettato dai clienti e valutare quali altri criteri obbligatori eliminare
    */
 };
